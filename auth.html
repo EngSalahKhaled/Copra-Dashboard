@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Copra Dashboard - Authentication</title>
+  
+  <link rel="stylesheet" href="style.css">
+  <script src="i18n.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+  <script src="db-service.js"></script>
+  
+  <link rel="stylesheet" href="auth.css">
+</head>
+<body class="auth-page">
+  
+  <!-- Language Switch Button -->
+  <button id="lang-btn" class="lang-switch-btn">العربية</button>
+
+  <div class="auth-split-wrapper">
+    
+    <!-- Visual Side (Shown on large screens) -->
+    <div class="auth-visual-side">
+      <div class="visual-circle-1"></div>
+      <div class="visual-circle-2"></div>
+      <div class="visual-logo-bg"></div>
+      
+      <div class="visual-glass-card-wrapper">
+        <div class="visual-glass-card">
+          <h2 id="visual-title" data-i18n="auth_title_join">انضم إلى شبكة<br>Copra المتقدمة</h2>
+          <p id="visual-desc" data-i18n="auth_desc_join">النظام السحابي الأول لإدارة الشركات بأحدث تقنيات 2026. انضم الآن لإدارة فواتيرك، عملائك، ومشاريعك بكل سهولة وأمان تام.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Form Side -->
+    <div class="auth-form-side">
+      <div class="auth-container">
+        
+        <div class="auth-header">
+          <div class="auth-logo">
+            <img src="cobra_logo.png" alt="Copra Logo" style="width: 38px; height: 38px; border-radius: 8px; object-fit: cover; border: 1px solid var(--primary); mix-blend-mode: lighten;">
+            Copra Dashboard
+          </div>
+          <p class="auth-subtitle" id="auth-subtitle" data-i18n="auth_subtitle_login">سجل دخولك للوصول إلى لوحة التحكم</p>
+        </div>
+
+        <!-- 1. Login Form -->
+        <form id="login-form" class="auth-form active">
+          <div class="form-group">
+            <label for="login-identifier" data-i18n="auth_label_login_identifier">البريد الإلكتروني أو اسم المستخدم</label>
+            <input type="text" id="login-identifier" class="form-input" value="admin@example.com" data-i18n-placeholder="auth_placeholder_login_identifier" placeholder="admin@example.com أو username" required>
+          </div>
+          <div class="form-group">
+            <label for="login-password" data-i18n="auth_label_password">كلمة المرور</label>
+            <div class="password-wrapper" style="position: relative;">
+              <input type="password" id="login-password" class="form-input" value="password" data-i18n-placeholder="auth_placeholder_password" placeholder="••••••••" required style="padding-inline-end: 2.75rem;">
+              <button type="button" class="password-toggle-btn" style="position: absolute; top: 50%; inset-inline-end: 0.75rem; transform: translateY(-50%); background: none; border: none; padding: 0; cursor: pointer; color: var(--text-muted); display: flex; align-items: center; justify-content: center; width: 24px; height: 24px; transition: color 0.3s ease; z-index: 10;">
+                <svg class="eye-open" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+                <svg class="eye-closed" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: none;">
+                  <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                  <line x1="1" y1="1" x2="23" y2="23"></line>
+                </svg>
+              </button>
+            </div>
+          </div>
+          <div class="form-row-options">
+            <label class="checkbox-wrapper">
+              <input type="checkbox" id="remember-me">
+              <span data-i18n="auth_remember_me">تذكرني</span>
+            </label>
+            <a class="auth-link" id="btn-show-forgot" data-i18n="auth_forgot_password">نسيت كلمة المرور؟</a>
+          </div>
+          <button type="submit" class="auth-btn" data-i18n="auth_btn_login">تسجيل الدخول</button>
+          
+          <div style="display:flex; align-items:center; margin: 1rem 0; color: var(--border-color);">
+            <hr style="flex:1; border:none; border-top:1px solid var(--border-color);">
+            <span style="padding:0 1rem; font-size:0.8rem; color:var(--text-muted);" data-i18n="auth_or">أو</span>
+            <hr style="flex:1; border:none; border-top:1px solid var(--border-color);">
+          </div>
+          
+          <button type="button" class="auth-btn" style="background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border-color); display: flex; align-items: center; justify-content: center; gap: 0.5rem; box-shadow: none;">
+            <svg viewBox="0 0 24 24" width="20" height="20" xmlns="http://www.w3.org/2000/svg">
+              <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+              <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+              <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
+              <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+            </svg>
+            <span data-i18n="auth_btn_google">الدخول عبر Google</span>
+          </button>
+          
+          <div class="auth-footer">
+            <span data-i18n="auth_no_account">ليس لديك حساب؟</span> <a class="auth-link" id="btn-show-register" data-i18n="auth_btn_register_now">إنشاء حساب جديد</a>
+          </div>
+        </form>
+
+        <!-- 2. Register Form -->
+        <form id="register-form" class="auth-form">
+          <div class="form-group">
+            <label for="reg-name" data-i18n="auth_label_fullname">الاسم الكامل</label>
+            <input type="text" id="reg-name" class="form-input" data-i18n-placeholder="auth_placeholder_fullname" placeholder="أحمد حسن" required>
+          </div>
+          <div class="form-group">
+            <label for="reg-username" data-i18n="auth_label_username">اسم المستخدم</label>
+            <input type="text" id="reg-username" class="form-input" data-i18n-placeholder="auth_placeholder_username" placeholder="ahmed_hassan" required>
+          </div>
+          <div class="form-group">
+            <label for="reg-email" data-i18n="auth_label_email">البريد الإلكتروني</label>
+            <input type="email" id="reg-email" class="form-input" data-i18n-placeholder="auth_placeholder_email" placeholder="ahmed@example.com" required>
+          </div>
+          <div class="form-group">
+            <label for="reg-password" data-i18n="auth_label_password">كلمة المرور</label>
+            <div class="password-wrapper" style="position: relative;">
+              <input type="password" id="reg-password" class="form-input" data-i18n-placeholder="auth_placeholder_password" placeholder="••••••••" required style="padding-inline-end: 2.75rem;">
+              <button type="button" class="password-toggle-btn" style="position: absolute; top: 50%; inset-inline-end: 0.75rem; transform: translateY(-50%); background: none; border: none; padding: 0; cursor: pointer; color: var(--text-muted); display: flex; align-items: center; justify-content: center; width: 24px; height: 24px; transition: color 0.3s ease; z-index: 10;">
+                <svg class="eye-open" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+                <svg class="eye-closed" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: none;">
+                  <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                  <line x1="1" y1="1" x2="23" y2="23"></line>
+                </svg>
+              </button>
+            </div>
+          </div>
+          <button type="submit" class="auth-btn" style="margin-top: 1rem;" data-i18n="auth_btn_register">إنشاء الحساب</button>
+          <div class="auth-footer">
+            <span data-i18n="auth_has_account">لديك حساب بالفعل؟</span> <a class="auth-link" id="btn-show-login-from-reg" data-i18n="auth_btn_login_now">تسجيل الدخول</a>
+          </div>
+        </form>
+
+        <!-- 3. Forgot Password Form -->
+        <form id="forgot-form" class="auth-form">
+          <p style="font-size: 0.95rem; color: var(--text-muted); margin-bottom: 1.5rem; text-align: start; line-height: 1.6;" data-i18n="auth_forgot_desc">
+            أدخل بريدك الإلكتروني أدناه وسنرسل لك رابطاً مشفراً لإعادة تعيين كلمة المرور بشكل آمن.
+          </p>
+          <div class="form-group">
+            <label for="forgot-email" data-i18n="auth_label_email">البريد الإلكتروني</label>
+            <input type="email" id="forgot-email" class="form-input" data-i18n-placeholder="auth_placeholder_email" placeholder="admin@example.com" required>
+          </div>
+          <button type="submit" class="auth-btn" style="margin-top: 1rem;" data-i18n="auth_btn_send_link">إرسال رابط الاستعادة</button>
+          <div class="auth-footer">
+            <a class="auth-link" id="btn-show-login-from-forgot" data-i18n="auth_btn_back_login">العودة لتسجيل الدخول</a>
+          </div>
+        </form>
+
+        <!-- 4. Success Card (Shown after successful auth) -->
+        <div id="success-card" class="auth-form" style="display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 1.5rem; animation: cardEntry 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;">
+          <div style="background: rgba(16, 185, 129, 0.1); border: 2px solid #10b981; width: 70px; height: 70px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-bottom: 0.5rem; box-shadow: 0 0 20px rgba(16, 185, 129, 0.2);">
+            <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="#10b981" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+          </div>
+          <h2 style="font-size: 2rem; font-weight: 800; color: var(--text-main); margin: 0;" data-i18n="auth_success_title">تم تسجيل الدخول بنجاح!</h2>
+          <p style="font-size: 1rem; color: var(--text-muted); line-height: 1.6; margin: 0; padding: 0 1rem;" id="success-user-msg"></p>
+          <button id="btn-enter-dashboard" class="auth-btn" style="margin-top: 1rem; background: #10b981; border: none; box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3); border-radius: 30px;" data-i18n="auth_btn_enter">دخول للموقع</button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="auth.js"></script>
+</body>
+</html>

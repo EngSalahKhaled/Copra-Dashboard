@@ -1,0 +1,2204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Copra Dashboard - Premium Corporate Admin</title>
+  <link rel="stylesheet" href="style.css">
+  <script>
+    // Auth Check
+    const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+    if (!currentUser) {
+      window.location.href = 'auth.html';
+    }
+
+    function logout() {
+      localStorage.removeItem('currentUser');
+      window.location.href = 'auth.html';
+    }
+  </script>
+</head>
+<body>
+  
+  <div class="app-container">
+    
+    <!-- ==========================================
+         Sidebar Section (Premium Obsidian Look)
+         ========================================== -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <img src="cobra_logo.png" alt="Copra Logo" style="width: 28px; height: 28px; border-radius: 6px; object-fit: cover; border: 1px solid var(--primary); mix-blend-mode: lighten; margin-inline-end: 8px;">
+        <span class="logo-text">Copra Dashboard</span>
+      </div>
+      
+      <div class="sidebar-scrollable">
+        
+        <!-- Category 1: Main Menu -->
+        <div class="sidebar-category">Main Menu</div>
+        <nav class="sidebar-menu">
+          <li class="menu-item active">
+            <a href="#" class="menu-item-link" data-target="dashboard-page">
+              <div class="menu-link-left">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="3" width="7" height="9"></rect>
+                  <rect x="14" y="3" width="7" height="5"></rect>
+                  <rect x="14" y="12" width="7" height="9"></rect>
+                  <rect x="3" y="16" width="7" height="5"></rect>
+                </svg>
+                <span data-i18n="menu_dashboard">Dashboard</span>
+              </div>
+            </a>
+          </li>
+          <li class="menu-item">
+            <a href="#" class="menu-item-link" data-target="analytics-page">
+              <div class="menu-link-left">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="18" y1="20" x2="18" y2="10"></line>
+                  <line x1="12" y1="20" x2="12" y2="4"></line>
+                  <line x1="6" y1="20" x2="6" y2="14"></line>
+                </svg>
+                <span data-i18n="menu_analytics">Analytics Logs</span>
+              </div>
+            </a>
+          </li>
+        </nav>
+
+        <!-- Category 2: E-Commerce / Inventory -->
+        <div class="sidebar-category">E-Commerce / Inventory</div>
+        <nav class="sidebar-menu">
+          <li class="menu-item">
+            <a href="#" class="menu-item-link" data-target="products-page">
+              <div class="menu-link-left">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                  <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                  <line x1="12" y1="22.08" x2="12" y2="12"></line>
+                </svg>
+                <span data-i18n="menu_products">Products</span>
+              </div>
+            </a>
+          </li>
+          <li class="menu-item">
+            <a href="#" class="menu-item-link" data-target="orders-page">
+              <div class="menu-link-left">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="9" cy="21" r="1"></circle>
+                  <circle cx="20" cy="21" r="1"></circle>
+                  <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                </svg>
+                <span data-i18n="menu_orders">Orders</span>
+              </div>
+              <span class="menu-badge">12</span>
+            </a>
+          </li>
+          <li class="menu-item">
+            <a href="#" class="menu-item-link" data-target="invoices-page">
+              <div class="menu-link-left">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                  <polyline points="14 2 14 8 20 8"></polyline>
+                  <line x1="16" y1="13" x2="8" y2="13"></line>
+                  <line x1="16" y1="17" x2="8" y2="17"></line>
+                  <polyline points="10 9 9 9 8 9"></polyline>
+                </svg>
+                <span data-i18n="menu_invoices">Invoices</span>
+              </div>
+            </a>
+          </li>
+          <li class="menu-item">
+            <a href="#" class="menu-item-link" data-target="coupons-page">
+              <div class="menu-link-left">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path>
+                  <line x1="7" y1="7" x2="7.01" y2="7"></line>
+                </svg>
+                <span data-i18n="menu_coupons">Coupons</span>
+              </div>
+            </a>
+          </li>
+        </nav>
+
+        <!-- Category 3: Content Manager -->
+        <div class="sidebar-category">Content Manager</div>
+        <nav class="sidebar-menu">
+          <li class="menu-item">
+            <a href="#" class="menu-item-link" data-target="pages-blog-page">
+              <div class="menu-link-left">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                  <polyline points="14 2 14 8 20 8"></polyline>
+                  <line x1="16" y1="13" x2="8" y2="13"></line>
+                  <line x1="16" y1="17" x2="8" y2="17"></line>
+                  <polyline points="10 9 9 9 8 9"></polyline>
+                </svg>
+                <span data-i18n="menu_pages">Pages & Blog</span>
+              </div>
+            </a>
+          </li>
+          <li class="menu-item">
+            <a href="#" class="menu-item-link" data-target="media-page">
+              <div class="menu-link-left">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                  <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                  <polyline points="21 15 16 10 5 21"></polyline>
+                </svg>
+                <span data-i18n="menu_media">Media Library</span>
+              </div>
+            </a>
+          </li>
+        </nav>
+
+        <!-- Category 4: Management -->
+        <div class="sidebar-category">Management</div>
+        <nav class="sidebar-menu">
+          <li class="menu-item">
+            <a href="#" class="menu-item-link" data-target="users-page">
+              <div class="menu-link-left">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                  <circle cx="9" cy="7" r="4"></circle>
+                  <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                  <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                </svg>
+                <span data-i18n="menu_users">Users & Roles</span>
+              </div>
+            </a>
+          </li>
+          <li class="menu-item">
+            <a href="#" class="menu-item-link" data-target="messages-page">
+              <div class="menu-link-left">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                </svg>
+                <span data-i18n="menu_messages">Messages</span>
+              </div>
+              <span class="menu-badge badge-danger">5</span>
+            </a>
+          </li>
+        </nav>
+
+        <!-- Category 5: System -->
+        <div class="sidebar-category">System</div>
+        <nav class="sidebar-menu">
+          <li class="menu-item">
+            <a href="#" class="menu-item-link" data-target="profile-page">
+              <div class="menu-link-left">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                  <circle cx="12" cy="7" r="4"></circle>
+                </svg>
+                <span data-i18n="menu_profile">My Profile</span>
+              </div>
+            </a>
+          </li>
+          <li class="menu-item">
+            <a href="#" class="menu-item-link" data-target="settings-page">
+              <div class="menu-link-left">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="3"></circle>
+                  <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                </svg>
+                <span data-i18n="menu_settings">Settings</span>
+              </div>
+            </a>
+          </li>
+        </nav>
+      </div>
+
+      <!-- User card at the bottom of the sidebar -->
+      <div class="sidebar-footer">
+        <div class="user-avatar-gradient">
+          <div class="avatar-inner">SK</div>
+          <span class="status-indicator"></span>
+        </div>
+        <div class="user-info">
+          <span class="user-name">Salah Khaled</span>
+          <span class="user-role">Super Admin</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ==========================================
+         Main Wrapper Section
+         ========================================== -->
+    <div class="main-wrapper">
+      
+      <!-- ==========================================
+           Header Section (Glassmorphism design)
+           ========================================== -->
+      <header class="header">
+        <div class="search-container">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input type="text" class="search-input" placeholder="Search dashboard..." data-i18n-placeholder="search_placeholder">
+        </div>
+        
+        <div class="header-actions">
+          <!-- Global Date Filter -->
+          <div class="theme-toggle-wrapper" style="margin-right: 8px;">
+            <select id="global-date-filter" class="form-input global-date-filter-select">
+              <option value="today">Today</option>
+              <option value="7days">Last 7 Days</option>
+              <option value="30days" selected>Last 30 Days</option>
+              <option value="ytd">Year to Date</option>
+              <option value="custom">Custom Range...</option>
+            </select>
+          </div>
+          <!-- Toggle Theme Pill Button -->
+          <div class="theme-toggle-wrapper">
+            <button class="theme-toggle-btn lang-toggle-btn" id="lang-btn" title="Toggle Language" style="font-weight:bold; font-family:inherit; font-size:14px; width:auto; padding:0 12px; margin-right:8px; display: flex; align-items: center; border-radius: 20px; background: var(--bg-hover); color: var(--text-main);">العربية</button>
+          </div>
+          <div class="theme-toggle-wrapper">
+            <button class="theme-toggle-btn" id="theme-btn" title="Toggle Theme">
+              <svg class="sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="5"></circle>
+                <line x1="12" y1="1" x2="12" y2="3"></line>
+                <line x1="12" y1="21" x2="12" y2="23"></line>
+                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                <line x1="1" y1="12" x2="3" y2="12"></line>
+                <line x1="21" y1="12" x2="23" y2="12"></line>
+                <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+              </svg>
+              <svg class="moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+              </svg>
+            </button>
+          </div>
+          
+          <!-- Notifications dropdown wrapper -->
+          <div class="dropdown-wrapper">
+            <button class="action-btn has-notification" id="notif-btn" title="Notifications">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+              </svg>
+            </button>
+            
+            <!-- Prepared Notification Dropdown Menu -->
+            <div class="dropdown-menu notif-dropdown">
+              <div class="dropdown-header">
+                <h3>Notifications</h3>
+                <span class="unread-count">2 New</span>
+              </div>
+              <div class="dropdown-items">
+                <div class="dropdown-item unread">
+                  <div class="item-icon icon-blue">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="9" cy="21" r="1"></circle>
+                      <circle cx="20" cy="21" r="1"></circle>
+                      <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                    </svg>
+                  </div>
+                  <div class="item-content">
+                    <p class="item-text">New order received <strong>#ORD-90210</strong></p>
+                    <span class="item-time">2 mins ago</span>
+                  </div>
+                </div>
+                <div class="dropdown-item unread">
+                  <div class="item-icon icon-purple">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                      <circle cx="9" cy="7" r="4"></circle>
+                    </svg>
+                  </div>
+                  <div class="item-content">
+                    <p class="item-text">New user registered: <strong>Omar Khaled</strong></p>
+                    <span class="item-time">1 hour ago</span>
+                  </div>
+                </div>
+                <div class="dropdown-item">
+                  <div class="item-icon icon-teal">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline>
+                      <polyline points="16 7 22 7 22 13"></polyline>
+                    </svg>
+                  </div>
+                  <div class="item-content">
+                    <p class="item-text">Monthly revenue report generated</p>
+                    <span class="item-time">5 hours ago</span>
+                  </div>
+                </div>
+              </div>
+              <a href="#" class="dropdown-footer">View All Notifications</a>
+            </div>
+          </div>
+          
+          <div class="divider-v"></div>
+          
+          <!-- Profile dropdown wrapper -->
+          <div class="dropdown-wrapper">
+            <div class="profile-trigger" id="profile-btn">
+              <div class="user-avatar-gradient size-sm">
+                <div class="avatar-inner" id="top-profile-avatar">SK</div>
+              </div>
+              <div class="profile-details">
+                <span class="profile-name" id="top-profile-name">Salah Khaled</span>
+                <span class="profile-role" id="top-profile-role">Super Admin</span>
+              </div>
+              <svg class="chevron-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </div>
+            
+            <!-- Prepared Profile Dropdown Menu -->
+            <div class="dropdown-menu profile-dropdown">
+              <div class="dropdown-header-user">
+                <div class="user-avatar-gradient size-md">
+                  <div class="avatar-inner" id="dropdown-profile-avatar">SK</div>
+                </div>
+                <div class="user-meta-info">
+                  <h4 id="dropdown-profile-name">Salah Khaled</h4>
+                  <p id="dropdown-profile-email">info@salahkhaled.com</p>
+                </div>
+              </div>
+              <div class="dropdown-items">
+                <a href="#" class="dropdown-item-link" data-target="profile-page">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="12" cy="7" r="4"></circle>
+                  </svg>
+                  <span>My Profile</span>
+                </a>
+                <a href="#" class="dropdown-item-link" data-target="settings-page">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="3"></circle>
+                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                  </svg>
+                  <span>Account Settings</span>
+                </a>
+                <div class="dropdown-divider"></div>
+                <a href="#" class="dropdown-item-link text-danger" onclick="logout()">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                    <polyline points="16 17 21 12 16 7"></polyline>
+                    <line x1="21" y1="12" x2="9" y2="12"></line>
+                  </svg>
+                  <span>Logout</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
+      
+      <!-- ==========================================
+           Main Dashboard Content
+           ========================================== -->
+      <main class="content">
+        
+        <!-- Dashboard Page Container -->
+        <div id="dashboard-page" class="page-section">
+          <div class="content-header">
+            <h1 class="content-title" data-i18n="menu_dashboard">Dashboard</h1>
+            <p class="content-subtitle" data-i18n="dashboard_subtitle">Real-time overview of your key business metrics.</p>
+          </div>
+          
+          <!-- ==========================================
+               Stats Grid Section (4 Cards with Sparklines & +12.5% Indicators)
+               ========================================== -->
+          <section class="stats-grid">
+            
+            <!-- Card 1: Revenue -->
+            <div class="stat-card">
+              <div class="stat-card-header">
+                <span class="stat-title" data-i18n="card_revenue">Total Revenue</span>
+                <div class="stat-icon-wrapper icon-revenue">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="12" y1="1" x2="12" y2="23"></line>
+                    <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                  </svg>
+                </div>
+              </div>
+              <div class="stat-card-body">
+                <div class="stat-main-info">
+                  <span class="stat-value"id="total-revenue-count">$48,259.50</span>
+                  <div class="stat-meta">
+                    <span class="stat-trend trend-up">
+                      <svg class="trend-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="18 15 12 9 6 15"></polyline>
+                      </svg>
+                      +12.5%
+                    </span>
+                    <span class="stat-period">vs last month</span>
+                  </div>
+                </div>
+                
+                <!-- Sparkline Graph -->
+                <div class="stat-sparkline">
+                  <svg viewBox="0 0 100 35" class="sparkline-svg">
+                    <defs>
+                      <linearGradient id="gradient-revenue" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#2563eb" stop-opacity="0.3"></stop>
+                        <stop offset="100%" stop-color="#2563eb" stop-opacity="0"></stop>
+                      </linearGradient>
+                    </defs>
+                    <path d="M 0 30 Q 15 20, 30 25 T 60 10 T 90 5 T 100 8 L 100 35 L 0 35 Z" fill="url(#gradient-revenue)"></path>
+                    <path d="M 0 30 Q 15 20, 30 25 T 60 10 T 90 5 T 100 8" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linecap="round"></path>
+                  </svg>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Card: Net Profit -->
+            <div class="stat-card">
+              <div class="stat-card-header">
+                <span class="stat-title">Net Profit</span>
+                <div class="stat-icon-wrapper icon-profit">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="12" y1="1" x2="12" y2="23"></line>
+                    <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                  </svg>
+                </div>
+              </div>
+              <div class="stat-card-body">
+                <div class="stat-main-info">
+                  <span class="stat-value" id="net-profit-count">$32,150.00</span>
+                  <div class="stat-meta">
+                    <span class="stat-trend trend-up">
+                      <svg class="trend-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="18 15 12 9 6 15"></polyline>
+                      </svg>
+                      +8.4%
+                    </span>
+                    <span class="stat-period">vs last month</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card: AOV -->
+            <div class="stat-card">
+              <div class="stat-card-header">
+                <span class="stat-title">Average Order Value (AOV)</span>
+                <div class="stat-icon-wrapper icon-aov">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="9" cy="21" r="1"></circle>
+                    <circle cx="20" cy="21" r="1"></circle>
+                    <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                  </svg>
+                </div>
+              </div>
+              <div class="stat-card-body">
+                <div class="stat-main-info">
+                  <span class="stat-value" id="aov-count">$185.50</span>
+                  <div class="stat-meta">
+                    <span class="stat-trend trend-up">
+                      <svg class="trend-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="18 15 12 9 6 15"></polyline>
+                      </svg>
+                      +2.1%
+                    </span>
+                    <span class="stat-period">vs last week</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Card: Live Visitors -->
+            <div class="stat-card live-visitors-card">
+              <div class="stat-card-header">
+                <span class="stat-title live-visitors-title">
+                  Live Visitors
+                  <span class="ping-dot"></span>
+                </span>
+                <div class="stat-icon-wrapper icon-profit">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="9" cy="7" r="4"></circle>
+                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                  </svg>
+                </div>
+              </div>
+              <div class="stat-card-body">
+                <div class="stat-main-info">
+                  <span class="stat-value live-visitors-value" id="live-visitors-count">142</span>
+                  <div class="stat-meta">
+                    <span class="stat-period">Right now on site</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card 2: Active Users -->
+            <div class="stat-card">
+              <div class="stat-card-header">
+                <span class="stat-title" id="users-count" data-i18n="card_users">Active Users</span>
+                <div class="stat-icon-wrapper icon-users">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="9" cy="7" r="4"></circle>
+                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                  </svg>
+                </div>
+              </div>
+              <div class="stat-card-body">
+                <div class="stat-main-info">
+                  <span class="stat-value">10,245</span>
+                  <div class="stat-meta">
+                    <span class="stat-trend trend-up">
+                      <svg class="trend-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="18 15 12 9 6 15"></polyline>
+                      </svg>
+                      +12.5%
+                    </span>
+                    <span class="stat-period">vs yesterday</span>
+                  </div>
+                </div>
+                
+                <!-- Sparkline Graph -->
+                <div class="stat-sparkline">
+                  <svg viewBox="0 0 100 35" class="sparkline-svg">
+                    <defs>
+                      <linearGradient id="gradient-users" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#9333ea" stop-opacity="0.3"></stop>
+                        <stop offset="100%" stop-color="#9333ea" stop-opacity="0"></stop>
+                      </linearGradient>
+                    </defs>
+                    <path d="M 0 25 Q 20 15, 40 28 T 80 8 T 100 5 L 100 35 L 0 35 Z" fill="url(#gradient-users)"></path>
+                    <path d="M 0 25 Q 20 15, 40 28 T 80 8 T 100 5" fill="none" stroke="#9333ea" stroke-width="2.5" stroke-linecap="round"></path>
+                  </svg>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Card 3: Total Orders -->
+            <div class="stat-card">
+              <div class="stat-card-header">
+                <span class="stat-title" data-i18n="card_orders">Total Orders</span>
+                <div class="stat-icon-wrapper icon-orders">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="9" cy="21" r="1"></circle>
+                    <circle cx="20" cy="21" r="1"></circle>
+                    <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                  </svg>
+                </div>
+              </div>
+              <div class="stat-card-body">
+                <div class="stat-main-info">
+                  <span class="stat-value"id="total-orders-count">1,482</span>
+                  <div class="stat-meta">
+                    <span class="stat-trend trend-up">
+                      <svg class="trend-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="18 15 12 9 6 15"></polyline>
+                      </svg>
+                      +12.5%
+                    </span>
+                    <span class="stat-period">vs last week</span>
+                  </div>
+                </div>
+                
+                <!-- Sparkline Graph -->
+                <div class="stat-sparkline">
+                  <svg viewBox="0 0 100 35" class="sparkline-svg">
+                    <defs>
+                      <linearGradient id="gradient-orders" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#0d9488" stop-opacity="0.3"></stop>
+                        <stop offset="100%" stop-color="#0d9488" stop-opacity="0"></stop>
+                      </linearGradient>
+                    </defs>
+                    <path d="M 0 30 Q 20 25, 40 28 T 70 12 T 100 5 L 100 35 L 0 35 Z" fill="url(#gradient-orders)"></path>
+                    <path d="M 0 30 Q 20 25, 40 28 T 70 12 T 100 5" fill="none" stroke="#0d9488" stroke-width="2.5" stroke-linecap="round"></path>
+                  </svg>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Card 4: Conversion Rate -->
+            <div class="stat-card">
+              <div class="stat-card-header">
+                <span class="stat-title" data-i18n="card_conversion">Conversion Rate</span>
+                <div class="stat-icon-wrapper icon-conversion">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="18" y1="20" x2="18" y2="10"></line>
+                    <line x1="12" y1="20" x2="12" y2="4"></line>
+                    <line x1="6" y1="20" x2="6" y2="14"></line>
+                  </svg>
+                </div>
+              </div>
+              <div class="stat-card-body">
+                <div class="stat-main-info">
+                  <span class="stat-value">2.85%</span>
+                  <div class="stat-meta">
+                    <span class="stat-trend trend-up">
+                      <svg class="trend-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="18 15 12 9 6 15"></polyline>
+                      </svg>
+                      +12.5%
+                    </span>
+                    <span class="stat-period">vs last week</span>
+                  </div>
+                </div>
+                
+                <!-- Sparkline Graph -->
+                <div class="stat-sparkline">
+                  <svg viewBox="0 0 100 35" class="sparkline-svg">
+                    <defs>
+                      <linearGradient id="gradient-conversion" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.3"></stop>
+                        <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"></stop>
+                      </linearGradient>
+                    </defs>
+                    <path d="M 0 28 Q 20 20, 40 26 T 70 14 T 100 8 L 100 35 L 0 35 Z" fill="url(#gradient-conversion)"></path>
+                    <path d="M 0 28 Q 20 20, 40 26 T 70 14 T 100 8" fill="none" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round"></path>
+                  </svg>
+                </div>
+              </div>
+            </div>
+            
+          </section>
+          
+          <!-- ==========================================
+               Charts Section
+               ========================================== -->
+          <section class="charts-grid">
+            <div class="chart-card">
+              <div class="chart-card-header">
+                <h2 class="chart-title" data-i18n="chart_revenue">Revenue Dynamics</h2>
+                <span class="chart-subtitle" data-i18n="chart_revenue_sub">Monthly revenue analysis</span>
+              </div>
+              <div class="chart-body">
+                <canvas id="revenueChart"></canvas>
+              </div>
+            </div>
+            <div class="chart-card">
+              <div class="chart-card-header">
+                <h2 class="chart-title" data-i18n="chart_sales">Sales Analytics</h2>
+                <span class="chart-subtitle" data-i18n="chart_sales_sub">Category-wise sales distribution</span>
+              </div>
+              <div class="chart-body">
+                <canvas id="salesChart"></canvas>
+              </div>
+            </div>
+          </section>
+          
+          <!-- ==========================================
+               Advanced Analytics: Top Performers & Goals
+               ========================================== -->
+          <section class="charts-grid analytics-advanced-grid">
+            <!-- Top Selling Products -->
+            <div class="chart-card">
+              <div class="chart-card-header">
+                <h2 class="chart-title">Top Selling Products</h2>
+                <span class="chart-subtitle">Best performing items this month</span>
+              </div>
+              <div class="chart-body" style="height: auto;">
+                <ul class="product-list">
+                  <li class="product-item">
+                    <div class="product-info-wrapper">
+                      <div class="customer-avatar-gradient avatar-blue product-avatar">3M</div>
+                      <div>
+                        <span class="product-name">3M Crystalline Tinting</span>
+                        <span class="product-sales">142 Sales</span>
+                      </div>
+                    </div>
+                    <span class="product-revenue">$35,500</span>
+                  </li>
+                  <li class="product-item">
+                    <div class="product-info-wrapper">
+                      <div class="customer-avatar-gradient avatar-purple product-avatar">NC</div>
+                      <div>
+                        <span class="product-name">Nano Ceramic Coating</span>
+                        <span class="product-sales">85 Sales</span>
+                      </div>
+                    </div>
+                    <span class="product-revenue">$15,300</span>
+                  </li>
+                  <li class="product-item">
+                    <div class="product-info-wrapper">
+                      <div class="customer-avatar-gradient avatar-teal product-avatar">PP</div>
+                      <div>
+                        <span class="product-name">Full Body PPF</span>
+                        <span class="product-sales">32 Sales</span>
+                      </div>
+                    </div>
+                    <span class="product-revenue">$27,200</span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+
+            <!-- Goals & System Alerts -->
+            <div class="chart-card">
+              <div class="chart-card-header">
+                <h2 class="chart-title">Targets & Alerts</h2>
+                <span class="chart-subtitle">Monthly objectives tracking</span>
+              </div>
+              <div class="chart-body goals-wrapper" style="height: auto;">
+                
+                <!-- Goal Progress -->
+                <div>
+                  <div class="goal-header">
+                    <span class="goal-title">Monthly Revenue Goal</span>
+                    <span class="goal-percent">82%</span>
+                  </div>
+                  <div class="progress-track">
+                    <div class="progress-fill" style="width: 82%;"></div>
+                  </div>
+                  <span class="goal-subtext">$82,000 / $100,000</span>
+                </div>
+
+                <div class="dropdown-divider" style="margin: 0;"></div>
+
+                <!-- Alerts -->
+                <div class="alerts-wrapper">
+                  <div class="alert-box alert-danger">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="alert-danger-icon">
+                      <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                      <line x1="12" y1="9" x2="12" y2="13"></line>
+                      <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                    </svg>
+                    <div>
+                      <span class="alert-title">Low Stock Alert</span>
+                      <span class="alert-desc">"Full Body PPF" is out of stock</span>
+                    </div>
+                  </div>
+                  
+                  <div class="alert-box alert-warning">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="alert-warning-icon">
+                      <circle cx="12" cy="12" r="10"></circle>
+                      <polyline points="12 6 12 12 16 14"></polyline>
+                    </svg>
+                    <div>
+                      <span class="alert-title">Pending Orders</span>
+                      <span class="alert-desc">15 orders waiting for fulfillment</span>
+                    </div>
+                  </div>
+                </div>
+                
+              </div>
+            </div>
+          </section>
+
+          <!-- ==========================================
+               Recent Orders Section
+               ========================================== -->
+          <section class="table-section">
+            <div class="table-header">
+              <h2 class="table-title" data-i18n="recent_orders">Recent Orders</h2>
+              <div class="table-actions">
+                <button class="btn-secondary">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
+                  </svg>
+                  <span data-i18n="filter">Filter</span>
+                </button>
+                <button class="btn-secondary">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="7 10 12 15 17 10"></polyline>
+                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                  </svg>
+                  <span data-i18n="export">Export</span>
+                </button>
+              </div>
+            </div>
+            
+            <div class="table-wrapper">
+              <table class="orders-table">
+                <thead>
+                  <tr>
+                    <th>Order ID</th>
+                    <th>Customer</th>
+                    <th>Date</th>
+                    <th>Total</th>
+                    <th>Status  </th>
+                  </tr>
+                </thead>
+                <tbody id="dashboard-orders-table-body">
+                  <tr>
+                    <td><a href="#" class="order-id">#ORD-90210</a></td>
+                    <td>
+                      <div class="customer-cell">
+                        <div class="customer-avatar-gradient">AH</div>
+                        <div class="customer-info">
+                          <span class="customer-name">Ahmed Hassan</span>
+                          <span class="customer-email">ahmed.hassan@example.com</span>
+                        </div>
+                      </div>
+                    </td>
+                    <td><span class="order-date">June 4, 2026</span></td>
+                    <td>
+                      <span class="badge badge-completed">
+                        <span>Completed</span>
+                      </span>
+                    </td>
+                    <td><span class="order-total">$245.00</span></td>
+                  </tr>
+                  <tr>
+                    <td><a href="#" class="order-id">#ORD-90209</a></td>
+                    <td>
+                      <div class="customer-cell">
+                        <div class="customer-avatar-gradient avatar-purple">SM</div>
+                        <div class="customer-info">
+                          <span class="customer-name">Sarah Mostafa</span>
+                          <span class="customer-email">sarah.m@example.com</span>
+                        </div>
+                      </div>
+                    </td>
+                    <td><span class="order-date">June 4, 2026</span></td>
+                    <td>
+                      <span class="badge badge-pending">
+                        <span>Pending</span>
+                      </span>
+                    </td>
+                    <td><span class="order-total">$1,299.99</span></td>
+                  </tr>
+                  <tr>
+                    <td><a href="#" class="order-id">#ORD-90208</a></td>
+                    <td>
+                      <div class="customer-cell">
+                        <div class="customer-avatar-gradient avatar-teal">OK</div>
+                        <div class="customer-info">
+                          <span class="customer-name">Omar Khaled</span>
+                          <span class="customer-email">omar.kh@example.com</span>
+                        </div>
+                      </div>
+                    </td>
+                    <td><span class="order-date">June 3, 2026</span></td>
+                    <td>
+                      <span class="badge badge-shipped">
+                        <span>Shipped</span>
+                      </span>
+                    </td>
+                    <td><span class="order-total">$85.50</span></td>
+                  </tr>
+                  <tr>
+                    <td><a href="#" class="order-id">#ORD-90207</a></td>
+                    <td>
+                      <div class="customer-cell">
+                        <div class="customer-avatar-gradient avatar-coral">LN</div>
+                        <div class="customer-info">
+                          <span class="customer-name">Layla Nour</span>
+                          <span class="customer-email">layla.nour@example.com</span>
+                        </div>
+                      </div>
+                    </td>
+                    <td><span class="order-date">June 2, 2026</span></td>
+                    <td>
+                      <span class="badge badge-cancelled">
+                        <span>Cancelled</span>
+                      </span>
+                    </td>
+                    <td><span class="order-total">$432.00</span></td>
+                  </tr>
+                  <tr>
+                    <td><a href="#" class="order-id">#ORD-90206</a></td>
+                    <td>
+                      <div class="customer-cell">
+                        <div class="customer-avatar-gradient avatar-blue">ME</div>
+                        <div class="customer-info">
+                          <span class="customer-name">Mohamed Emad</span>
+                          <span class="customer-email">m.emad@example.com</span>
+                        </div>
+                      </div>
+                    </td>
+                    <td><span class="order-date">May 31, 2026</span></td>
+                    <td>
+                      <span class="badge badge-completed">
+                        <span>Completed</span>
+                      </span>
+                    </td>
+                    <td><span class="order-total">$670.00</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <!-- Placeholders for other pages -->
+        <div id="analytics-page" class="page-section" style="display: none;">
+          <div class="page-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+            <h2>Analytics & Logs</h2>
+            <button class="btn-secondary">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 15px; height: 15px;">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              <span>Export Logs</span>
+            </button>
+          </div>
+
+
+
+          <!-- Activity Logs Table Section -->
+          <section class="table-section">
+            <div class="table-header">
+              <h2 class="table-title">Activity Logs</h2>
+              <div class="table-actions">
+                <button class="btn-secondary">
+                  <span>Live Feed</span>
+                </button>
+              </div>
+            </div>
+            
+            <div class="table-wrapper">
+              <table class="orders-table">
+                <thead>
+                  <tr>
+                    <th>Log ID</th>
+                    <th>User / Client</th>
+                    <th>Action</th>
+                    <th>IP Address</th>
+                    <th>Time</th>
+                    <th data-i18n="status">Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="order-id">#LOG-4591</span></td>
+                    <td>
+                      <div class="customer-cell">
+                        <div class="customer-avatar-gradient">SK</div>
+                        <div class="customer-info">
+                          <span class="customer-name">Salah Khaled</span>
+                          <span class="customer-email">Super Admin</span>
+                        </div>
+                      </div>
+                    </td>
+                    <td><span>Updated system settings</span></td>
+                    <td><span>192.168.1.50</span></td>
+                    <td><span class="order-date">Just now</span></td>
+                    <td>
+                      <span class="badge badge-completed">
+                        <span>Success</span>
+                      </span>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><span class="order-id">#LOG-4590</span></td>
+                    <td>
+                      <div class="customer-cell">
+                        <div class="customer-avatar-gradient avatar-blue">AH</div>
+                        <div class="customer-info">
+                          <span class="customer-name">Ahmed Hassan</span>
+                          <span class="customer-email">Manager</span>
+                        </div>
+                      </div>
+                    </td>
+                    <td><span>Added product: Wireless Headphones</span></td>
+                    <td><span>192.168.1.12</span></td>
+                    <td><span class="order-date">10 mins ago</span></td>
+                    <td>
+                      <span class="badge badge-completed">
+                        <span>Success</span>
+                      </span>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><span class="order-id">#LOG-4589</span></td>
+                    <td>
+                      <div class="customer-cell">
+                        <div class="customer-avatar-gradient avatar-purple">SM</div>
+                        <div class="customer-info">
+                          <span class="customer-name">Guest User</span>
+                          <span class="customer-email">Visitor</span>
+                        </div>
+                      </div>
+                    </td>
+                    <td><span>Failed login attempt</span></td>
+                    <td><span>197.34.12.201</span></td>
+                    <td><span class="order-date">1 hour ago</span></td>
+                    <td>
+                      <span class="badge badge-cancelled">
+                        <span>Failed</span>
+                      </span>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <div id="products-page" class="page-section" style="display: none;">
+          <div class="page-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+            <h2 data-i18n="products_management">Products Management</h2>
+            <button class="btn-primary open-modal-btn" data-modal="product-modal" data-i18n="add_new_product">Add New Product</button>
+          </div>
+          
+          <!-- Products Table Section -->
+          <section class="table-section">
+            <div class="table-header">
+              <h2 class="table-title" data-i18n="products_list">Products List</h2>
+              <div class="table-actions">
+                <button class="btn-secondary">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
+                  </svg>
+                  <span data-i18n="filter">Filter</span>
+                </button>
+              </div>
+            </div>
+            
+            <div class="table-wrapper">
+              <table class="orders-table">
+                <thead>
+                  <tr>
+                    <th data-i18n="product_id">Product ID</th>
+                    <th>Product Details</th>
+                    <th>Price</th>
+                    <th>Stock</th>
+                    <th>Category</th>
+                    <th data-i18n="status">Status</th>
+                  </tr>
+                </thead>
+                <tbody id="products-table-body">
+                  <tr>
+                    <td><span class="order-id">#PROD-101</span></td>
+                    <td>
+                      <div class="customer-cell">
+                        <div class="customer-avatar-gradient">WH</div>
+                        <div class="customer-info">
+                          <span class="customer-name">Wireless Headphones</span>
+                          <span class="customer-email">Premium Audio Over-Ear</span>
+                        </div>
+                      </div>
+                    </td>
+                    <td><span class="order-total">$99.99</span></td>
+                    <td><span class="order-date">120 units</span></td>
+                    <td><span>Electronics</span></td>
+                    <td>
+                      <span class="badge badge-completed">
+                        <span>In Stock</span>
+                      </span>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><span class="order-id">#PROD-102</span></td>
+                    <td>
+                      <div class="customer-cell">
+                        <div class="customer-avatar-gradient avatar-purple">ST</div>
+                        <div class="customer-info">
+                          <span class="customer-name">Smart Watch v2</span>
+                          <span class="customer-email">Fitness Tracker Premium</span>
+                        </div>
+                      </div>
+                    </td>
+                    <td><span class="order-total">$199.99</span></td>
+                    <td><span class="order-date">45 units</span></td>
+                    <td><span>Electronics</span></td>
+                    <td>
+                      <span class="badge badge-completed">
+                        <span>In Stock</span>
+                      </span>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><span class="order-id">#PROD-103</span></td>
+                    <td>
+                      <div class="customer-cell">
+                        <div class="customer-avatar-gradient avatar-teal">LS</div>
+                        <div class="customer-info">
+                          <span class="customer-name">Leather Shoes</span>
+                          <span class="customer-email">Genuine Leather Brown</span>
+                        </div>
+                      </div>
+                    </td>
+                    <td><span class="order-total">$85.00</span></td>
+                    <td><span class="order-date">0 units</span></td>
+                    <td><span>Clothing</span></td>
+                    <td>
+                      <span class="badge badge-cancelled">
+                        <span>Out of Stock</span>
+                      </span>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <div id="orders-page" class="page-section" style="display: none;">
+          <div class="page-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+            <h2 data-i18n="orders_management">Orders Management</h2>
+            <div style="display: flex; gap: 0.75rem;">
+              <button class="btn-secondary">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 15px; height: 15px;">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="7 10 12 15 17 10"></polyline>
+                  <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                <span data-i18n="export_csv">Export CSV</span>
+              </button>
+              <button class="btn-primary open-modal-btn" data-modal="order-modal" data-i18n="create_order">Create Order</button>
+            </div>
+          </div>
+
+          <!-- Orders Table Section -->
+          <section class="table-section">
+            <div class="table-header">
+              <h2 class="table-title" data-i18n="all_orders">All Orders</h2>
+              <div class="table-actions">
+                <button class="btn-secondary">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
+                  </svg>
+                  <span data-i18n="filter">Filter</span>
+                </button>
+              </div>
+            </div>
+            
+            <div class="table-wrapper">
+              <table class="orders-table">
+                <thead>
+                  <tr>
+                    <th>Order ID</th>
+                    <th>Customer</th>
+                    <th>Date</th>
+                    <th>Total</th>
+                    <th data-i18n="status">Status</th>
+                    <th>إجراءات</th>
+                  </tr>
+                </thead>
+                <tbody id="orders-table-body">
+                  <tr>
+                    <td><a href="#" class="order-id">#ORD-90210</a></td>
+                    <td>
+                      <div class="customer-cell">
+                        <div class="customer-avatar-gradient">AH</div>
+                        <div class="customer-info">
+                          <span class="customer-name">Ahmed Hassan</span>
+                          <span class="customer-email">ahmed.hassan@example.com</span>
+                        </div>
+                      </div>
+                    </td>
+                    <td><span class="order-date">June 4, 2026</span></td>
+                    <td>
+                      <span class="badge badge-completed">
+                        <span>Completed</span>
+                      </span>
+                    </td>
+                    <td><span class="order-total">$245.00</span></td>
+                  </tr>
+                  <tr>
+                    <td><a href="#" class="order-id">#ORD-90209</a></td>
+                    <td>
+                      <div class="customer-cell">
+                        <div class="customer-avatar-gradient avatar-purple">SM</div>
+                        <div class="customer-info">
+                          <span class="customer-name">Sarah Mostafa</span>
+                          <span class="customer-email">sarah.m@example.com</span>
+                        </div>
+                      </div>
+                    </td>
+                    <td><span class="order-date">June 4, 2026</span></td>
+                    <td>
+                      <span class="badge badge-pending">
+                        <span>Pending</span>
+                      </span>
+                    </td>
+                    <td><span class="order-total">$1,299.99</span></td>
+                  </tr>
+                  <tr>
+                    <td><a href="#" class="order-id">#ORD-90208</a></td>
+                    <td>
+                      <div class="customer-cell">
+                        <div class="customer-avatar-gradient avatar-teal">OK</div>
+                        <div class="customer-info">
+                          <span class="customer-name">Omar Khaled</span>
+                          <span class="customer-email">omar.kh@example.com</span>
+                        </div>
+                      </div>
+                    </td>
+                    <td><span class="order-date">June 3, 2026</span></td>
+                    <td>
+                      <span class="badge badge-shipped">
+                        <span>Shipped</span>
+                      </span>
+                    </td>
+                    <td><span class="order-total">$85.50</span></td>
+                  </tr>
+                  <tr>
+                    <td><a href="#" class="order-id">#ORD-90207</a></td>
+                    <td>
+                      <div class="customer-cell">
+                        <div class="customer-avatar-gradient avatar-coral">LN</div>
+                        <div class="customer-info">
+                          <span class="customer-name">Layla Nour</span>
+                          <span class="customer-email">layla.nour@example.com</span>
+                        </div>
+                      </div>
+                    </td>
+                    <td><span class="order-date">June 2, 2026</span></td>
+                    <td>
+                      <span class="badge badge-cancelled">
+                        <span>Cancelled</span>
+                      </span>
+                    </td>
+                    <td><span class="order-total">$432.00</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <!-- Invoices Page -->
+        <div id="invoices-page" class="page-section" style="display: none;">
+          <div class="page-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
+            <h2 data-i18n="invoices_management">إدارة الفواتير</h2>
+            <button class="btn-primary" onclick="document.getElementById('invoices-page').style.display='none'; document.getElementById('create-invoice-page').style.display='block';" data-i18n="create_invoice">إنشاء فاتورة جديدة</button>
+          </div>
+          
+          <!-- Invoices Table Section -->
+          <section class="table-section">
+            <div class="table-header" style="flex-wrap: wrap; gap: 1rem; align-items: center; padding-bottom: 1rem; border-bottom: 1px solid var(--border-color); margin-bottom: 1rem;">
+              <h2 class="table-title" data-i18n="invoices_list">قائمة الفواتير</h2>
+              
+              <!-- Search Bar for Invoices -->
+              <div class="search-box" style="flex: 1; min-width: 280px; max-width: 450px; display: flex; align-items: center; background: var(--bg-body); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 0.6rem 1rem; transition: border-color 0.3s ease;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2" style="width: 18px; height: 18px; margin-inline-end: 0.8rem;">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <input type="text" id="invoices-search-input" placeholder="البحث برقم الجوال أو اسم العميل..." style="border: none; background: transparent; outline: none; width: 100%; color: var(--text-main); font-size: 0.95rem;">
+              </div>
+
+              <div class="table-actions">
+                <select id="invoices-status-filter" class="btn-secondary" style="padding: 0.6rem; border: 1px solid var(--border-color); background: var(--bg-card); color: var(--text-main); border-radius: var(--radius-sm);">
+                  <option value="All">كل الفواتير</option>
+                  <option value="Paid">مدفوعة</option>
+                  <option value="Draft">مسودة</option>
+                </select>
+              </div>
+            </div>
+            
+            <div class="table-wrapper">
+              <table class="orders-table">
+                <thead>
+                  <tr>
+                    <th>رقم الفاتورة</th>
+                    <th>العميل</th>
+                    <th>رقم الجوال</th>
+                    <th>كود الخصم</th>
+                    <th>الإجمالي</th>
+                    <th data-i18n="status">الحالة</th>
+                    <th>إجراءات</th>
+                  </tr>
+                </thead>
+                <tbody id="invoices-table-body">
+                  <tr>
+                    <td><span class="order-id" style="direction:ltr; display:inline-block;">#INV-26001</span></td>
+                    <td>
+                      <div class="customer-cell">
+                        <div class="customer-avatar-gradient">AH</div>
+                        <div class="customer-info">
+                          <span class="customer-name">Ahmed Hassan</span>
+                          <span class="customer-email">ahmed@example.com</span>
+                        </div>
+                      </div>
+                    </td>
+                    <td><span class="order-date" style="font-family: monospace; direction:ltr; display:inline-block;">+966 50 123 4567</span></td>
+                    <td><span class="badge" style="background: rgba(16, 185, 129, 0.1); color: #10b981; border: 1px dashed #10b981;">SUMMER50</span></td>
+                    <td><span class="order-total">SAR 1250.00</span></td>
+                    <td>
+                      <span class="badge badge-completed">مدفوعة</span>
+                    </td>
+                    <td>
+                      <button class="btn-secondary" style="padding: 0.4rem 0.8rem; font-size: 0.8rem;">عرض PDF</button>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><span class="order-id" style="direction:ltr; display:inline-block;">#INV-26002</span></td>
+                    <td>
+                      <div class="customer-cell">
+                        <div class="customer-avatar-gradient avatar-purple">SM</div>
+                        <div class="customer-info">
+                          <span class="customer-name">Sarah Khaled</span>
+                          <span class="customer-email">sarah@example.com</span>
+                        </div>
+                      </div>
+                    </td>
+                    <td><span class="order-date" style="font-family: monospace; direction:ltr; display:inline-block;">+966 55 987 6543</span></td>
+                    <td><span style="color: var(--text-muted); font-size: 0.85rem;">لا يوجد</span></td>
+                    <td><span class="order-total">SAR 450.00</span></td>
+                    <td>
+                      <span class="badge badge-pending">بانتظار الدفع</span>
+                    </td>
+                    <td>
+                      <button class="btn-secondary" style="padding: 0.4rem 0.8rem; font-size: 0.8rem;">عرض PDF</button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <!-- Create Invoice Page -->
+        <div id="create-invoice-page" class="page-section" style="display: none;">
+          <div class="page-header" style="margin-bottom: 2rem;">
+            <div style="display: flex; align-items: center; gap: 1rem;">
+              <button class="btn-secondary" onclick="document.getElementById('create-invoice-page').style.display='none'; document.getElementById('invoices-page').style.display='block';" style="padding: 0.5rem; border-radius: 50%;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 20px; height: 20px;"><polyline points="15 18 9 12 15 6"></polyline></svg>
+              </button>
+              <div>
+                <h2 data-i18n="create_invoice">إنشاء فاتورة جديدة</h2>
+                <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 0.3rem;">إصدار فاتورة متصلة بقاعدة بيانات العملاء والكوبونات.</p>
+              </div>
+            </div>
+          </div>
+          
+          <div style="display: grid; gap: 1.5rem; align-items: start;" class="analytics-advanced-grid">
+            <!-- Left Side: Customer & Items -->
+            <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+              
+              <!-- Customer Search -->
+              <section class="form-section" style="background: var(--bg-card); padding: 1.5rem; border-radius: var(--radius-lg); border: 1px solid var(--border-color);">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                  <h3 style="font-size: 1.1rem; color: var(--text-main); font-weight: 800;">بيانات العميل</h3>
+                  <span class="badge badge-pending">إدخال يدوي أو بحث</span>
+                </div>
+                
+                <!-- Search Box -->
+                <div class="search-box" style="display: flex; align-items: center; background: var(--bg-body); border: 2px solid var(--primary); border-radius: var(--radius-sm); padding: 0.8rem 1rem; position: relative; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.1); margin-bottom: 1.5rem;">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2.5" style="width: 20px; height: 20px; margin-inline-end: 0.8rem;">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                  </svg>
+                  <input type="text" id="create-invoice-search" placeholder="ابحث في قاعدة العملاء برقم الجوال أو الاسم لملء البيانات تلقائياً..." style="border: none; background: transparent; outline: none; width: 100%; color: var(--text-main); font-size: 0.95rem; font-family: var(--font-sans);">
+                  
+                  <!-- Dropdown for Search Results -->
+                  <div id="create-invoice-search-results" style="display: none; position: absolute; top: 100%; left: 0; right: 0; margin-top: 0.5rem; background: var(--bg-body); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 0.5rem; z-index: 10; max-height: 200px; overflow-y: auto;">
+                  </div>
+                </div>
+                
+                <!-- Full Customer Form -->
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem;">
+                  <div class="form-group" style="display: flex; flex-direction: column; gap: 0.4rem; text-align: start;">
+                    <label style="font-size: 0.85rem; font-weight: 700; color: var(--text-main);">الاسم الكامل <span style="color: #ef4444;">*</span></label>
+                    <input type="text" id="inv-customer-name" placeholder="اسم العميل..." style="width: 100%; padding: 0.75rem; background: var(--bg-body); border: 1px solid var(--border-color); color: var(--text-main); border-radius: var(--radius-sm);">
+                  </div>
+                  <div class="form-group" style="display: flex; flex-direction: column; gap: 0.4rem; text-align: start;">
+                    <label style="font-size: 0.85rem; font-weight: 700; color: var(--text-main);">رقم الجوال <span style="color: #ef4444;">*</span></label>
+                    <input type="tel" id="inv-customer-phone" placeholder="+966 50 000 0000" style="width: 100%; padding: 0.75rem; background: var(--bg-body); border: 1px solid var(--border-color); color: var(--text-main); border-radius: var(--radius-sm); direction: ltr; text-align: right;">
+                  </div>
+                  <div class="form-group" style="display: flex; flex-direction: column; gap: 0.4rem; text-align: start;">
+                    <label style="font-size: 0.85rem; font-weight: 700; color: var(--text-main);">البريد الإلكتروني</label>
+                    <input type="email" id="inv-customer-email" placeholder="email@example.com" style="width: 100%; padding: 0.75rem; background: var(--bg-body); border: 1px solid var(--border-color); color: var(--text-main); border-radius: var(--radius-sm);">
+                  </div>
+                  <div class="form-group" style="display: flex; flex-direction: column; gap: 0.4rem; text-align: start;">
+                    <label style="font-size: 0.85rem; font-weight: 700; color: var(--text-main);">الرقم الضريبي (إن وجد)</label>
+                    <input type="text" id="inv-customer-taxid" placeholder="مثال: 300000000000003" style="width: 100%; padding: 0.75rem; background: var(--bg-body); border: 1px solid var(--border-color); color: var(--text-main); border-radius: var(--radius-sm);">
+                  </div>
+                  <div class="form-group" style="grid-column: 1 / -1; display: flex; flex-direction: column; gap: 0.4rem; text-align: start;">
+                    <label style="font-size: 0.85rem; font-weight: 700; color: var(--text-main);">عنوان العميل</label>
+                    <input type="text" id="inv-customer-address" placeholder="المدينة، الحي، الشارع..." style="width: 100%; padding: 0.75rem; background: var(--bg-body); border: 1px solid var(--border-color); color: var(--text-main); border-radius: var(--radius-sm);">
+                  </div>
+                </div>
+              </section>
+
+              <!-- Invoice Items -->
+              <section class="form-section" style="background: var(--bg-card); padding: 1.5rem; border-radius: var(--radius-lg); border: 1px solid var(--border-color);">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                  <h3 style="font-size: 1.1rem; color: var(--text-main); font-weight: 800;">المنتجات والخدمات</h3>
+                  <button class="btn-secondary" id="inv-add-item-btn" style="padding: 0.5rem 1rem; font-size: 0.9rem; font-weight: 700;">+ إضافة منتج</button>
+                </div>
+                <div style="overflow-x: auto;">
+                  <table class="orders-table" style="margin-top: 0; min-width: 500px;">
+                    <thead>
+                      <tr>
+                        <th style="width: 40%;">اسم العنصر</th>
+                        <th style="width: 15%;">الكمية</th>
+                        <th style="width: 20%;">السعر الوحدة</th>
+                        <th style="width: 15%;">الإجمالي</th>
+                        <th style="width: 10%;"></th>
+                      </tr>
+                    </thead>
+                    <tbody id="inv-items-body">
+                      <tr>
+                        <td style="vertical-align: top;">
+                          <input type="text" placeholder="اسم المنتج أو الخدمة..." value="تصميم واجهة مستخدم احترافية" style="width: 100%; padding: 0.7rem; background: var(--bg-body); border: 1px solid var(--border-color); color: var(--text-main); border-radius: var(--radius-sm); margin-bottom: 0.5rem; font-weight: 700;">
+                          <textarea placeholder="أضف تفاصيل الخدمة أو وصف المنتج (اختياري)..." rows="2" style="width: 100%; padding: 0.6rem; background: var(--bg-body); border: 1px dashed var(--border-color); color: var(--text-muted); border-radius: var(--radius-sm); resize: vertical; font-family: var(--font-sans); font-size: 0.85rem;"></textarea>
+                        </td>
+                        <td style="vertical-align: top;"><input type="number" value="1" min="1" style="width: 100%; padding: 0.7rem; background: var(--bg-body); border: 1px solid var(--border-color); color: var(--text-main); border-radius: var(--radius-sm);"></td>
+                        <td style="vertical-align: top;">
+                          <div style="position: relative; display: flex; align-items: center;">
+                            <input type="text" value="2500" style="width: 100%; padding: 0.7rem; padding-inline-end: 2.5rem; background: var(--bg-body); border: 1px solid var(--border-color); color: var(--text-main); border-radius: var(--radius-sm);">
+                            <span style="position: absolute; inset-inline-end: 0.7rem; color: var(--text-muted); font-size: 0.8rem;">SAR</span>
+                          </div>
+                        </td>
+                        <td style="font-weight: 800; vertical-align: top; padding-top: 1.2rem; color: var(--primary);">SAR 2500.00</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+              
+            </div>
+
+            <!-- Right Side: Coupon & Summary -->
+            <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+              
+              <!-- Coupon Section -->
+              <section class="form-section" style="background: var(--bg-card); padding: 1.5rem; border-radius: var(--radius-lg); border: 1px solid var(--border-color);">
+                <div style="display: flex; align-items: center; gap: 0.6rem; margin-bottom: 1rem;">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2" style="width: 22px; height: 22px;"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line></svg>
+                  <h3 style="font-size: 1.1rem; color: var(--text-main); font-weight: 800;">تطبيق كوبون الخصم</h3>
+                </div>
+                <div style="display: flex; gap: 0.5rem;">
+                  <input type="text" id="inv-coupon-input" placeholder="SUMMER50" style="flex: 1; padding: 0.8rem; background: var(--bg-body); border: 1px dashed var(--border-color); color: var(--text-main); border-radius: var(--radius-sm); text-transform: uppercase; font-weight: 700; text-align: center; letter-spacing: 2px;">
+                  <button class="btn-primary" id="inv-apply-coupon-btn" style="padding: 0.8rem 1.5rem; background: #10b981; color: #fff; border: none;">تطبيق</button>
+                </div>
+                <!-- Success Message Mockup -->
+                <div id="inv-coupon-msg" style="margin-top: 1rem; padding: 1rem; background: rgba(16, 185, 129, 0.1); border-right: 4px solid #10b981; color: #10b981; font-size: 0.9rem; border-radius: var(--radius-sm); display: none; align-items: flex-start; gap: 0.5rem; font-weight: 700;">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 18px; height: 18px; flex-shrink: 0; margin-top: 2px;"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                  <span>تم التحقق! كوبون (SUMMER50) فعّال ويعطي خصم بقيمة 50%.</span>
+                </div>
+              </section>
+
+              <!-- Payment Summary -->
+              <section class="form-section" style="background: var(--bg-card); padding: 1.5rem; border-radius: var(--radius-lg); border: 1px solid var(--border-color); box-shadow: var(--shadow-md);">
+                <h3 style="margin-bottom: 1.5rem; font-size: 1.1rem; color: var(--text-main); font-weight: 800;">ملخص الفاتورة النهائية</h3>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 1rem; color: var(--text-main); font-size: 0.95rem;">
+                  <span>الإجمالي الفرعي:</span>
+                  <span style="font-weight: 700;" id="inv-subtotal">SAR 0.00</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 1rem; color: #10b981; font-size: 0.95rem; font-weight: 700; padding: 0.5rem; background: rgba(16, 185, 129, 0.05); border-radius: 4px;" id="inv-discount-row">
+                  <span>خصم الكوبون:</span>
+                  <span id="inv-discount-val">- SAR 0.00</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 1.5rem; color: var(--text-main); font-size: 0.95rem;">
+                  <span>الضريبة المضافة (15%):</span>
+                  <span style="font-weight: 700;" id="inv-tax">SAR 0.00</span>
+                </div>
+                <hr style="border-color: var(--border-color); margin-bottom: 1.5rem;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 2rem; color: var(--text-main); font-size: 1.3rem; font-weight: 800;">
+                  <span>المطلوب دفعه:</span>
+                  <span style="color: var(--primary);" id="inv-grandtotal">SAR 0.00</span>
+                </div>
+                
+                <div style="display: flex; gap: 1rem;">
+                  <button class="btn-secondary" id="inv-save-draft-btn" style="flex: 1; padding: 1rem; font-size: 1.05rem; display: flex; justify-content: center; align-items: center; gap: 0.5rem;">
+                    حفظ كمسودة
+                  </button>
+                  <button class="btn-primary" id="inv-save-paid-btn" style="flex: 2; padding: 1rem; font-size: 1.05rem; display: flex; justify-content: center; align-items: center; gap: 0.5rem;">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 20px; height: 20px;"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+                    حفظ الفاتورة كمدفوعة
+                  </button>
+                </div>
+              </section>
+
+            </div>
+          </div>
+        </div>
+
+        <div id="coupons-page" class="page-section" style="display: none;">
+          <div class="page-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+            <h2 data-i18n="coupons_management">Coupons Management</h2>
+            <button class="btn-primary open-modal-btn" data-modal="coupon-modal" data-i18n="create_coupon">Create New Coupon</button>
+          </div>
+          
+          <!-- Coupons Table Section -->
+          <section class="table-section">
+            <div class="table-header">
+              <h2 class="table-title" data-i18n="coupons_list">Coupons List</h2>
+              <div class="table-actions">
+                <button class="btn-secondary">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
+                  </svg>
+                  <span data-i18n="filter">Filter</span>
+                </button>
+              </div>
+            </div>
+            
+            <div class="table-wrapper">
+              <table class="orders-table">
+                <thead>
+                  <tr>
+                    <th>Coupon Code</th>
+                    <th>Discount Details</th>
+                    <th>Value</th>
+                    <th>Expiry Date</th>
+                    <th data-i18n="status">Status</th>
+                  </tr>
+                </thead>
+                <tbody id="coupons-table-body">
+                  <tr>
+                    <td><a href="#" class="order-id">SUMMER50</a></td>
+                    <td>
+                      <div class="customer-cell">
+                        <div class="customer-avatar-gradient">S5</div>
+                        <div class="customer-info">
+                          <span class="customer-name">Summer Sale 2026</span>
+                          <span class="customer-email">Percentage Discount</span>
+                        </div>
+                      </div>
+                    </td>
+                    <td><span class="order-total">50%</span></td>
+                    <td><span class="order-date">June 30, 2026</span></td>
+                    <td>
+                      <span class="badge badge-completed">
+                        <span>Active</span>
+                      </span>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><a href="#" class="order-id">WELCOME10</a></td>
+                    <td>
+                      <div class="customer-cell">
+                        <div class="customer-avatar-gradient avatar-purple">W1</div>
+                        <div class="customer-info">
+                          <span class="customer-name">New User Welcome</span>
+                          <span class="customer-email">Fixed Discount</span>
+                        </div>
+                      </div>
+                    </td>
+                    <td><span class="order-total">$10.00</span></td>
+                    <td><span class="order-date">Dec 31, 2026</span></td>
+                    <td>
+                      <span class="badge badge-completed">
+                        <span>Active</span>
+                      </span>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <div id="pages-blog-page" class="page-section" style="display: none;">
+          <div class="page-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+            <h2 data-i18n="pages_management">Pages & Blog Management</h2>
+            <button class="btn-primary" data-i18n="add_new_post">Add New Post / Page</button>
+          </div>
+
+          <!-- Blog Posts Table Section -->
+          <section class="table-section">
+            <div class="table-header">
+              <h2 class="table-title" data-i18n="website_content">Website Content</h2>
+              <div class="table-actions">
+                <button class="btn-secondary">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
+                  </svg>
+                  <span data-i18n="filter">Filter</span>
+                </button>
+              </div>
+            </div>
+            
+            <div class="table-wrapper">
+              <table class="orders-table">
+                <thead>
+                  <tr>
+                    <th>Title</th>
+                    <th>Type</th>
+                    <th>Author</th>
+                    <th>Last Updated</th>
+                    <th data-i18n="status">Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><a href="#" class="order-id">Introducing Our New Dashboard</a></td>
+                    <td><span class="order-date">Blog Post</span></td>
+                    <td>
+                      <div class="customer-cell">
+                        <div class="customer-avatar-gradient avatar-blue">SK</div>
+                        <div class="customer-info">
+                          <span class="customer-name">Salah Khaled</span>
+                          <span class="customer-email">Editor</span>
+                        </div>
+                      </div>
+                    </td>
+                    <td><span class="order-date">June 5, 2026</span></td>
+                    <td>
+                      <span class="badge badge-completed">
+                        <span>Published</span>
+                      </span>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><a href="#" class="order-id">Privacy Policy & Terms</a></td>
+                    <td><span class="order-date">Page</span></td>
+                    <td>
+                      <div class="customer-cell">
+                        <div class="customer-avatar-gradient">AH</div>
+                        <div class="customer-info">
+                          <span class="customer-name">Ahmed Hassan</span>
+                          <span class="customer-email">Legal Admin</span>
+                        </div>
+                      </div>
+                    </td>
+                    <td><span class="order-date">May 20, 2026</span></td>
+                    <td>
+                      <span class="badge badge-completed">
+                        <span>Published</span>
+                      </span>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><a href="#" class="order-id">Top 10 E-commerce Practices</a></td>
+                    <td><span class="order-date">Blog Post</span></td>
+                    <td>
+                      <div class="customer-cell">
+                        <div class="customer-avatar-gradient avatar-purple">SM</div>
+                        <div class="customer-info">
+                          <span class="customer-name">Sarah Mostafa</span>
+                          <span class="customer-email">Content Writer</span>
+                        </div>
+                      </div>
+                    </td>
+                    <td><span class="order-date">June 1, 2026</span></td>
+                    <td>
+                      <span class="badge badge-pending">
+                        <span>Draft</span>
+                      </span>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <div id="media-page" class="page-section" style="display: none;">
+          <div class="page-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+            <h2 data-i18n="media_library">Media Library</h2>
+            <button class="btn-primary" data-i18n="upload_file">Upload New File</button>
+          </div>
+
+          <!-- Media Files Section -->
+          <section class="table-section">
+            <div class="table-header">
+              <h2 class="table-title" data-i18n="uploaded_files">Uploaded Files</h2>
+              <div class="table-actions">
+                <button class="btn-secondary">
+                  <span data-i18n="all_media">All Media</span>
+                </button>
+              </div>
+            </div>
+            
+            <div class="table-wrapper">
+              <table class="orders-table">
+                <thead>
+                  <tr>
+                    <th>Preview</th>
+                    <th>File Name</th>
+                    <th>Size</th>
+                    <th>Type</th>
+                    <th>Date Uploaded</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>
+                      <div class="customer-cell">
+                        <div class="customer-avatar-gradient size-sm" style="background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%); width: 40px; height: 40px; border-radius: 8px;">
+                          <div class="avatar-inner" style="border-radius: 6px;">PNG</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td><span class="order-id">logo-dark.png</span></td>
+                    <td><span>142 KB</span></td>
+                    <td><span>Image (PNG)</span></td>
+                    <td><span class="order-date">June 5, 2026</span></td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <div class="customer-cell">
+                        <div class="customer-avatar-gradient avatar-purple size-sm" style="width: 40px; height: 40px; border-radius: 8px;">
+                          <div class="avatar-inner" style="border-radius: 6px;">JPG</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td><span class="order-id">banner-hero.jpg</span></td>
+                    <td><span>1.2 MB</span></td>
+                    <td><span>Image (JPEG)</span></td>
+                    <td><span class="order-date">June 4, 2026</span></td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <div class="customer-cell">
+                        <div class="customer-avatar-gradient avatar-teal size-sm" style="width: 40px; height: 40px; border-radius: 8px;">
+                          <div class="avatar-inner" style="border-radius: 6px;">PDF</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td><span class="order-id">monthly-report.pdf</span></td>
+                    <td><span>3.4 MB</span></td>
+                    <td><span>Document (PDF)</span></td>
+                    <td><span class="order-date">May 31, 2026</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <div id="users-page" class="page-section" style="display: none;">
+          <div class="page-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+            <h2 data-i18n="users_roles">Users & Roles Management</h2>
+            <button class="btn-primary" data-i18n="add_new_user">Add New User</button>
+          </div>
+
+          <!-- Users Table Section -->
+          <section class="table-section">
+            <div class="table-header">
+              <h2 class="table-title" data-i18n="system_users">System Users</h2>
+              <div class="table-actions">
+                <button class="btn-secondary">
+                  <span data-i18n="roles">Roles</span>
+                </button>
+              </div>
+            </div>
+            
+            <div class="table-wrapper">
+              <table class="orders-table">
+                <thead>
+                  <tr>
+                    <th>User</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th data-i18n="status">Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>
+                      <div class="customer-cell">
+                        <div class="customer-avatar-gradient">SK</div>
+                        <div class="customer-info">
+                          <span class="customer-name">Salah Khaled</span>
+                          <span class="customer-email">Super Admin</span>
+                        </div>
+                      </div>
+                    </td>
+                    <td><span>info@salahkhaled.com</span></td>
+                    <td><span class="order-id">Super Admin</span></td>
+                    <td>
+                      <span class="badge badge-completed">
+                        <span>Active</span>
+                      </span>
+                    </td>
+                    <td><button class="btn-secondary" style="padding: 0.25rem 0.50rem; font-size: 0.75rem;">Edit</button></td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <div class="customer-cell">
+                        <div class="customer-avatar-gradient avatar-blue">AH</div>
+                        <div class="customer-info">
+                          <span class="customer-name">Ahmed Hassan</span>
+                          <span class="customer-email">Manager</span>
+                        </div>
+                      </div>
+                    </td>
+                    <td><span>ahmed.hassan@example.com</span></td>
+                    <td><span class="order-id">Manager</span></td>
+                    <td>
+                      <span class="badge badge-completed">
+                        <span>Active</span>
+                      </span>
+                    </td>
+                    <td><button class="btn-secondary" style="padding: 0.25rem 0.50rem; font-size: 0.75rem;">Edit</button></td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <div class="customer-cell">
+                        <div class="customer-avatar-gradient avatar-purple">SM</div>
+                        <div class="customer-info">
+                          <span class="customer-name">Sarah Mostafa</span>
+                          <span class="customer-email">Editor</span>
+                        </div>
+                      </div>
+                    </td>
+                    <td><span>sarah.m@example.com</span></td>
+                    <td><span class="order-id">Editor</span></td>
+                    <td>
+                      <span class="badge badge-pending">
+                        <span>Suspended</span>
+                      </span>
+                    </td>
+                    <td><button class="btn-secondary" style="padding: 0.25rem 0.50rem; font-size: 0.75rem;">Edit</button></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <div id="messages-page" class="page-section" style="display: none;">
+          <div class="page-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+            <h2 data-i18n="messages_inbox">Messages Inbox</h2>
+            <button class="btn-primary" data-i18n="new_message">New Message</button>
+          </div>
+
+          <!-- Messages Table Section -->
+          <section class="table-section">
+            <div class="table-header">
+              <h2 class="table-title" data-i18n="recent_messages">Recent Messages</h2>
+              <div class="table-actions">
+                <button class="btn-secondary">
+                  <span data-i18n="mark_all_read">Mark all read</span>
+                </button>
+              </div>
+            </div>
+            
+            <div class="table-wrapper">
+              <table class="orders-table">
+                <thead>
+                  <tr>
+                    <th>Sender</th>
+                    <th>Subject</th>
+                    <th>Date</th>
+                    <th data-i18n="status">Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>
+                      <div class="customer-cell">
+                        <div class="customer-avatar-gradient avatar-coral">OK</div>
+                        <div class="customer-info">
+                          <span class="customer-name">Omar Khaled</span>
+                          <span class="customer-email">User</span>
+                        </div>
+                      </div>
+                    </td>
+                    <td><span class="order-id">Inquiry about premium subscription plan</span></td>
+                    <td><span class="order-date">Today, 10:15 AM</span></td>
+                    <td>
+                      <span class="badge badge-pending">
+                        <span>Unread</span>
+                      </span>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <div class="customer-cell">
+                        <div class="customer-avatar-gradient avatar-teal">LN</div>
+                        <div class="customer-info">
+                          <span class="customer-name">Layla Nour</span>
+                          <span class="customer-email">Partner</span>
+                        </div>
+                      </div>
+                    </td>
+                    <td><span class="order-id">Collaboration proposal details</span></td>
+                    <td><span class="order-date">Yesterday, 4:30 PM</span></td>
+                    <td>
+                      <span class="badge badge-completed">
+                        <span>Read</span>
+                      </span>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <div id="settings-page" class="page-section" style="display: none;">
+          <div class="page-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+            <h2 data-i18n="settings">Settings</h2>
+            <button class="btn-primary" data-i18n="save_changes">Save Changes</button>
+          </div>
+
+          <!-- Settings Card Section -->
+          <section class="table-section" style="padding: 2.25rem;">
+            <h3 style="margin-bottom: 1.5rem; font-weight: 700;" data-i18n="general_config">General Configuration</h3>
+            <form class="modal-form" style="padding: 0; gap: 1.5rem;" onsubmit="event.preventDefault();">
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="settings-site-name">Website Name</label>
+                  <input type="text" id="settings-site-name" value="Apex Dashboard" required>
+                </div>
+                <div class="form-group">
+                  <label for="settings-site-email">System Email Address</label>
+                  <input type="text" id="settings-site-email" value="system@salahkhaled.com" required>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="settings-timezone">Timezone</label>
+                  <select id="settings-timezone">
+                    <option value="GMT+3" selected>GMT +3 (Cairo/Riyadh)</option>
+                    <option value="UTC">UTC / GMT</option>
+                    <option value="GMT+1">GMT +1 (London)</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="settings-currency">System Currency</label>
+                  <select id="settings-currency">
+                    <option value="USD" selected>US Dollar ($)</option>
+                    <option value="EUR">Euro (€)</option>
+                    <option value="EGP">Egyptian Pound (EGP)</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>System Maintenance Mode</label>
+                <div style="display: flex; gap: 1rem; align-items: center; margin-top: 0.5rem;">
+                  <label style="display: flex; align-items: center; gap: 0.5rem; text-transform: none; font-weight: 500; font-size: 0.9rem; color: var(--text-main);">
+                    <input type="radio" name="maintenance" value="off" checked style="width: 18px; height: 18px;"> Disabled
+                  </label>
+                  <label style="display: flex; align-items: center; gap: 0.5rem; text-transform: none; font-weight: 500; font-size: 0.9rem; color: var(--text-main);">
+                    <input type="radio" name="maintenance" value="on" style="width: 18px; height: 18px;"> Enabled
+                  </label>
+                </div>
+              </div>
+            </form>
+          </section>
+          
+          <!-- Supabase Settings Section -->
+          <section class="table-section" style="padding: 2.25rem; margin-top: 2rem;">
+            <h3 style="margin-bottom: 1.5rem; font-weight: 700; color: var(--text-main); display: flex; align-items: center; gap: 0.5rem;">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="var(--primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"></path>
+              </svg>
+              اتصال قاعدة بيانات Supabase / Supabase Database Connection
+            </h3>
+            
+            <form class="modal-form" style="padding: 0; gap: 1.5rem;" onsubmit="event.preventDefault();">
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="settings-supabase-url">Supabase API URL</label>
+                  <input type="text" id="settings-supabase-url" placeholder="https://xxxxxxxxxxxxxxxxxxxx.supabase.co" style="direction: ltr;">
+                </div>
+                <div class="form-group">
+                  <label for="settings-supabase-key">Supabase API Anon Key</label>
+                  <input type="password" id="settings-supabase-key" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." style="direction: ltr;">
+                </div>
+              </div>
+              
+              <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+                <div id="supabase-status-badge" style="font-size: 0.9rem; font-weight: 600; color: var(--text-muted); display: flex; align-items: center; gap: 0.5rem;">
+                  <span style="width: 10px; height: 10px; border-radius: 50%; background: #ef4444; display: inline-block;" id="supabase-status-dot"></span>
+                  <span id="supabase-status-text">غير متصل / Disconnected</span>
+                </div>
+                <button type="button" id="btn-save-supabase-config" class="btn-primary" style="background: var(--primary);">حفظ وإعادة التشغيل / Save & Reload</button>
+              </div>
+            </form>
+          </section>
+        </div>
+
+        <!-- Employee Profile Page -->
+        <div id="profile-page" class="page-section" style="display: none;">
+          <div class="page-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+            <h2 data-i18n="menu_profile">My Profile</h2>
+          </div>
+
+          <section class="table-section" style="padding: 2.25rem;">
+            <div style="display: flex; flex-direction: column; gap: 2.5rem; align-items: center; width: 100%;">
+              
+              <!-- Avatar Upload Widget -->
+              <div style="display: flex; flex-direction: column; align-items: center; gap: 1rem;">
+                <div id="profile-avatar-container" class="user-avatar-gradient" style="width: 130px; height: 130px; border-radius: 50%; display: flex; align-items: center; justify-content: center; position: relative; cursor: pointer; border: 3px solid var(--primary); box-shadow: 0 10px 30px rgba(37,99,235,0.25);">
+                  <div id="settings-avatar-inner" class="avatar-inner" style="font-size: 2.8rem; width: 100%; height: 100%; border-radius: 50%; display: flex; align-items: center; justify-content: center; overflow: hidden; background: var(--bg-body);">SK</div>
+                  <div style="position: absolute; bottom: 0; right: 0; background: var(--primary); border: 2px solid var(--bg-card); color: white; width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 10px rgba(0,0,0,0.3);">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2 2H3c-1.1 0-2-.9-2-2V8c0-1.1.9-2 2-2h4l2-3h6l2 3h4c1.1 0 2 .9 2 2z"></path>
+                      <circle cx="12" cy="13" r="4"></circle>
+                    </svg>
+                  </div>
+                </div>
+                <input type="file" id="settings-avatar-input" accept="image/*" style="display: none;">
+                <p style="font-size: 0.85rem; color: var(--text-muted); margin: 0;" data-i18n="profile_click_to_change">Click to change profile picture (PNG / JPG)</p>
+              </div>
+
+              <!-- Profile Details Form -->
+              <form id="profile-details-form" class="modal-form" style="padding: 0; width: 100%; gap: 1.5rem;" onsubmit="event.preventDefault();">
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="settings-user-fullname">الاسم الكامل / Full Name</label>
+                    <input type="text" id="settings-user-fullname" required placeholder="Full Name">
+                  </div>
+                  <div class="form-group">
+                    <label for="settings-user-title">المسمى الوظيفي / Job Title</label>
+                    <input type="text" id="settings-user-title" value="Super Admin" placeholder="Job Title">
+                  </div>
+                </div>
+                
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="settings-user-email">البريد الإلكتروني / Email</label>
+                    <input type="email" id="settings-user-email" required placeholder="email@example.com">
+                  </div>
+                  <div class="form-group">
+                    <label for="settings-user-phone">رقم الهاتف / Phone</label>
+                    <input type="text" id="settings-user-phone" placeholder="+20 1234 567 890">
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label for="settings-user-bio">نبذة عن الموظف / Employee Bio</label>
+                  <textarea id="settings-user-bio" rows="4" style="width: 100%; padding: 0.85rem 1rem; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-sm); color: var(--text-main); font-family: inherit; font-size: 0.95rem; resize: vertical; box-sizing: border-box;" placeholder="Write a short bio about yourself here..."></textarea>
+                </div>
+                
+                <div style="display: flex; justify-content: flex-end; width: 100%; margin-top: 1rem;">
+                  <button type="button" id="btn-save-personal-profile" class="btn-primary" style="padding: 0.85rem 2.5rem;">حفظ الملف الشخصي / Save Profile</button>
+                </div>
+              </form>
+
+            </div>
+          </section>
+        </div>
+        
+      </main>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       Modals Section (Prepared for JS toggling via .active class)
+       ========================================== -->
+  
+  <!-- Add Product Modal -->
+  <div class="modal-overlay" id="product-modal">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h2 class="modal-title">Add New Product</h2>
+        <button class="close-modal-btn modal-close-btn" id="close-product-modal">&times;</button>
+      </div>
+      <form class="modal-form" id="product-form">
+        <div class="form-group">
+          <label for="prod-name">Product Name</label>
+          <input type="text" id="prod-name" required placeholder="e.g. Wireless Headphones">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="prod-price">Price ($)</label>
+            <input type="number" id="prod-price" min="0" step="0.01" required placeholder="0.00">
+          </div>
+          <div class="form-group">
+            <label for="prod-qty">Available Quantity</label>
+            <input type="number" id="prod-qty" min="0" required placeholder="100">
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="prod-category">Category</label>
+          <select id="prod-category" required>
+            <option value="" disabled selected>Select category</option>
+            <option value="electronics">Electronics</option>
+            <option value="clothing">Clothing</option>
+            <option value="home">Home & Kitchen</option>
+            <option value="sports">Sports & Outdoors</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Product Image</label>
+          <div class="image-upload-wrapper">
+            <input type="file" id="prod-image" accept="image/*" class="file-input" hidden>
+            <label for="prod-image" class="file-upload-label">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                <polyline points="21 15 16 10 5 21"></polyline>
+              </svg>
+              <span>Choose Image or Drag & Drop</span>
+              <span class="file-size-limit">Max size: 5MB</span>
+            </label>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary close-modal-btn" id="cancel-product-btn">Cancel</button>
+          <button type="submit" class="btn-primary">Add Product</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Create Coupon Modal -->
+  <div class="modal-overlay" id="coupon-modal">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h2 class="modal-title">Create New Coupon</h2>
+        <button class="close-modal-btn modal-close-btn" id="close-coupon-modal">&times;</button>
+      </div>
+      <form class="modal-form" id="coupon-form">
+        <div class="form-group">
+          <label for="coupon-code">Coupon Code</label>
+          <input type="text" id="coupon-code" required placeholder="e.g. SUMMER50" style="text-transform: uppercase;">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="coupon-type">Discount Type</label>
+            <select id="coupon-type" required>
+              <option value="percentage">Percentage (%)</option>
+              <option value="fixed">Fixed Amount ($)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="coupon-value">Discount Value</label>
+            <input type="number" id="coupon-value" min="0" step="0.01" required placeholder="10">
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="coupon-expiry">Expiry Date</label>
+          <input type="date" id="coupon-expiry" required>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary close-modal-btn" id="cancel-coupon-btn">Cancel</button>
+          <button type="submit" class="btn-primary">Create Coupon</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Create Order Modal -->
+  <div class="modal-overlay" id="order-modal">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h2 class="modal-title">Create New Order</h2>
+        <button class="close-modal-btn modal-close-btn" id="close-order-modal">&times;</button>
+      </div>
+      <form class="modal-form" id="order-form">
+        <div class="form-group">
+          <label for="order-customer-name">Customer Name</label>
+          <input type="text" id="order-customer-name" required placeholder="e.g. Ahmed Hassan">
+        </div>
+        <div class="form-group">
+          <label for="order-customer-email">Customer Email</label>
+          <input type="email" id="order-customer-email" required placeholder="e.g. customer@example.com">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="order-status">Order Status</label>
+            <select id="order-status" required>
+              <option value="Pending" selected>Pending</option>
+              <option value="Completed">Completed</option>
+              <option value="Shipped">Shipped</option>
+              <option value="Cancelled">Cancelled</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="order-total-val">Order Total ($)</label>
+            <input type="number" id="order-total-val" min="0" step="0.01" required placeholder="150.00">
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="order-date-val">Order Date</label>
+          <input type="date" id="order-date-val" required>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary close-modal-btn" id="cancel-order-btn">Cancel</button>
+          <button type="submit" class="btn-primary">Create Order</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/themes/dark.css"> <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+  <script src="db-service.js"></script>
+  <script src="app-config.js"></script>
+  <script src="i18n.js"></script>
+  <script src="main.js"></script>  
+  <script src="invoices.js"></script>  
+</body>
+</html>
