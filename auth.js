@@ -179,3 +179,39 @@ if (card && visualSide) {
     card.style.transform = 'rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)';
   });
 }
+
+// --- Google Sign In Handler ---
+const googleLoginBtn = document.getElementById('btn-google-login');
+if (googleLoginBtn) {
+  googleLoginBtn.addEventListener('click', async (e) => {
+    e.preventDefault();
+    if (typeof supabaseClient !== 'undefined' && supabaseClient) {
+      try {
+        const { error } = await supabaseClient.auth.signInWithOAuth({
+          provider: 'google',
+          options: {
+            redirectTo: window.location.origin + '/auth.html',
+          },
+        });
+        if (error) throw error;
+      } catch (err) {
+        console.error('Google login failed:', err);
+        Swal.fire({
+          icon: 'error',
+          title: 'خطأ!',
+          text: err.message || 'فشل تسجيل الدخول بواسطة جوجل.',
+          confirmButtonText: 'حسناً',
+          confirmButtonColor: 'var(--primary)'
+        });
+      }
+    } else {
+      Swal.fire({
+        icon: 'warning',
+        title: 'تنبيه!',
+        text: 'اتصال Supabase غير مهيأ بعد. تسجيل الدخول بجوجل يتطلب ربط قاعدة البيانات.',
+        confirmButtonText: 'حسناً',
+        confirmButtonColor: 'var(--primary)'
+      });
+    }
+  });
+}
