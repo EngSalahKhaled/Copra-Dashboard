@@ -1,3 +1,27 @@
+// --- Auto-detect Supabase session (handles Google OAuth callback) ---
+(async function checkOAuthSession() {
+  if (typeof supabaseClient !== 'undefined' && supabaseClient) {
+    try {
+      const { data: { session } } = await supabaseClient.auth.getSession();
+      if (session && session.user) {
+        const user = session.user;
+        const profile = {
+          name: user.user_metadata?.full_name || user.user_metadata?.name || user.email.split('@')[0],
+          username: user.user_metadata?.username || user.email.split('@')[0],
+          email: user.email,
+          avatar: user.user_metadata?.avatar_url || null,
+          isSupabase: true
+        };
+        localStorage.setItem('currentUser', JSON.stringify(profile));
+        window.location.href = 'index.html';
+        return; // Stop executing the rest of auth.js
+      }
+    } catch (err) {
+      // Silent fail
+    }
+  }
+})();
+
 const loginForm = document.getElementById('login-form');
 const registerForm = document.getElementById('register-form');
 const forgotForm = document.getElementById('forgot-form');
@@ -190,12 +214,12 @@ if (googleLoginBtn) {
         const { error } = await supabaseClient.auth.signInWithOAuth({
           provider: 'google',
           options: {
-            redirectTo: window.location.origin + '/auth.html',
+            redirectTo: window.location.origin + '/index.html',
           },
         });
         if (error) throw error;
       } catch (err) {
-        console.error('Google login failed:', err);
+        console.error('Google login failed:', err.message);
         Swal.fire({
           icon: 'error',
           title: 'خطأ!',

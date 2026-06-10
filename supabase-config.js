@@ -43,8 +43,7 @@ if (typeof supabase !== 'undefined' && SupabaseConfig.isConfigured()) {
   const creds = SupabaseConfig.getCredentials();
   try {
     supabaseClient = supabase.createClient(creds.url, creds.anonKey);
-    console.log('Supabase initialized successfully!');
   } catch (error) {
-    console.error('Failed to initialize Supabase client:', error);
+    // Silent fail — credentials issue
   }
 }

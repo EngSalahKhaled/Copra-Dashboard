@@ -45,7 +45,7 @@ const DbService = {
           return { success: true, user: profile };
         }
       } catch (err) {
-        console.error('Supabase auth failed, trying fallback...', err);
+        // Silent fallback to local storage
       }
     }
     
@@ -97,7 +97,7 @@ const DbService = {
           return { success: true, user: profile };
         }
       } catch (err) {
-        console.error('Supabase registration failed, trying fallback...', err);
+        // Silent fallback to local storage
       }
     }
 
@@ -127,7 +127,7 @@ const DbService = {
           return { success: true, profile: data };
         }
       } catch (err) {
-        console.error('Failed to fetch profile from Supabase:', err);
+        // Silent fallback to local storage
       }
     }
     
@@ -177,11 +177,11 @@ const DbService = {
             localStorage.setItem('currentUser', JSON.stringify(localProfile));
             return { success: true, profile: localProfile };
           } else {
-            console.error('Supabase profile save error:', error);
+            // Silent — will fallback to local storage
           }
         }
       } catch (err) {
-        console.error('Supabase profile save failed, trying local storage fallback...', err);
+        // Silent fallback to local storage
       }
     }
 

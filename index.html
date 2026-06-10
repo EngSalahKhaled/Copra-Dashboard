@@ -4,16 +4,48 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Copra Dashboard - Premium Corporate Admin</title>
+  <link rel="icon" type="image/png" href="cobra_logo.png">
   <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
   <script>
-    // Auth Check
+    // Auth Check — supports both localStorage users and Supabase OAuth sessions
     const currentUser = JSON.parse(localStorage.getItem('currentUser'));
     if (!currentUser) {
-      window.location.href = 'auth.html';
+      // Before redirecting, check if there's an active Supabase session (Google OAuth callback)
+      (async function() {
+        if (typeof supabaseClient !== 'undefined' && supabaseClient) {
+          try {
+            const { data: { session } } = await supabaseClient.auth.getSession();
+            if (session && session.user) {
+              const user = session.user;
+              const profile = {
+                name: user.user_metadata?.full_name || user.user_metadata?.name || user.email.split('@')[0],
+                username: user.user_metadata?.username || user.email.split('@')[0],
+                email: user.email,
+                avatar: user.user_metadata?.avatar_url || null,
+                isSupabase: true
+              };
+              localStorage.setItem('currentUser', JSON.stringify(profile));
+              // Session found! Stay on dashboard — reload to pick up the currentUser
+              window.location.reload();
+              return;
+            }
+          } catch (err) {
+            // Silent fail
+          }
+        }
+        // No session found — redirect to login
+        window.location.href = 'auth.html';
+      })();
     }
 
     function logout() {
       localStorage.removeItem('currentUser');
+      // Also sign out from Supabase if connected
+      if (typeof supabaseClient !== 'undefined' && supabaseClient) {
+        supabaseClient.auth.signOut().catch(() => {});
+      }
       window.location.href = 'auth.html';
     }
   </script>
@@ -27,7 +59,7 @@
          ========================================== -->
     <aside class="sidebar">
       <div class="sidebar-header">
-        <img src="cobra_logo.png" alt="Copra Logo" style="width: 28px; height: 28px; border-radius: 6px; object-fit: cover; border: 1px solid var(--primary); mix-blend-mode: lighten; margin-inline-end: 8px;">
+        <img src="cobra_logo.png" alt="Copra Logo" style="width: 28px; height: 28px; border-radius: 6px; object-fit: cover; border: 1px solid var(--primary); margin-inline-end: 8px;">
         <span class="logo-text">Copra Dashboard</span>
       </div>
       
@@ -1951,34 +1983,6 @@
               </div>
             </form>
           </section>
-          
-          <!-- Supabase Settings Section -->
-          <section class="table-section" style="padding: 2.25rem; margin-top: 2rem;">
-            <h3 style="margin-bottom: 1.5rem; font-weight: 700; color: var(--text-main); display: flex; align-items: center; gap: 0.5rem;">
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="var(--primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"></path>
-              </svg>
-              اتصال قاعدة بيانات Supabase / Supabase Database Connection
-            </h3>
-            
-            <form class="modal-form" style="padding: 0; gap: 1.5rem;" onsubmit="event.preventDefault();">
-              <div class="form-row">
-                <div class="form-group">
-                  <label for="settings-supabase-url">Supabase API URL</label>
-                  <input type="text" id="settings-supabase-url" placeholder="https://xxxxxxxxxxxxxxxxxxxx.supabase.co" style="direction: ltr;">
-                </div>
-                <div class="form-group">
-                  <label for="settings-supabase-key">Supabase API Anon Key</label>
-                  <input type="password" id="settings-supabase-key" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." style="direction: ltr;">
-                </div>
-              </div>
-              
-              <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
-                <div id="supabase-status-badge" style="font-size: 0.9rem; font-weight: 600; color: var(--text-muted); display: flex; align-items: center; gap: 0.5rem;">
-                  <span style="width: 10px; height: 10px; border-radius: 50%; background: #ef4444; display: inline-block;" id="supabase-status-dot"></span>
-                  <span id="supabase-status-text">غير متصل / Disconnected</span>
-                </div>
-                <button type="button" id="btn-save-supabase-config" class="btn-primary" style="background: var(--primary);">حفظ وإعادة التشغيل / Save & Reload</button>
               </div>
             </form>
           </section>

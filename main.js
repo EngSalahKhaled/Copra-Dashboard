@@ -374,7 +374,6 @@ if (productsTableBody) {
         animation: 150, // سرعة الأنيميشن بالملي ثانية وهي السطور بتبدل مع بعضها
         ghostClass: 'sortable-ghost', // كلاس CSS وهمي بيشتغل والسطر ممسوح في الهواء (شفاف)
         onEnd: function (evt) {
-            console.log(`تم نقل السطر من الترتيب رقم ${evt.oldIndex} إلى الترتيب رقم ${evt.newIndex}`);
             
             // 🔥 حركة الـ Seniors: تحديث المصفوفة الحقيقية في الخلفية بناءً على الترتيب الجديد!
             const movedItem = productsList.splice(evt.oldIndex, 1)[0];
@@ -423,7 +422,7 @@ row.innerHTML = `
       </span>
     </td>
     <td>
-      <button class="btn-primary" style="padding: 0.4rem 0.8rem; font-size: 0.85rem; display: flex; align-items: center; gap: 0.4rem;" onclick="document.querySelectorAll('.menu-item-link').forEach(l=>l.classList.remove('active')); document.querySelectorAll('.page-section').forEach(p=>p.style.display='none'); document.getElementById('create-invoice-page').style.display='block';">
+      <button class="btn-primary" style="padding: 0.4rem 0.8rem; font-size: 0.85rem; display: flex; align-items: center; gap: 0.4rem;" onclick="prefillInvoiceFromOrder('${order.id}')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 14px; height: 14px;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="12" y1="18" x2="12" y2="12"></line><line x1="9" y1="15" x2="15" y2="15"></line></svg>
         إنشاء فاتورة
       </button>
@@ -481,6 +480,29 @@ if (orderForm) {
         // حفظ في الـ LocalStorage فوراً
         localStorage.setItem('my_orders', JSON.stringify(ordersList));
         
+        // Auto-create Draft Invoice linked to this order
+        const existingInvoices = JSON.parse(localStorage.getItem('my_invoices')) || [];
+        const draftInvoice = {
+            id: 'INV-' + (26000 + existingInvoices.length + 1),
+            customerName: custName,
+            phone: '',
+            email: custEmail,
+            total: parseFloat(ordTotal),
+            status: 'Draft',
+            date: ordDate,
+            coupon: '',
+            items: [{ name: `طلب #ORD-${newOrder.id}`, desc: 'فاتورة مسودة مُنشأة تلقائياً من الطلب', qty: 1, price: parseFloat(ordTotal) }],
+            orderId: newOrder.id
+        };
+        existingInvoices.unshift(draftInvoice);
+        localStorage.setItem('my_invoices', JSON.stringify(existingInvoices));
+        
+        // Sync in-memory invoicesDB if invoices.js is loaded
+        if (typeof invoicesDB !== 'undefined') {
+            invoicesDB.length = 0;
+            existingInvoices.forEach(inv => invoicesDB.push(inv));
+        }
+        
         // تفعيل المطابخ الحية: رسم الجدول الجديد وتحديث العدادات فوق فوراً!
         renderOrdersTable();
         updateLiveCounters();
@@ -505,10 +527,45 @@ if (orderForm) {
 
 // 4. دالة العدادات الحية لتحديث كروت الداشبورد من المصفوفات
 flatpickr("#order-date-val", {
-    dateFormat: "Y-m-d", // تنسيق التاريخ (سنة-شهر-يوم)
-    minDate: "today",    // تأمين: الأدمن ما يقدرش يختار تاريخ قديم انتهى خلاص!
-    theme: document.body.classList.contains('dark') ? 'dark' : 'default' // اختيار الثيم حسب حالة الداشبورد
+    dateFormat: "Y-m-d",
+    minDate: "today",
+    theme: document.body.classList.contains('dark') ? 'dark' : 'default'
 });
+
+// ==========================================================
+// Live Dashboard Counters — calculates from localStorage
+// ==========================================================
+function updateLiveCounters() {
+    const orders = JSON.parse(localStorage.getItem('my_orders')) || [];
+    const invoices = JSON.parse(localStorage.getItem('my_invoices')) || [];
+    const currency = typeof AppConfig !== 'undefined' ? AppConfig.currency : 'SAR';
+
+    // Total Orders
+    const totalOrdersEl = document.getElementById('total-orders-count');
+    if (totalOrdersEl) totalOrdersEl.textContent = orders.length.toLocaleString();
+
+    // Total Revenue (from paid invoices)
+    const paidInvoices = invoices.filter(inv => inv.status === 'Paid');
+    const totalRevenue = paidInvoices.reduce((sum, inv) => sum + (parseFloat(inv.total) || 0), 0);
+    const revenueEl = document.getElementById('total-revenue-count');
+    if (revenueEl) {
+        revenueEl.textContent = `${totalRevenue.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${currency}`;
+    }
+
+    // Net Profit (estimate ~66% of revenue)
+    const netProfit = totalRevenue * 0.66;
+    const netProfitEl = document.getElementById('net-profit-count');
+    if (netProfitEl) {
+        netProfitEl.textContent = `${netProfit.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${currency}`;
+    }
+
+    // AOV (Average Order Value)
+    const aovEl = document.getElementById('aov-count');
+    if (aovEl) {
+        const aov = orders.length > 0 ? (totalRevenue / orders.length) : 0;
+        aovEl.textContent = `${aov.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${currency}`;
+    }
+}
 
 // ==========================================================
 // 5. Employee Profile Management & Supabase Config Sync
@@ -517,50 +574,10 @@ flatpickr("#order-date-val", {
 // Global state variables for profile photo
 let profileAvatarBase64 = null;
 
-// Initialize Supabase settings inputs and status badge on page load
+// Supabase settings are now hardcoded — no UI needed
 function initSupabaseSettings() {
-    const urlInput = document.getElementById('settings-supabase-url');
-    const keyInput = document.getElementById('settings-supabase-key');
-    const statusDot = document.getElementById('supabase-status-dot');
-    const statusText = document.getElementById('supabase-status-text');
-    const saveBtn = document.getElementById('btn-save-supabase-config');
-
-    if (urlInput && keyInput) {
-        urlInput.value = localStorage.getItem('supabase_url') || '';
-        keyInput.value = localStorage.getItem('supabase_anon_key') || '';
-    }
-
-    if (statusDot && statusText) {
-        if (typeof SupabaseConfig !== 'undefined' && SupabaseConfig.isConfigured()) {
-            statusDot.style.background = '#10b981'; // Green for connected
-            statusText.textContent = 'متصل / Connected';
-        } else {
-            statusDot.style.background = '#ef4444'; // Red for disconnected
-            statusText.textContent = 'غير متصل / Disconnected';
-        }
-    }
-
-    if (saveBtn) {
-        saveBtn.addEventListener('click', () => {
-            const url = urlInput.value.trim();
-            const anonKey = keyInput.value.trim();
-            
-            if (typeof SupabaseConfig !== 'undefined') {
-                SupabaseConfig.saveCredentials(url, anonKey);
-                Swal.fire({
-                    title: 'Settings Saved!',
-                    text: 'Supabase credentials updated. Re-initializing...',
-                    icon: 'success',
-                    timer: 2000,
-                    showConfirmButton: false,
-                    background: document.body.classList.contains('dark') ? '#0e1320' : '#ffffff',
-                    color: document.body.classList.contains('dark') ? '#f3f4f6' : '#0f172a'
-                });
-            } else {
-                console.error('SupabaseConfig object is missing.');
-            }
-        });
-    }
+    // Credentials are managed internally via supabase-config.js
+    // No UI interaction needed
 }
 
 // Function to dynamically update profile avatar elements and header text
@@ -733,12 +750,14 @@ if (document.readyState === 'loading') {
         initProfileManagement();
         loadActiveProfile();
         initHeaderDropdowns();
+        updateLiveCounters();
     });
 } else {
     initSupabaseSettings();
     initProfileManagement();
     loadActiveProfile();
     initHeaderDropdowns();
+    updateLiveCounters();
 }
 
 // ==========================================================
