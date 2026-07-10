@@ -1,0 +1,510 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// ==========================================
+// 1. Authentication & Users
+// ==========================================
+
+model User {
+  id           String        @id @default(uuid())
+  email        String        @unique
+  username     String        @unique
+  password     String
+  name         String
+  phone        String?
+  bio          String?
+  avatar       String?       // Base64 or URL
+  role         String        @default("User") // Super Admin, Manager, Accountant, HR, CRM, User
+  permissions  Json          @default("{}") // JSON map of permissions
+  isActive     Boolean       @default(true)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  sessions     Session[]
+  activities   Activity[]
+  activityLogs ActivityLog[]
+}
+
+model Session {
+  id           String   @id @default(uuid())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  refreshToken String   @unique
+  expiresAt    DateTime
+  createdAt    DateTime @default(now())
+}
+
+// ==========================================
+// 2. Company Settings
+// ==========================================
+
+model CompanySetting {
+  id           String   @id @default("default")
+  name         String
+  logo         String?  // Base64 or path
+  address      String?
+  phone        String?
+  email        String?
+  taxNumber    String?
+  taxRate      Decimal  @default(15.00) // Default VAT e.g. 15%
+  currency     String   @default("SAR")
+  emailHost    String?
+  emailPort    Int?
+  emailUser    String?
+  emailPass    String?
+  smsApiUrl    String?
+  smsApiKey    String?
+  updatedAt    DateTime @updatedAt
+}
+
+// ==========================================
+// 3. Customers & Suppliers
+// ==========================================
+
+model Customer {
+  id                String             @id @default(uuid())
+  name              String
+  type              String             @default("individual") // individual, commercial
+  email             String?
+  phone             String?
+  address           String?
+  taxNumber         String?
+  balance           Decimal            @default(0.00)
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+  invoices          Invoice[]
+  quotations        Quotation[]
+  payments          Payment[]
+  recurringInvoices RecurringInvoice[]
+  leads             Lead[]
+}
+
+model Supplier {
+  id             String           @id @default(uuid())
+  name           String
+  email          String?
+  phone          String?
+  address        String?
+  balance        Decimal          @default(0.00)
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+  purchaseOrders PurchaseOrder[]
+  payments       SupplierPayment[]
+}
+
+// ==========================================
+// 4. Products & Warehouses (Inventory)
+// ==========================================
+
+model Category {
+  id        String    @id @default(uuid())
+  name      String    @unique
+  products  Product[]
+}
+
+model Warehouse {
+  id                String             @id @default(uuid())
+  name              String
+  location          String?
+  capacity          Int?
+  createdAt         DateTime           @default(now())
+  products          Product[]
+  vouchersIn        InventoryVoucher[] @relation("WarehouseIn")
+  vouchersOut       InventoryVoucher[] @relation("WarehouseOut")
+  inventoryCounting InventoryCounting[]
+}
+
+model Product {
+  id          String    @id @default(uuid())
+  sku         String    @unique
+  name        String
+  description String?
+  price       Decimal
+  costPrice   Decimal   @default(0.00)
+  stock       Int       @default(0)
+  categoryId  String
+  category    Category  @relation(fields: [categoryId], references: [id])
+  warehouseId String
+  warehouse   Warehouse @relation(fields: [warehouseId], references: [id])
+  status      String    @default("Active") // Active, Draft, OutOfStock
+  imageUrl    String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+// ==========================================
+// 5. Sales Module (Invoices, Quotations, Payments)
+// ==========================================
+
+model Invoice {
+  id            String            @id @default(uuid())
+  invoiceNumber String            @unique
+  customerId    String
+  customer      Customer          @relation(fields: [customerId], references: [id])
+  date          DateTime          @default(now())
+  dueDate       DateTime?
+  subtotal      Decimal
+  taxTotal      Decimal
+  discountTotal Decimal
+  total         Decimal
+  status        String            @default("Unpaid") // Paid, Unpaid, PartiallyPaid, Draft, Overdue, Returned
+  notes         String?
+  createdAt     DateTime          @default(now())
+  items         InvoiceItem[]
+  payments      Payment[]
+  creditNotes   CreditNote[]
+  returns       ReturnedInvoice[]
+}
+
+model InvoiceItem {
+  id        String   @id @default(uuid())
+  invoiceId String
+  invoice   Invoice  @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  name      String
+  price     Decimal
+  qty       Int
+  taxRate   Decimal  @default(15.00)
+  discount  Decimal  @default(0.00)
+}
+
+model Quotation {
+  id              String          @id @default(uuid())
+  quotationNumber String          @unique
+  customerId      String
+  customer        Customer        @relation(fields: [customerId], references: [id])
+  date            DateTime        @default(now())
+  subtotal        Decimal
+  taxTotal        Decimal
+  total           Decimal
+  status          String          @default("Pending") // Pending, Accepted, Rejected, Expired
+  createdAt       DateTime        @default(now())
+  items           QuotationItem[]
+}
+
+model QuotationItem {
+  id          String    @id @default(uuid())
+  quotationId String
+  quotation   Quotation @relation(fields: [quotationId], references: [id], onDelete: Cascade)
+  name        String
+  price       Decimal
+  qty         Int
+}
+
+model CreditNote {
+  id        String   @id @default(uuid())
+  number    String   @unique
+  invoiceId String
+  invoice   Invoice  @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  amount    Decimal
+  date      DateTime @default(now())
+  createdAt DateTime @default(now())
+}
+
+model ReturnedInvoice {
+  id        String   @id @default(uuid())
+  number    String   @unique
+  invoiceId String
+  invoice   Invoice  @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  total     Decimal
+  date      DateTime @default(now())
+  createdAt DateTime @default(now())
+}
+
+model RecurringInvoice {
+  id         String   @id @default(uuid())
+  customerId String
+  customer   Customer @relation(fields: [customerId], references: [id])
+  total      Decimal
+  interval   String   @default("Monthly") // Weekly, Monthly, Yearly
+  status     String   @default("Active") // Active, Paused
+  nextDate   DateTime
+  createdAt  DateTime @default(now())
+}
+
+model Payment {
+  id         String   @id @default(uuid())
+  customerId String
+  customer   Customer @relation(fields: [customerId], references: [id])
+  invoiceId  String?
+  invoice    Invoice? @relation(fields: [invoiceId], references: [id])
+  amount     Decimal
+  date       DateTime @default(now())
+  method     String   @default("Cash") // Cash, Card, BankTransfer
+  notes      String?
+  createdAt  DateTime @default(now())
+}
+
+// ==========================================
+// 6. Purchase Module
+// ==========================================
+
+model PurchaseOrder {
+  id             String              @id @default(uuid())
+  orderNumber    String              @unique
+  supplierId     String
+  supplier       Supplier            @relation(fields: [supplierId], references: [id])
+  date           DateTime            @default(now())
+  total          Decimal
+  status         String              @default("Pending") // Pending, Received, Cancelled
+  createdAt      DateTime            @default(now())
+  items          PurchaseOrderItem[]
+  payments       SupplierPayment[]
+  returns        PurchaseReturn[]
+}
+
+model PurchaseOrderItem {
+  id              String        @id @default(uuid())
+  purchaseOrderId String
+  purchaseOrder   PurchaseOrder @relation(fields: [purchaseOrderId], references: [id], onDelete: Cascade)
+  name            String
+  price           Decimal
+  qty             Int
+}
+
+model PurchaseReturn {
+  id              String        @id @default(uuid())
+  number          String        @unique
+  purchaseOrderId String
+  purchaseOrder   PurchaseOrder @relation(fields: [purchaseOrderId], references: [id], onDelete: Cascade)
+  total           Decimal
+  date            DateTime      @default(now())
+  createdAt       DateTime      @default(now())
+}
+
+model SupplierPayment {
+  id              String        @id @default(uuid())
+  supplierId      String
+  supplier        Supplier      @relation(fields: [supplierId], references: [id])
+  purchaseOrderId String?
+  purchaseOrder   PurchaseOrder? @relation(fields: [purchaseOrderId], references: [id])
+  amount          Decimal
+  date            DateTime      @default(now())
+  method          String        @default("Cash")
+  createdAt       DateTime      @default(now())
+}
+
+// ==========================================
+// 7. Inventory Transfers & Counting
+// ==========================================
+
+model InventoryVoucher {
+  id              String     @id @default(uuid())
+  voucherNumber   String     @unique
+  type            String     @default("In") // In (Receipt), Out (Issue), Transfer
+  warehouseId     String
+  warehouse       Warehouse  @relation("WarehouseOut", fields: [warehouseId], references: [id])
+  destWarehouseId String?
+  destWarehouse   Warehouse? @relation("WarehouseIn", fields: [destWarehouseId], references: [id])
+  date            DateTime   @default(now())
+  createdAt       DateTime   @default(now())
+  items           Json       // Details of items moved/received
+}
+
+model InventoryCounting {
+  id          String    @id @default(uuid())
+  date        DateTime  @default(now())
+  warehouseId String
+  warehouse   Warehouse @relation(fields: [warehouseId], references: [id])
+  status      String    @default("Pending") // Pending, Adjusted
+  items       Json      // List of products with expected vs counted stock
+  createdAt   DateTime  @default(now())
+}
+
+// ==========================================
+// 8. Accounting & Chart of Accounts
+// ==========================================
+
+model Account {
+  id           String        @id @default(uuid())
+  code         String        @unique
+  name         String
+  type         String        // Asset, Liability, Equity, Revenue, Expense
+  parentId     String?
+  parent       Account?      @relation("AccountHierarchy", fields: [parentId], references: [id])
+  children     Account[]     @relation("AccountHierarchy")
+  balance      Decimal       @default(0.00)
+  createdAt    DateTime      @default(now())
+  journalLines JournalLine[]
+  expenses     Expense[]
+  revenues     Revenue[]
+}
+
+model JournalEntry {
+  id          String        @id @default(uuid())
+  entryNumber String        @unique
+  date        DateTime      @default(now())
+  description String?
+  createdAt   DateTime      @default(now())
+  lines       JournalLine[]
+}
+
+model JournalLine {
+  id        String       @id @default(uuid())
+  entryId   String
+  entry     JournalEntry @relation(fields: [entryId], references: [id], onDelete: Cascade)
+  accountId String
+  account   Account      @relation(fields: [accountId], references: [id])
+  debit     Decimal      @default(0.00)
+  credit    Decimal      @default(0.00)
+  createdAt DateTime     @default(now())
+}
+
+model CostCenter {
+  id        String   @id @default(uuid())
+  code      String   @unique
+  name      String
+  createdAt DateTime @default(now())
+}
+
+model Asset {
+  id               String   @id @default(uuid())
+  code             String   @unique
+  name             String
+  cost             Decimal
+  purchaseDate     DateTime
+  depreciationRate Decimal  @default(0.00)
+  currentValue     Decimal
+  createdAt        DateTime @default(now())
+}
+
+model Expense {
+  id        String   @id @default(uuid())
+  amount    Decimal
+  date      DateTime @default(now())
+  category  String
+  accountId String
+  account   Account  @relation(fields: [accountId], references: [id])
+  createdAt DateTime @default(now())
+}
+
+model Revenue {
+  id        String   @id @default(uuid())
+  amount    Decimal
+  date      DateTime @default(now())
+  category  String
+  accountId String
+  account   Account  @relation(fields: [accountId], references: [id])
+  createdAt DateTime @default(now())
+}
+
+// ==========================================
+// 9. HR Module
+// ==========================================
+
+model Department {
+  id        String     @id @default(uuid())
+  name      String     @unique
+  createdAt DateTime   @default(now())
+  employees Employee[]
+}
+
+model Employee {
+  id           String       @id @default(uuid())
+  name         String
+  email        String       @unique
+  phone        String?
+  departmentId String
+  department   Department   @relation(fields: [departmentId], references: [id])
+  role         String
+  status       String       @default("Active") // Active, Terminated, Resigned
+  salary       Decimal
+  hireDate     DateTime
+  createdAt    DateTime     @default(now())
+  attendance   Attendance[]
+  leaves       Leave[]
+  payrolls     Payroll[]
+}
+
+model Attendance {
+  id         String   @id @default(uuid())
+  employeeId String
+  employee   Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  date       DateTime @default(now())
+  checkIn    DateTime
+  checkOut   DateTime?
+  status     String   @default("Present") // Present, Absent, Late
+  createdAt  DateTime @default(now())
+}
+
+model Leave {
+  id         String   @id @default(uuid())
+  employeeId String
+  employee   Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  startDate  DateTime
+  endDate    DateTime
+  type       String   @default("Annual") // Annual, Sick, Unpaid
+  status     String   @default("Pending") // Pending, Approved, Rejected
+  reason     String?
+  createdAt  DateTime @default(now())
+}
+
+model Payroll {
+  id          String   @id @default(uuid())
+  employeeId  String
+  employee    Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  month       Int
+  year        Int
+  basicSalary Decimal
+  allowances  Decimal  @default(0.00)
+  deductions  Decimal  @default(0.00)
+  netSalary   Decimal
+  status      String   @default("Unpaid") // Paid, Unpaid
+  createdAt   DateTime @default(now())
+}
+
+// ==========================================
+// 10. CRM Module
+// ==========================================
+
+model Lead {
+  id            String        @id @default(uuid())
+  name          String
+  email         String?
+  phone         String?
+  status        String        @default("New") // New, Contacted, Qualified, Lost
+  source        String?       // Web, Referral, Social
+  value         Decimal       @default(0.00)
+  customerId    String?
+  customer      Customer?     @relation(fields: [customerId], references: [id])
+  createdAt     DateTime      @default(now())
+  opportunities Opportunity[]
+}
+
+model Opportunity {
+  id        String   @id @default(uuid())
+  leadId    String
+  lead      Lead     @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  name      String
+  stage     String   @default("Prospecting") // Qualification, Proposal, Negotiation, ClosedWon, ClosedLost
+  value     Decimal
+  closeDate DateTime
+  createdAt DateTime @default(now())
+}
+
+model Activity {
+  id          String   @id @default(uuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  type        String   // Call, Email, Meeting, FollowUp
+  description String
+  date        DateTime @default(now())
+  createdAt   DateTime @default(now())
+}
+
+// ==========================================
+// 11. Activity Logs
+// ==========================================
+
+model ActivityLog {
+  id        String   @id @default(uuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id])
+  action    String
+  ipAddress String?
+  createdAt DateTime @default(now())
+}
