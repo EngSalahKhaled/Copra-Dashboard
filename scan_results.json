@@ -1,0 +1,2306 @@
+[
+  {
+    "file": "app/(dashboard)/accounting/assets/page.tsx",
+    "lineNum": 51,
+    "pattern": ".map(",
+    "content": "const adapted = (data || []).map((a: any) => ({"
+  },
+  {
+    "file": "app/(dashboard)/accounting/assets/page.tsx",
+    "lineNum": 92,
+    "pattern": ".split(",
+    "content": "<input id=\"swal-date\" class=\"swal2-input\" type=\"date\" style=\"margin: 0; width: 100%; font-size: 14px;\" value=\"${new Date().toISOString().split('T')[0]}\" />"
+  },
+  {
+    "file": "app/(dashboard)/accounting/assets/page.tsx",
+    "lineNum": 183,
+    "pattern": ".filter(",
+    "content": "const filtered = assets.filter(a =>"
+  },
+  {
+    "file": "app/(dashboard)/accounting/assets/page.tsx",
+    "lineNum": 184,
+    "pattern": ".toLowerCase(",
+    "content": "a.name.toLowerCase().includes(search.toLowerCase()) ||"
+  },
+  {
+    "file": "app/(dashboard)/accounting/assets/page.tsx",
+    "lineNum": 184,
+    "pattern": ".includes(",
+    "content": "a.name.toLowerCase().includes(search.toLowerCase()) ||"
+  },
+  {
+    "file": "app/(dashboard)/accounting/assets/page.tsx",
+    "lineNum": 185,
+    "pattern": ".toLowerCase(",
+    "content": "a.code.toLowerCase().includes(search.toLowerCase())"
+  },
+  {
+    "file": "app/(dashboard)/accounting/assets/page.tsx",
+    "lineNum": 185,
+    "pattern": ".includes(",
+    "content": "a.code.toLowerCase().includes(search.toLowerCase())"
+  },
+  {
+    "file": "app/(dashboard)/accounting/assets/page.tsx",
+    "lineNum": 233,
+    "pattern": ".map(",
+    "content": "filtered.map((a) => ("
+  },
+  {
+    "file": "app/(dashboard)/accounting/coa/page.tsx",
+    "lineNum": 63,
+    "pattern": ".map(",
+    "content": ".map(a => `<option value=\"${a.id}\" ${a.id === parentId ? 'selected' : ''}>[${a.code}] ${a.name}</option>`)"
+  },
+  {
+    "file": "app/(dashboard)/accounting/coa/page.tsx",
+    "lineNum": 157,
+    "pattern": ".filter(",
+    "content": "const children = accounts.filter(a => a.parent_id === parentId);"
+  },
+  {
+    "file": "app/(dashboard)/accounting/coa/page.tsx",
+    "lineNum": 162,
+    "pattern": ".map(",
+    "content": "{children.map(acc => {"
+  },
+  {
+    "file": "app/(dashboard)/accounting/coa/page.tsx",
+    "lineNum": 231,
+    "pattern": ".filter(",
+    "content": "const topLevelAccounts = accounts.filter(a => !a.parent_id);"
+  },
+  {
+    "file": "app/(dashboard)/accounting/cost-centers/page.tsx",
+    "lineNum": 144,
+    "pattern": ".filter(",
+    "content": "const filtered = centers.filter(c =>"
+  },
+  {
+    "file": "app/(dashboard)/accounting/cost-centers/page.tsx",
+    "lineNum": 145,
+    "pattern": ".toLowerCase(",
+    "content": "c.name.toLowerCase().includes(search.toLowerCase()) ||"
+  },
+  {
+    "file": "app/(dashboard)/accounting/cost-centers/page.tsx",
+    "lineNum": 145,
+    "pattern": ".includes(",
+    "content": "c.name.toLowerCase().includes(search.toLowerCase()) ||"
+  },
+  {
+    "file": "app/(dashboard)/accounting/cost-centers/page.tsx",
+    "lineNum": 146,
+    "pattern": ".toLowerCase(",
+    "content": "c.code.toLowerCase().includes(search.toLowerCase())"
+  },
+  {
+    "file": "app/(dashboard)/accounting/cost-centers/page.tsx",
+    "lineNum": 146,
+    "pattern": ".includes(",
+    "content": "c.code.toLowerCase().includes(search.toLowerCase())"
+  },
+  {
+    "file": "app/(dashboard)/accounting/cost-centers/page.tsx",
+    "lineNum": 194,
+    "pattern": ".map(",
+    "content": "filtered.map((c) => ("
+  },
+  {
+    "file": "app/(dashboard)/accounting/journal-entries/new/page.tsx",
+    "lineNum": 38,
+    "pattern": ".split(",
+    "content": "const [date, setDate] = useState(new Date().toISOString().split('T')[0]);"
+  },
+  {
+    "file": "app/(dashboard)/accounting/journal-entries/new/page.tsx",
+    "lineNum": 79,
+    "pattern": ".filter(",
+    "content": "setLines(lines.filter((_, i) => i !== idx));"
+  },
+  {
+    "file": "app/(dashboard)/accounting/journal-entries/new/page.tsx",
+    "lineNum": 100,
+    "pattern": ".reduce(",
+    "content": "const totalDebits = lines.reduce((acc, curr) => acc + curr.debit, 0);"
+  },
+  {
+    "file": "app/(dashboard)/accounting/journal-entries/new/page.tsx",
+    "lineNum": 101,
+    "pattern": ".reduce(",
+    "content": "const totalCredits = lines.reduce((acc, curr) => acc + curr.credit, 0);"
+  },
+  {
+    "file": "app/(dashboard)/accounting/journal-entries/new/page.tsx",
+    "lineNum": 269,
+    "pattern": ".map(",
+    "content": "{lines.map((line, idx) => ("
+  },
+  {
+    "file": "app/(dashboard)/accounting/journal-entries/new/page.tsx",
+    "lineNum": 279,
+    "pattern": ".map(",
+    "content": "{accounts.map(acc => ("
+  },
+  {
+    "file": "app/(dashboard)/accounting/journal-entries/page.tsx",
+    "lineNum": 57,
+    "pattern": ".map(",
+    "content": "(entriesData || []).map(async (entry: any) => {"
+  },
+  {
+    "file": "app/(dashboard)/accounting/journal-entries/page.tsx",
+    "lineNum": 122,
+    "pattern": ".filter(",
+    "content": "const filtered = entries.filter(e =>"
+  },
+  {
+    "file": "app/(dashboard)/accounting/journal-entries/page.tsx",
+    "lineNum": 123,
+    "pattern": ".toLowerCase(",
+    "content": "e.entry_number.toLowerCase().includes(search.toLowerCase()) ||"
+  },
+  {
+    "file": "app/(dashboard)/accounting/journal-entries/page.tsx",
+    "lineNum": 123,
+    "pattern": ".includes(",
+    "content": "e.entry_number.toLowerCase().includes(search.toLowerCase()) ||"
+  },
+  {
+    "file": "app/(dashboard)/accounting/journal-entries/page.tsx",
+    "lineNum": 124,
+    "pattern": ".toLowerCase(",
+    "content": "e.description.toLowerCase().includes(search.toLowerCase())"
+  },
+  {
+    "file": "app/(dashboard)/accounting/journal-entries/page.tsx",
+    "lineNum": 124,
+    "pattern": ".includes(",
+    "content": "e.description.toLowerCase().includes(search.toLowerCase())"
+  },
+  {
+    "file": "app/(dashboard)/accounting/journal-entries/page.tsx",
+    "lineNum": 190,
+    "pattern": ".map(",
+    "content": "filtered.map((entry, idx) => {"
+  },
+  {
+    "file": "app/(dashboard)/accounting/journal-entries/page.tsx",
+    "lineNum": 271,
+    "pattern": ".map(",
+    "content": "activeLines.map((line, lIdx) => ("
+  },
+  {
+    "file": "app/(dashboard)/analytics/page.tsx",
+    "lineNum": 56,
+    "pattern": ".filter(",
+    "content": "const filteredLogs = logs.filter(log => {"
+  },
+  {
+    "file": "app/(dashboard)/analytics/page.tsx",
+    "lineNum": 57,
+    "pattern": ".toLowerCase(",
+    "content": "const matchesSearch = log.action.toLowerCase().includes(search.toLowerCase()) ||"
+  },
+  {
+    "file": "app/(dashboard)/analytics/page.tsx",
+    "lineNum": 57,
+    "pattern": ".includes(",
+    "content": "const matchesSearch = log.action.toLowerCase().includes(search.toLowerCase()) ||"
+  },
+  {
+    "file": "app/(dashboard)/analytics/page.tsx",
+    "lineNum": 58,
+    "pattern": ".toLowerCase(",
+    "content": "(log.user?.name && log.user.name.toLowerCase().includes(search.toLowerCase()));"
+  },
+  {
+    "file": "app/(dashboard)/analytics/page.tsx",
+    "lineNum": 58,
+    "pattern": ".includes(",
+    "content": "(log.user?.name && log.user.name.toLowerCase().includes(search.toLowerCase()));"
+  },
+  {
+    "file": "app/(dashboard)/analytics/page.tsx",
+    "lineNum": 164,
+    "pattern": ".map(",
+    "content": "filteredLogs.map(log => ("
+  },
+  {
+    "file": "app/(dashboard)/analytics/page.tsx",
+    "lineNum": 172,
+    "pattern": ".substring(",
+    "content": "{log.createdAt ? log.createdAt.substring(0, 16).replace('T', ' ') : ''}"
+  },
+  {
+    "file": "app/(dashboard)/analytics/page.tsx",
+    "lineNum": 193,
+    "pattern": ".includes(",
+    "content": "log.action.includes('Failed') || log.action.includes('error')"
+  },
+  {
+    "file": "app/(dashboard)/analytics/page.tsx",
+    "lineNum": 197,
+    "pattern": ".includes(",
+    "content": "{log.action.includes('Failed') || log.action.includes('error')"
+  },
+  {
+    "file": "app/(dashboard)/dashboard/page.tsx",
+    "lineNum": 75,
+    "pattern": ".split(",
+    "content": "const todayStr = new Date().toISOString().split('T')[0];"
+  },
+  {
+    "file": "app/(dashboard)/dashboard/page.tsx",
+    "lineNum": 76,
+    "pattern": ".substring(",
+    "content": "const currentMonth = todayStr.substring(0, 7); // YYYY-MM"
+  },
+  {
+    "file": "app/(dashboard)/dashboard/page.tsx",
+    "lineNum": 84,
+    "pattern": ".reduce(",
+    "content": "const totalTreasury = (accounts || []).reduce((sum: number, a: any) => sum + (Number(a.balance) || 0), 0);"
+  },
+  {
+    "file": "app/(dashboard)/dashboard/page.tsx",
+    "lineNum": 102,
+    "pattern": ".startsWith(",
+    "content": "if (inv.date && inv.date.startsWith(currentMonth)) {"
+  },
+  {
+    "file": "app/(dashboard)/dashboard/page.tsx",
+    "lineNum": 131,
+    "pattern": ".map(",
+    "content": "const adaptedPayments = (payments || []).map((pay: any) => ({"
+  },
+  {
+    "file": "app/(dashboard)/dashboard/page.tsx",
+    "lineNum": 148,
+    "pattern": ".map(",
+    "content": ".map((p: any) => ({"
+  },
+  {
+    "file": "app/(dashboard)/dashboard/page.tsx",
+    "lineNum": 154,
+    "pattern": ".filter(",
+    "content": ".filter(p => p.stock <= 5);"
+  },
+  {
+    "file": "app/(dashboard)/dashboard/page.tsx",
+    "lineNum": 293,
+    "pattern": ".map(",
+    "content": "lowStockProducts.map(p => ("
+  },
+  {
+    "file": "app/(dashboard)/dashboard/page.tsx",
+    "lineNum": 333,
+    "pattern": ".map(",
+    "content": "recentPayments.map(p => ("
+  },
+  {
+    "file": "app/(dashboard)/dashboard/page.tsx",
+    "lineNum": 364,
+    "pattern": ".map(",
+    "content": "recentActivities.map(log => ("
+  },
+  {
+    "file": "app/(dashboard)/dashboard/page.tsx",
+    "lineNum": 373,
+    "pattern": ".substring(",
+    "content": "{log.createdAt ? log.createdAt.substring(0, 16).replace('T', ' ') : ''}"
+  },
+  {
+    "file": "app/(dashboard)/finance/accounts/page.tsx",
+    "lineNum": 44,
+    "pattern": ".map(",
+    "content": "const adapted = (data || []).map((a: any) => ({"
+  },
+  {
+    "file": "app/(dashboard)/finance/accounts/page.tsx",
+    "lineNum": 50,
+    "pattern": ".localeCompare(",
+    "content": "})).sort((a, b) => (a.code || '').localeCompare(b.code || ''));"
+  },
+  {
+    "file": "app/(dashboard)/finance/accounts/page.tsx",
+    "lineNum": 220,
+    "pattern": ".filter(",
+    "content": "const filtered = accounts.filter(a =>"
+  },
+  {
+    "file": "app/(dashboard)/finance/accounts/page.tsx",
+    "lineNum": 221,
+    "pattern": ".toLowerCase(",
+    "content": "(a.name || '').toLowerCase().includes(search.toLowerCase()) ||"
+  },
+  {
+    "file": "app/(dashboard)/finance/accounts/page.tsx",
+    "lineNum": 221,
+    "pattern": ".includes(",
+    "content": "(a.name || '').toLowerCase().includes(search.toLowerCase()) ||"
+  },
+  {
+    "file": "app/(dashboard)/finance/accounts/page.tsx",
+    "lineNum": 222,
+    "pattern": ".toLowerCase(",
+    "content": "(a.code || '').toLowerCase().includes(search.toLowerCase()) ||"
+  },
+  {
+    "file": "app/(dashboard)/finance/accounts/page.tsx",
+    "lineNum": 222,
+    "pattern": ".includes(",
+    "content": "(a.code || '').toLowerCase().includes(search.toLowerCase()) ||"
+  },
+  {
+    "file": "app/(dashboard)/finance/accounts/page.tsx",
+    "lineNum": 223,
+    "pattern": ".toLowerCase(",
+    "content": "(a.type || '').toLowerCase().includes(search.toLowerCase())"
+  },
+  {
+    "file": "app/(dashboard)/finance/accounts/page.tsx",
+    "lineNum": 223,
+    "pattern": ".includes(",
+    "content": "(a.type || '').toLowerCase().includes(search.toLowerCase())"
+  },
+  {
+    "file": "app/(dashboard)/finance/accounts/page.tsx",
+    "lineNum": 271,
+    "pattern": ".map(",
+    "content": "filtered.map((a) => ("
+  },
+  {
+    "file": "app/(dashboard)/finance/expenses/page.tsx",
+    "lineNum": 32,
+    "pattern": ".filter(",
+    "content": "const allowed = data.filter(exp => {"
+  },
+  {
+    "file": "app/(dashboard)/finance/expenses/page.tsx",
+    "lineNum": 34,
+    "pattern": ".includes(",
+    "content": "return !exp.account_id || user.assignedTreasuries.includes(exp.account_id);"
+  },
+  {
+    "file": "app/(dashboard)/finance/expenses/page.tsx",
+    "lineNum": 36,
+    "pattern": ".map(",
+    "content": "setExpenses(allowed.map(exp => ({"
+  },
+  {
+    "file": "app/(dashboard)/finance/expenses/page.tsx",
+    "lineNum": 68,
+    "pattern": ".filter(",
+    "content": "const allowedAccounts = (accounts || []).filter((acc: any) => {"
+  },
+  {
+    "file": "app/(dashboard)/finance/expenses/page.tsx",
+    "lineNum": 70,
+    "pattern": ".includes(",
+    "content": "return user.assignedTreasuries.includes(acc.id);"
+  },
+  {
+    "file": "app/(dashboard)/finance/expenses/page.tsx",
+    "lineNum": 83,
+    "pattern": ".map(",
+    "content": ".map(a => `<option value=\"${a.id}\">${a.name} (${Number(a.balance).toFixed(2)} SAR)</option>`)"
+  },
+  {
+    "file": "app/(dashboard)/finance/expenses/page.tsx",
+    "lineNum": 134,
+    "pattern": ".split(",
+    "content": "date: new Date().toISOString().split('T')[0],"
+  },
+  {
+    "file": "app/(dashboard)/finance/expenses/page.tsx",
+    "lineNum": 160,
+    "pattern": ".filter(",
+    "content": "const filtered = expenses.filter(exp =>"
+  },
+  {
+    "file": "app/(dashboard)/finance/expenses/page.tsx",
+    "lineNum": 161,
+    "pattern": ".toLowerCase(",
+    "content": "exp.category.toLowerCase().includes(search.toLowerCase()) ||"
+  },
+  {
+    "file": "app/(dashboard)/finance/expenses/page.tsx",
+    "lineNum": 161,
+    "pattern": ".includes(",
+    "content": "exp.category.toLowerCase().includes(search.toLowerCase()) ||"
+  },
+  {
+    "file": "app/(dashboard)/finance/expenses/page.tsx",
+    "lineNum": 162,
+    "pattern": ".toLowerCase(",
+    "content": "exp.account_name.toLowerCase().includes(search.toLowerCase())"
+  },
+  {
+    "file": "app/(dashboard)/finance/expenses/page.tsx",
+    "lineNum": 162,
+    "pattern": ".includes(",
+    "content": "exp.account_name.toLowerCase().includes(search.toLowerCase())"
+  },
+  {
+    "file": "app/(dashboard)/finance/expenses/page.tsx",
+    "lineNum": 165,
+    "pattern": ".reduce(",
+    "content": "const totalAmount = filtered.reduce((s, e) => s + e.amount, 0);"
+  },
+  {
+    "file": "app/(dashboard)/finance/expenses/page.tsx",
+    "lineNum": 245,
+    "pattern": ".map(",
+    "content": "filtered.map((exp, idx) => ("
+  },
+  {
+    "file": "app/(dashboard)/finance/receipts/page.tsx",
+    "lineNum": 59,
+    "pattern": ".filter(",
+    "content": ".filter((rev: any) => {"
+  },
+  {
+    "file": "app/(dashboard)/finance/receipts/page.tsx",
+    "lineNum": 61,
+    "pattern": ".includes(",
+    "content": "return !rev.account_id || user.assignedTreasuries.includes(rev.account_id);"
+  },
+  {
+    "file": "app/(dashboard)/finance/receipts/page.tsx",
+    "lineNum": 63,
+    "pattern": ".map(",
+    "content": ".map((rev: any) => ({"
+  },
+  {
+    "file": "app/(dashboard)/finance/receipts/page.tsx",
+    "lineNum": 95,
+    "pattern": ".filter(",
+    "content": "const allowedAccounts = (accounts || []).filter((acc: any) => {"
+  },
+  {
+    "file": "app/(dashboard)/finance/receipts/page.tsx",
+    "lineNum": 97,
+    "pattern": ".includes(",
+    "content": "return user.assignedTreasuries.includes(acc.id);"
+  },
+  {
+    "file": "app/(dashboard)/finance/receipts/page.tsx",
+    "lineNum": 109,
+    "pattern": ".map(",
+    "content": "const accountOptions = allowedAccounts.map((a: any) => `<option value=\"${a.id}\">${a.name} (${Number(a.balance).toFixed(2)} SAR)</option>`).join('');"
+  },
+  {
+    "file": "app/(dashboard)/finance/receipts/page.tsx",
+    "lineNum": 152,
+    "pattern": ".split(",
+    "content": "date: new Date().toISOString().split('T')[0],"
+  },
+  {
+    "file": "app/(dashboard)/finance/receipts/page.tsx",
+    "lineNum": 182,
+    "pattern": ".filter(",
+    "content": "const filtered = revenues.filter(rev =>"
+  },
+  {
+    "file": "app/(dashboard)/finance/receipts/page.tsx",
+    "lineNum": 183,
+    "pattern": ".toLowerCase(",
+    "content": "(rev.category || '').toLowerCase().includes(search.toLowerCase()) ||"
+  },
+  {
+    "file": "app/(dashboard)/finance/receipts/page.tsx",
+    "lineNum": 183,
+    "pattern": ".includes(",
+    "content": "(rev.category || '').toLowerCase().includes(search.toLowerCase()) ||"
+  },
+  {
+    "file": "app/(dashboard)/finance/receipts/page.tsx",
+    "lineNum": 184,
+    "pattern": ".toLowerCase(",
+    "content": "(rev.account_name || '').toLowerCase().includes(search.toLowerCase())"
+  },
+  {
+    "file": "app/(dashboard)/finance/receipts/page.tsx",
+    "lineNum": 184,
+    "pattern": ".includes(",
+    "content": "(rev.account_name || '').toLowerCase().includes(search.toLowerCase())"
+  },
+  {
+    "file": "app/(dashboard)/finance/receipts/page.tsx",
+    "lineNum": 248,
+    "pattern": ".map(",
+    "content": "filtered.map((rev, idx) => ("
+  },
+  {
+    "file": "app/(dashboard)/hr/employees/page.tsx",
+    "lineNum": 241,
+    "pattern": ".map(",
+    "content": "users.map((u) => ("
+  },
+  {
+    "file": "app/(dashboard)/hr/roles/page.tsx",
+    "lineNum": 115,
+    "pattern": ".map(",
+    "content": "await Promise.all(usersToUpdate.map((u: any) =>"
+  },
+  {
+    "file": "app/(dashboard)/hr/roles/page.tsx",
+    "lineNum": 150,
+    "pattern": ".map(",
+    "content": "{rolesList.map((r) => ("
+  },
+  {
+    "file": "app/(dashboard)/hr/roles/page.tsx",
+    "lineNum": 194,
+    "pattern": ".map(",
+    "content": "{permissionGroups.map((group, grpIdx) => ("
+  },
+  {
+    "file": "app/(dashboard)/hr/roles/page.tsx",
+    "lineNum": 200,
+    "pattern": ".map(",
+    "content": "{group.permissions.map((p) => {"
+  },
+  {
+    "file": "app/(dashboard)/inventory/counting/page.tsx",
+    "lineNum": 56,
+    "pattern": ".map(",
+    "content": "const adapted = (data || []).map((audit: any) => {"
+  },
+  {
+    "file": "app/(dashboard)/inventory/counting/page.tsx",
+    "lineNum": 105,
+    "pattern": ".map(",
+    "content": "const whOptions = warehouses.map((w: any) => `<option value=\"${w.id}\">${w.name}</option>`).join('');"
+  },
+  {
+    "file": "app/(dashboard)/inventory/counting/page.tsx",
+    "lineNum": 139,
+    "pattern": ".map(",
+    "content": "const itemsList = (products || []).map((p: any) => ({"
+  },
+  {
+    "file": "app/(dashboard)/inventory/counting/page.tsx",
+    "lineNum": 150,
+    "pattern": ".split(",
+    "content": "date: new Date().toISOString().split('T')[0],"
+  },
+  {
+    "file": "app/(dashboard)/inventory/counting/page.tsx",
+    "lineNum": 190,
+    "pattern": ".filter(",
+    "content": "const filtered = audits.filter(a =>"
+  },
+  {
+    "file": "app/(dashboard)/inventory/counting/page.tsx",
+    "lineNum": 191,
+    "pattern": ".toLowerCase(",
+    "content": "a.warehouse_name.toLowerCase().includes(search.toLowerCase())"
+  },
+  {
+    "file": "app/(dashboard)/inventory/counting/page.tsx",
+    "lineNum": 191,
+    "pattern": ".includes(",
+    "content": "a.warehouse_name.toLowerCase().includes(search.toLowerCase())"
+  },
+  {
+    "file": "app/(dashboard)/inventory/counting/page.tsx",
+    "lineNum": 255,
+    "pattern": ".map(",
+    "content": "filtered.map((a) => ("
+  },
+  {
+    "file": "app/(dashboard)/inventory/price-lists/page.tsx",
+    "lineNum": 48,
+    "pattern": ".map(",
+    "content": "const adapted = (data || []).map((pl: any) => ({"
+  },
+  {
+    "file": "app/(dashboard)/inventory/price-lists/page.tsx",
+    "lineNum": 117,
+    "pattern": ".split(",
+    "content": "validity: valDate.toISOString().split('T')[0],"
+  },
+  {
+    "file": "app/(dashboard)/inventory/price-lists/page.tsx",
+    "lineNum": 164,
+    "pattern": ".filter(",
+    "content": "const filtered = priceLists.filter(pl =>"
+  },
+  {
+    "file": "app/(dashboard)/inventory/price-lists/page.tsx",
+    "lineNum": 165,
+    "pattern": ".toLowerCase(",
+    "content": "pl.name.toLowerCase().includes(search.toLowerCase()) ||"
+  },
+  {
+    "file": "app/(dashboard)/inventory/price-lists/page.tsx",
+    "lineNum": 165,
+    "pattern": ".includes(",
+    "content": "pl.name.toLowerCase().includes(search.toLowerCase()) ||"
+  },
+  {
+    "file": "app/(dashboard)/inventory/price-lists/page.tsx",
+    "lineNum": 166,
+    "pattern": ".toLowerCase(",
+    "content": "pl.target.toLowerCase().includes(search.toLowerCase())"
+  },
+  {
+    "file": "app/(dashboard)/inventory/price-lists/page.tsx",
+    "lineNum": 166,
+    "pattern": ".includes(",
+    "content": "pl.target.toLowerCase().includes(search.toLowerCase())"
+  },
+  {
+    "file": "app/(dashboard)/inventory/price-lists/page.tsx",
+    "lineNum": 231,
+    "pattern": ".map(",
+    "content": "filtered.map((pl) => ("
+  },
+  {
+    "file": "app/(dashboard)/inventory/products/page.tsx",
+    "lineNum": 63,
+    "pattern": ".filter(",
+    "content": "data = data.filter(p => p.category === categoryFilter);"
+  },
+  {
+    "file": "app/(dashboard)/inventory/products/page.tsx",
+    "lineNum": 70,
+    "pattern": ".localeCompare(",
+    "content": "return timeB.localeCompare(timeA);"
+  },
+  {
+    "file": "app/(dashboard)/inventory/products/page.tsx",
+    "lineNum": 73,
+    "pattern": ".map(",
+    "content": "const adapted = (data || []).map((p: any) => ({"
+  },
+  {
+    "file": "app/(dashboard)/inventory/products/page.tsx",
+    "lineNum": 201,
+    "pattern": ".filter(",
+    "content": "const filtered = products.filter(p =>"
+  },
+  {
+    "file": "app/(dashboard)/inventory/products/page.tsx",
+    "lineNum": 202,
+    "pattern": ".toLowerCase(",
+    "content": "p.name.toLowerCase().includes(search.toLowerCase()) ||"
+  },
+  {
+    "file": "app/(dashboard)/inventory/products/page.tsx",
+    "lineNum": 202,
+    "pattern": ".includes(",
+    "content": "p.name.toLowerCase().includes(search.toLowerCase()) ||"
+  },
+  {
+    "file": "app/(dashboard)/inventory/products/page.tsx",
+    "lineNum": 203,
+    "pattern": ".toLowerCase(",
+    "content": "p.sku.toLowerCase().includes(search.toLowerCase()) ||"
+  },
+  {
+    "file": "app/(dashboard)/inventory/products/page.tsx",
+    "lineNum": 203,
+    "pattern": ".includes(",
+    "content": "p.sku.toLowerCase().includes(search.toLowerCase()) ||"
+  },
+  {
+    "file": "app/(dashboard)/inventory/products/page.tsx",
+    "lineNum": 204,
+    "pattern": ".toLowerCase(",
+    "content": "p.category.toLowerCase().includes(search.toLowerCase())"
+  },
+  {
+    "file": "app/(dashboard)/inventory/products/page.tsx",
+    "lineNum": 204,
+    "pattern": ".includes(",
+    "content": "p.category.toLowerCase().includes(search.toLowerCase())"
+  },
+  {
+    "file": "app/(dashboard)/inventory/products/page.tsx",
+    "lineNum": 208,
+    "pattern": ".map(",
+    "content": "const categories = Array.from(new Set(products.map(p => p.category)));"
+  },
+  {
+    "file": "app/(dashboard)/inventory/products/page.tsx",
+    "lineNum": 251,
+    "pattern": ".map(",
+    "content": "{categories.map((c, idx) => ("
+  },
+  {
+    "file": "app/(dashboard)/inventory/products/page.tsx",
+    "lineNum": 287,
+    "pattern": ".map(",
+    "content": "filtered.map((p) => {"
+  },
+  {
+    "file": "app/(dashboard)/inventory/products/page.tsx",
+    "lineNum": 292,
+    "pattern": ".split(",
+    "content": "const avatarText = p.name.split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase();"
+  },
+  {
+    "file": "app/(dashboard)/inventory/products/page.tsx",
+    "lineNum": 292,
+    "pattern": ".toUpperCase(",
+    "content": "const avatarText = p.name.split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase();"
+  },
+  {
+    "file": "app/(dashboard)/inventory/products/page.tsx",
+    "lineNum": 292,
+    "pattern": ".substring(",
+    "content": "const avatarText = p.name.split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase();"
+  },
+  {
+    "file": "app/(dashboard)/inventory/products/page.tsx",
+    "lineNum": 292,
+    "pattern": ".map(",
+    "content": "const avatarText = p.name.split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase();"
+  },
+  {
+    "file": "app/(dashboard)/inventory/settings/page.tsx",
+    "lineNum": 129,
+    "pattern": ".map(",
+    "content": "{warehouses.map(w => ("
+  },
+  {
+    "file": "app/(dashboard)/inventory/vouchers/page.tsx",
+    "lineNum": 69,
+    "pattern": ".map(",
+    "content": "const adapted = (data || []).map((v: any) => {"
+  },
+  {
+    "file": "app/(dashboard)/inventory/vouchers/page.tsx",
+    "lineNum": 82,
+    "pattern": ".reduce(",
+    "content": "items_count: itemsList.reduce((sum: number, it: any) => sum + (Number(it.qty) || 1), 0),"
+  },
+  {
+    "file": "app/(dashboard)/inventory/vouchers/page.tsx",
+    "lineNum": 124,
+    "pattern": ".map(",
+    "content": "const whOptions = warehouses.map((w: any) => `<option value=\"${w.id}\">${w.name}</option>`).join('');"
+  },
+  {
+    "file": "app/(dashboard)/inventory/vouchers/page.tsx",
+    "lineNum": 125,
+    "pattern": ".map(",
+    "content": "const prodOptions = (products || []).map((p: any) => `<option value=\"${p.name}\">${p.name}</option>`).join('');"
+  },
+  {
+    "file": "app/(dashboard)/inventory/vouchers/page.tsx",
+    "lineNum": 180,
+    "pattern": ".split(",
+    "content": "date: new Date().toISOString().split('T')[0],"
+  },
+  {
+    "file": "app/(dashboard)/inventory/vouchers/page.tsx",
+    "lineNum": 217,
+    "pattern": ".filter(",
+    "content": "const filtered = vouchers.filter(v =>"
+  },
+  {
+    "file": "app/(dashboard)/inventory/vouchers/page.tsx",
+    "lineNum": 218,
+    "pattern": ".toLowerCase(",
+    "content": "v.voucher_number.toLowerCase().includes(search.toLowerCase()) ||"
+  },
+  {
+    "file": "app/(dashboard)/inventory/vouchers/page.tsx",
+    "lineNum": 218,
+    "pattern": ".includes(",
+    "content": "v.voucher_number.toLowerCase().includes(search.toLowerCase()) ||"
+  },
+  {
+    "file": "app/(dashboard)/inventory/vouchers/page.tsx",
+    "lineNum": 219,
+    "pattern": ".toLowerCase(",
+    "content": "v.warehouse_name.toLowerCase().includes(search.toLowerCase())"
+  },
+  {
+    "file": "app/(dashboard)/inventory/vouchers/page.tsx",
+    "lineNum": 219,
+    "pattern": ".includes(",
+    "content": "v.warehouse_name.toLowerCase().includes(search.toLowerCase())"
+  },
+  {
+    "file": "app/(dashboard)/inventory/vouchers/page.tsx",
+    "lineNum": 284,
+    "pattern": ".map(",
+    "content": "filtered.map((v) => ("
+  },
+  {
+    "file": "app/(dashboard)/inventory/warehouses/page.tsx",
+    "lineNum": 47,
+    "pattern": ".map(",
+    "content": "const adapted = (data || []).map((w: any) => ({"
+  },
+  {
+    "file": "app/(dashboard)/inventory/warehouses/page.tsx",
+    "lineNum": 156,
+    "pattern": ".filter(",
+    "content": "const filtered = warehouses.filter(w =>"
+  },
+  {
+    "file": "app/(dashboard)/inventory/warehouses/page.tsx",
+    "lineNum": 157,
+    "pattern": ".toLowerCase(",
+    "content": "w.name.toLowerCase().includes(search.toLowerCase()) ||"
+  },
+  {
+    "file": "app/(dashboard)/inventory/warehouses/page.tsx",
+    "lineNum": 157,
+    "pattern": ".includes(",
+    "content": "w.name.toLowerCase().includes(search.toLowerCase()) ||"
+  },
+  {
+    "file": "app/(dashboard)/inventory/warehouses/page.tsx",
+    "lineNum": 158,
+    "pattern": ".toLowerCase(",
+    "content": "w.location.toLowerCase().includes(search.toLowerCase())"
+  },
+  {
+    "file": "app/(dashboard)/inventory/warehouses/page.tsx",
+    "lineNum": 158,
+    "pattern": ".includes(",
+    "content": "w.location.toLowerCase().includes(search.toLowerCase())"
+  },
+  {
+    "file": "app/(dashboard)/inventory/warehouses/page.tsx",
+    "lineNum": 206,
+    "pattern": ".map(",
+    "content": "filtered.map((w) => ("
+  },
+  {
+    "file": "app/(dashboard)/profile/page.tsx",
+    "lineNum": 65,
+    "pattern": ".split(",
+    "content": "return name ? name.split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase() : 'SK';"
+  },
+  {
+    "file": "app/(dashboard)/profile/page.tsx",
+    "lineNum": 65,
+    "pattern": ".toUpperCase(",
+    "content": "return name ? name.split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase() : 'SK';"
+  },
+  {
+    "file": "app/(dashboard)/profile/page.tsx",
+    "lineNum": 65,
+    "pattern": ".substring(",
+    "content": "return name ? name.split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase() : 'SK';"
+  },
+  {
+    "file": "app/(dashboard)/profile/page.tsx",
+    "lineNum": 65,
+    "pattern": ".map(",
+    "content": "return name ? name.split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase() : 'SK';"
+  },
+  {
+    "file": "app/(dashboard)/purchases/debit-notes/page.tsx",
+    "lineNum": 58,
+    "pattern": ".map(",
+    "content": "const adapted = (data || []).map((dn: any) => ({"
+  },
+  {
+    "file": "app/(dashboard)/purchases/debit-notes/page.tsx",
+    "lineNum": 106,
+    "pattern": ".map(",
+    "content": "const orderOptions = purchaseOrders.map((po: any) => `<option value=\"${po.id}\">${po.order_number} - ${(po.suppliers as any)?.name ?? ''} (${Number(po.total).toFixed(2)} SAR)</option>`).join('');"
+  },
+  {
+    "file": "app/(dashboard)/purchases/debit-notes/page.tsx",
+    "lineNum": 149,
+    "pattern": ".split(",
+    "content": "date: new Date().toISOString().split('T')[0],"
+  },
+  {
+    "file": "app/(dashboard)/purchases/debit-notes/page.tsx",
+    "lineNum": 184,
+    "pattern": ".filter(",
+    "content": "const filtered = debitNotes.filter(dn =>"
+  },
+  {
+    "file": "app/(dashboard)/purchases/debit-notes/page.tsx",
+    "lineNum": 185,
+    "pattern": ".toLowerCase(",
+    "content": "dn.number.toLowerCase().includes(search.toLowerCase()) ||"
+  },
+  {
+    "file": "app/(dashboard)/purchases/debit-notes/page.tsx",
+    "lineNum": 185,
+    "pattern": ".includes(",
+    "content": "dn.number.toLowerCase().includes(search.toLowerCase()) ||"
+  },
+  {
+    "file": "app/(dashboard)/purchases/debit-notes/page.tsx",
+    "lineNum": 186,
+    "pattern": ".toLowerCase(",
+    "content": "dn.purchase_order_number.toLowerCase().includes(search.toLowerCase()) ||"
+  },
+  {
+    "file": "app/(dashboard)/purchases/debit-notes/page.tsx",
+    "lineNum": 186,
+    "pattern": ".includes(",
+    "content": "dn.purchase_order_number.toLowerCase().includes(search.toLowerCase()) ||"
+  },
+  {
+    "file": "app/(dashboard)/purchases/debit-notes/page.tsx",
+    "lineNum": 187,
+    "pattern": ".toLowerCase(",
+    "content": "dn.vendor_name.toLowerCase().includes(search.toLowerCase())"
+  },
+  {
+    "file": "app/(dashboard)/purchases/debit-notes/page.tsx",
+    "lineNum": 187,
+    "pattern": ".includes(",
+    "content": "dn.vendor_name.toLowerCase().includes(search.toLowerCase())"
+  },
+  {
+    "file": "app/(dashboard)/purchases/debit-notes/page.tsx",
+    "lineNum": 252,
+    "pattern": ".map(",
+    "content": "filtered.map((dn) => ("
+  },
+  {
+    "file": "app/(dashboard)/purchases/invoices/page.tsx",
+    "lineNum": 67,
+    "pattern": ".map(",
+    "content": "const adapted = (data || []).map((po: any) => ({"
+  },
+  {
+    "file": "app/(dashboard)/purchases/invoices/page.tsx",
+    "lineNum": 109,
+    "pattern": ".map(",
+    "content": "const vendorOptions = vendors.map((v: any) => `<option value=\"${v.id}\">${v.name}</option>`).join('');"
+  },
+  {
+    "file": "app/(dashboard)/purchases/invoices/page.tsx",
+    "lineNum": 155,
+    "pattern": ".split(",
+    "content": "date: new Date().toISOString().split('T')[0],"
+  },
+  {
+    "file": "app/(dashboard)/purchases/invoices/page.tsx",
+    "lineNum": 189,
+    "pattern": ".filter(",
+    "content": "const filtered = purchases.filter(po =>"
+  },
+  {
+    "file": "app/(dashboard)/purchases/invoices/page.tsx",
+    "lineNum": 190,
+    "pattern": ".toLowerCase(",
+    "content": "po.order_number.toLowerCase().includes(search.toLowerCase()) ||"
+  },
+  {
+    "file": "app/(dashboard)/purchases/invoices/page.tsx",
+    "lineNum": 190,
+    "pattern": ".includes(",
+    "content": "po.order_number.toLowerCase().includes(search.toLowerCase()) ||"
+  },
+  {
+    "file": "app/(dashboard)/purchases/invoices/page.tsx",
+    "lineNum": 191,
+    "pattern": ".toLowerCase(",
+    "content": "po.vendor_name.toLowerCase().includes(search.toLowerCase())"
+  },
+  {
+    "file": "app/(dashboard)/purchases/invoices/page.tsx",
+    "lineNum": 191,
+    "pattern": ".includes(",
+    "content": "po.vendor_name.toLowerCase().includes(search.toLowerCase())"
+  },
+  {
+    "file": "app/(dashboard)/purchases/invoices/page.tsx",
+    "lineNum": 269,
+    "pattern": ".map(",
+    "content": "filtered.map((po) => {"
+  },
+  {
+    "file": "app/(dashboard)/purchases/invoices/page.tsx",
+    "lineNum": 275,
+    "pattern": ".split(",
+    "content": "const avatarText = po.vendor_name.split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase();"
+  },
+  {
+    "file": "app/(dashboard)/purchases/invoices/page.tsx",
+    "lineNum": 275,
+    "pattern": ".toUpperCase(",
+    "content": "const avatarText = po.vendor_name.split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase();"
+  },
+  {
+    "file": "app/(dashboard)/purchases/invoices/page.tsx",
+    "lineNum": 275,
+    "pattern": ".substring(",
+    "content": "const avatarText = po.vendor_name.split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase();"
+  },
+  {
+    "file": "app/(dashboard)/purchases/invoices/page.tsx",
+    "lineNum": 275,
+    "pattern": ".map(",
+    "content": "const avatarText = po.vendor_name.split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase();"
+  },
+  {
+    "file": "app/(dashboard)/purchases/payments/page.tsx",
+    "lineNum": 58,
+    "pattern": ".map(",
+    "content": "const adapted = (data || []).map((vp: any) => ({"
+  },
+  {
+    "file": "app/(dashboard)/purchases/payments/page.tsx",
+    "lineNum": 99,
+    "pattern": ".map(",
+    "content": "const vendorOptions = vendors.map((v: any) => `<option value=\"${v.id}\">${v.name} (${Number(v.balance).toFixed(2)} SAR)</option>`).join('');"
+  },
+  {
+    "file": "app/(dashboard)/purchases/payments/page.tsx",
+    "lineNum": 147,
+    "pattern": ".split(",
+    "content": "date: new Date().toISOString().split('T')[0],"
+  },
+  {
+    "file": "app/(dashboard)/purchases/payments/page.tsx",
+    "lineNum": 179,
+    "pattern": ".filter(",
+    "content": "const filtered = payments.filter(pay =>"
+  },
+  {
+    "file": "app/(dashboard)/purchases/payments/page.tsx",
+    "lineNum": 180,
+    "pattern": ".toLowerCase(",
+    "content": "pay.vendor_name.toLowerCase().includes(search.toLowerCase())"
+  },
+  {
+    "file": "app/(dashboard)/purchases/payments/page.tsx",
+    "lineNum": 180,
+    "pattern": ".includes(",
+    "content": "pay.vendor_name.toLowerCase().includes(search.toLowerCase())"
+  },
+  {
+    "file": "app/(dashboard)/purchases/payments/page.tsx",
+    "lineNum": 244,
+    "pattern": ".map(",
+    "content": "filtered.map((pay, idx) => ("
+  },
+  {
+    "file": "app/(dashboard)/purchases/returns/page.tsx",
+    "lineNum": 59,
+    "pattern": ".map(",
+    "content": "const adapted = (data || []).map((pr: any) => ({"
+  },
+  {
+    "file": "app/(dashboard)/purchases/returns/page.tsx",
+    "lineNum": 107,
+    "pattern": ".map(",
+    "content": "const orderOptions = purchaseOrders.map((po: any) => `<option value=\"${po.id}\">${po.order_number} - ${(po.suppliers as any)?.name ?? ''} (${Number(po.total).toFixed(2)} SAR)</option>`).join('');"
+  },
+  {
+    "file": "app/(dashboard)/purchases/returns/page.tsx",
+    "lineNum": 151,
+    "pattern": ".split(",
+    "content": "date: new Date().toISOString().split('T')[0],"
+  },
+  {
+    "file": "app/(dashboard)/purchases/returns/page.tsx",
+    "lineNum": 186,
+    "pattern": ".filter(",
+    "content": "const filtered = returns.filter(pr =>"
+  },
+  {
+    "file": "app/(dashboard)/purchases/returns/page.tsx",
+    "lineNum": 187,
+    "pattern": ".toLowerCase(",
+    "content": "pr.number.toLowerCase().includes(search.toLowerCase()) ||"
+  },
+  {
+    "file": "app/(dashboard)/purchases/returns/page.tsx",
+    "lineNum": 187,
+    "pattern": ".includes(",
+    "content": "pr.number.toLowerCase().includes(search.toLowerCase()) ||"
+  },
+  {
+    "file": "app/(dashboard)/purchases/returns/page.tsx",
+    "lineNum": 188,
+    "pattern": ".toLowerCase(",
+    "content": "pr.purchase_order_number.toLowerCase().includes(search.toLowerCase()) ||"
+  },
+  {
+    "file": "app/(dashboard)/purchases/returns/page.tsx",
+    "lineNum": 188,
+    "pattern": ".includes(",
+    "content": "pr.purchase_order_number.toLowerCase().includes(search.toLowerCase()) ||"
+  },
+  {
+    "file": "app/(dashboard)/purchases/returns/page.tsx",
+    "lineNum": 189,
+    "pattern": ".toLowerCase(",
+    "content": "pr.vendor_name.toLowerCase().includes(search.toLowerCase())"
+  },
+  {
+    "file": "app/(dashboard)/purchases/returns/page.tsx",
+    "lineNum": 189,
+    "pattern": ".includes(",
+    "content": "pr.vendor_name.toLowerCase().includes(search.toLowerCase())"
+  },
+  {
+    "file": "app/(dashboard)/purchases/returns/page.tsx",
+    "lineNum": 254,
+    "pattern": ".map(",
+    "content": "filtered.map((pr) => ("
+  },
+  {
+    "file": "app/(dashboard)/purchases/vendors/page.tsx",
+    "lineNum": 63,
+    "pattern": ".map(",
+    "content": "const adapted = (data || []).map((v: any) => ({"
+  },
+  {
+    "file": "app/(dashboard)/purchases/vendors/page.tsx",
+    "lineNum": 178,
+    "pattern": ".filter(",
+    "content": "const filtered = vendors.filter(v =>"
+  },
+  {
+    "file": "app/(dashboard)/purchases/vendors/page.tsx",
+    "lineNum": 179,
+    "pattern": ".toLowerCase(",
+    "content": "v.name.toLowerCase().includes(search.toLowerCase()) ||"
+  },
+  {
+    "file": "app/(dashboard)/purchases/vendors/page.tsx",
+    "lineNum": 179,
+    "pattern": ".includes(",
+    "content": "v.name.toLowerCase().includes(search.toLowerCase()) ||"
+  },
+  {
+    "file": "app/(dashboard)/purchases/vendors/page.tsx",
+    "lineNum": 180,
+    "pattern": ".includes(",
+    "content": "(v.phone && v.phone.includes(search)) ||"
+  },
+  {
+    "file": "app/(dashboard)/purchases/vendors/page.tsx",
+    "lineNum": 181,
+    "pattern": ".toLowerCase(",
+    "content": "(v.email && v.email.toLowerCase().includes(search.toLowerCase()))"
+  },
+  {
+    "file": "app/(dashboard)/purchases/vendors/page.tsx",
+    "lineNum": 181,
+    "pattern": ".includes(",
+    "content": "(v.email && v.email.toLowerCase().includes(search.toLowerCase()))"
+  },
+  {
+    "file": "app/(dashboard)/purchases/vendors/page.tsx",
+    "lineNum": 246,
+    "pattern": ".map(",
+    "content": "filtered.map((v) => {"
+  },
+  {
+    "file": "app/(dashboard)/purchases/vendors/page.tsx",
+    "lineNum": 247,
+    "pattern": ".split(",
+    "content": "const avatarText = v.name.split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase();"
+  },
+  {
+    "file": "app/(dashboard)/purchases/vendors/page.tsx",
+    "lineNum": 247,
+    "pattern": ".toUpperCase(",
+    "content": "const avatarText = v.name.split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase();"
+  },
+  {
+    "file": "app/(dashboard)/purchases/vendors/page.tsx",
+    "lineNum": 247,
+    "pattern": ".substring(",
+    "content": "const avatarText = v.name.split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase();"
+  },
+  {
+    "file": "app/(dashboard)/purchases/vendors/page.tsx",
+    "lineNum": 247,
+    "pattern": ".map(",
+    "content": "const avatarText = v.name.split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase();"
+  },
+  {
+    "file": "app/(dashboard)/reports/accounting/page.tsx",
+    "lineNum": 69,
+    "pattern": ".substring(",
+    "content": "const month = rev.date ? rev.date.substring(0, 7) : 'Unknown';"
+  },
+  {
+    "file": "app/(dashboard)/reports/accounting/page.tsx",
+    "lineNum": 79,
+    "pattern": ".substring(",
+    "content": "const month = exp.date ? exp.date.substring(0, 7) : 'Unknown';"
+  },
+  {
+    "file": "app/(dashboard)/reports/accounting/page.tsx",
+    "lineNum": 89,
+    "pattern": ".map(",
+    "content": ".map(month => ({"
+  },
+  {
+    "file": "app/(dashboard)/reports/customers/page.tsx",
+    "lineNum": 82,
+    "pattern": ".map(",
+    "content": "const spendingList: CustomerSpending[] = Object.keys(spendingMap).map(clientName => ({"
+  },
+  {
+    "file": "app/(dashboard)/reports/customers/page.tsx",
+    "lineNum": 95,
+    "pattern": ".filter(",
+    "content": "const activeCount = custList.filter((c: any) => c.status === 'Client' || c.status === 'Active' || !c.status).length;"
+  },
+  {
+    "file": "app/(dashboard)/reports/customers/page.tsx",
+    "lineNum": 98,
+    "pattern": ".reduce(",
+    "content": "const totalInvoiceSales = invList.reduce((acc: number, curr: any) => acc + (Number(curr.total) || 0), 0);"
+  },
+  {
+    "file": "app/(dashboard)/reports/customers/page.tsx",
+    "lineNum": 200,
+    "pattern": ".map(",
+    "content": "{topCustomers.map((cust, idx) => ("
+  },
+  {
+    "file": "app/(dashboard)/reports/inventory/page.tsx",
+    "lineNum": 100,
+    "pattern": ".map(",
+    "content": "const chartCategory = Object.keys(categoryStock).map(cat => ({"
+  },
+  {
+    "file": "app/(dashboard)/reports/inventory/page.tsx",
+    "lineNum": 224,
+    "pattern": ".map(",
+    "content": "{lowStockProducts.map((p) => ("
+  },
+  {
+    "file": "app/(dashboard)/reports/purchases/page.tsx",
+    "lineNum": 82,
+    "pattern": ".substring(",
+    "content": "const monthKey = ord.date ? ord.date.substring(0, 7) : 'Unknown';"
+  },
+  {
+    "file": "app/(dashboard)/reports/purchases/page.tsx",
+    "lineNum": 88,
+    "pattern": ".map(",
+    "content": ".map(key => ({"
+  },
+  {
+    "file": "app/(dashboard)/reports/purchases/page.tsx",
+    "lineNum": 93,
+    "pattern": ".map(",
+    "content": "const chartStatus = Object.keys(statusCounts).map(key => ({"
+  },
+  {
+    "file": "app/(dashboard)/reports/purchases/page.tsx",
+    "lineNum": 231,
+    "pattern": ".map(",
+    "content": "{statusBreakup.map((entry, index) => ("
+  },
+  {
+    "file": "app/(dashboard)/reports/sales/page.tsx",
+    "lineNum": 82,
+    "pattern": ".substring(",
+    "content": "const monthKey = inv.date ? inv.date.substring(0, 7) : 'Unknown';"
+  },
+  {
+    "file": "app/(dashboard)/reports/sales/page.tsx",
+    "lineNum": 89,
+    "pattern": ".map(",
+    "content": ".map(key => ({"
+  },
+  {
+    "file": "app/(dashboard)/reports/sales/page.tsx",
+    "lineNum": 94,
+    "pattern": ".map(",
+    "content": "const chartStatus = Object.keys(statusCounts).map((key, index) => ({"
+  },
+  {
+    "file": "app/(dashboard)/reports/sales/page.tsx",
+    "lineNum": 226,
+    "pattern": ".map(",
+    "content": "{statusData.map((entry, index) => ("
+  },
+  {
+    "file": "app/(dashboard)/sales/credit-notes/page.tsx",
+    "lineNum": 61,
+    "pattern": ".map(",
+    "content": "const adapted = (data || []).map((cn: any) => ({"
+  },
+  {
+    "file": "app/(dashboard)/sales/credit-notes/page.tsx",
+    "lineNum": 102,
+    "pattern": ".map(",
+    "content": "const invoiceOptions = invoices.map((i: any) => `<option value=\"${i.id}\">${i.id} - ${i.client} (${Number(i.total).toFixed(2)} SAR)</option>`).join('');"
+  },
+  {
+    "file": "app/(dashboard)/sales/credit-notes/page.tsx",
+    "lineNum": 144,
+    "pattern": ".split(",
+    "content": "date: new Date().toISOString().split('T')[0],"
+  },
+  {
+    "file": "app/(dashboard)/sales/credit-notes/page.tsx",
+    "lineNum": 162,
+    "pattern": ".filter(",
+    "content": "const filtered = creditNotes.filter(cn =>"
+  },
+  {
+    "file": "app/(dashboard)/sales/credit-notes/page.tsx",
+    "lineNum": 163,
+    "pattern": ".toLowerCase(",
+    "content": "cn.number.toLowerCase().includes(search.toLowerCase()) ||"
+  },
+  {
+    "file": "app/(dashboard)/sales/credit-notes/page.tsx",
+    "lineNum": 163,
+    "pattern": ".includes(",
+    "content": "cn.number.toLowerCase().includes(search.toLowerCase()) ||"
+  },
+  {
+    "file": "app/(dashboard)/sales/credit-notes/page.tsx",
+    "lineNum": 164,
+    "pattern": ".toLowerCase(",
+    "content": "cn.invoice_id.toLowerCase().includes(search.toLowerCase()) ||"
+  },
+  {
+    "file": "app/(dashboard)/sales/credit-notes/page.tsx",
+    "lineNum": 164,
+    "pattern": ".includes(",
+    "content": "cn.invoice_id.toLowerCase().includes(search.toLowerCase()) ||"
+  },
+  {
+    "file": "app/(dashboard)/sales/credit-notes/page.tsx",
+    "lineNum": 165,
+    "pattern": ".toLowerCase(",
+    "content": "(cn.customer_name && cn.customer_name.toLowerCase().includes(search.toLowerCase()))"
+  },
+  {
+    "file": "app/(dashboard)/sales/credit-notes/page.tsx",
+    "lineNum": 165,
+    "pattern": ".includes(",
+    "content": "(cn.customer_name && cn.customer_name.toLowerCase().includes(search.toLowerCase()))"
+  },
+  {
+    "file": "app/(dashboard)/sales/credit-notes/page.tsx",
+    "lineNum": 230,
+    "pattern": ".map(",
+    "content": "filtered.map((cn) => ("
+  },
+  {
+    "file": "app/(dashboard)/sales/invoices/new/page.tsx",
+    "lineNum": 75,
+    "pattern": ".split(",
+    "content": "const [invoiceDate, setInvoiceDate] = useState(new Date().toISOString().split('T')[0]);"
+  },
+  {
+    "file": "app/(dashboard)/sales/invoices/new/page.tsx",
+    "lineNum": 109,
+    "pattern": ".map(",
+    "content": "const mappedProds = (prodData || []).map((p: any) => ({"
+  },
+  {
+    "file": "app/(dashboard)/sales/invoices/new/page.tsx",
+    "lineNum": 136,
+    "pattern": ".filter(",
+    "content": "const filteredCustomers = customersList.filter(c =>"
+  },
+  {
+    "file": "app/(dashboard)/sales/invoices/new/page.tsx",
+    "lineNum": 137,
+    "pattern": ".toLowerCase(",
+    "content": "c.name.toLowerCase().includes(customerSearchQuery.toLowerCase()) ||"
+  },
+  {
+    "file": "app/(dashboard)/sales/invoices/new/page.tsx",
+    "lineNum": 137,
+    "pattern": ".includes(",
+    "content": "c.name.toLowerCase().includes(customerSearchQuery.toLowerCase()) ||"
+  },
+  {
+    "file": "app/(dashboard)/sales/invoices/new/page.tsx",
+    "lineNum": 138,
+    "pattern": ".includes(",
+    "content": "(c.phone && c.phone.includes(customerSearchQuery))"
+  },
+  {
+    "file": "app/(dashboard)/sales/invoices/new/page.tsx",
+    "lineNum": 147,
+    "pattern": ".filter(",
+    "content": "const newItems = invoiceItems.filter((_, i) => i !== idx);"
+  },
+  {
+    "file": "app/(dashboard)/sales/invoices/new/page.tsx",
+    "lineNum": 171,
+    "pattern": ".reduce(",
+    "content": "const subtotal = invoiceItems.reduce((sum, item) => sum + (item.qty * item.price), 0);"
+  },
+  {
+    "file": "app/(dashboard)/sales/invoices/new/page.tsx",
+    "lineNum": 172,
+    "pattern": ".reduce(",
+    "content": "const totalDiscount = invoiceItems.reduce((sum, item) => sum + item.discount, 0);"
+  },
+  {
+    "file": "app/(dashboard)/sales/invoices/new/page.tsx",
+    "lineNum": 174,
+    "pattern": ".reduce(",
+    "content": "const totalTax = invoiceItems.reduce((sum, item) => {"
+  },
+  {
+    "file": "app/(dashboard)/sales/invoices/new/page.tsx",
+    "lineNum": 191,
+    "pattern": ".filter(",
+    "content": "const validItems = invoiceItems.filter(item => item.name.trim() !== '' && item.price > 0);"
+  },
+  {
+    "file": "app/(dashboard)/sales/invoices/new/page.tsx",
+    "lineNum": 338,
+    "pattern": ".map(",
+    "content": "filteredCustomers.map(c => ("
+  },
+  {
+    "file": "app/(dashboard)/sales/invoices/new/page.tsx",
+    "lineNum": 427,
+    "pattern": ".map(",
+    "content": "{invoiceItems.map((item, idx) => ("
+  },
+  {
+    "file": "app/(dashboard)/sales/invoices/new/page.tsx",
+    "lineNum": 437,
+    "pattern": ".map(",
+    "content": "{productsList.map(p => ("
+  },
+  {
+    "file": "app/(dashboard)/sales/invoices/page.tsx",
+    "lineNum": 94,
+    "pattern": ".filter(",
+    "content": "const filteredInvoices = invoices.filter(inv => {"
+  },
+  {
+    "file": "app/(dashboard)/sales/invoices/page.tsx",
+    "lineNum": 95,
+    "pattern": ".toLowerCase(",
+    "content": "const term = search.toLowerCase();"
+  },
+  {
+    "file": "app/(dashboard)/sales/invoices/page.tsx",
+    "lineNum": 97,
+    "pattern": ".toLowerCase(",
+    "content": "inv.id.toLowerCase().includes(term) ||"
+  },
+  {
+    "file": "app/(dashboard)/sales/invoices/page.tsx",
+    "lineNum": 97,
+    "pattern": ".includes(",
+    "content": "inv.id.toLowerCase().includes(term) ||"
+  },
+  {
+    "file": "app/(dashboard)/sales/invoices/page.tsx",
+    "lineNum": 98,
+    "pattern": ".toLowerCase(",
+    "content": "inv.client.toLowerCase().includes(term) ||"
+  },
+  {
+    "file": "app/(dashboard)/sales/invoices/page.tsx",
+    "lineNum": 98,
+    "pattern": ".includes(",
+    "content": "inv.client.toLowerCase().includes(term) ||"
+  },
+  {
+    "file": "app/(dashboard)/sales/invoices/page.tsx",
+    "lineNum": 99,
+    "pattern": ".toLowerCase(",
+    "content": "(inv.notes && inv.notes.toLowerCase().includes(term))"
+  },
+  {
+    "file": "app/(dashboard)/sales/invoices/page.tsx",
+    "lineNum": 99,
+    "pattern": ".includes(",
+    "content": "(inv.notes && inv.notes.toLowerCase().includes(term))"
+  },
+  {
+    "file": "app/(dashboard)/sales/invoices/page.tsx",
+    "lineNum": 163,
+    "pattern": ".map(",
+    "content": "${itemsList.map((item, idx) => {"
+  },
+  {
+    "file": "app/(dashboard)/sales/invoices/page.tsx",
+    "lineNum": 284,
+    "pattern": ".map(",
+    "content": "filteredInvoices.map((inv) => {"
+  },
+  {
+    "file": "app/(dashboard)/sales/invoices/page.tsx",
+    "lineNum": 291,
+    "pattern": ".split(",
+    "content": "const avatarText = inv.client.split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase();"
+  },
+  {
+    "file": "app/(dashboard)/sales/invoices/page.tsx",
+    "lineNum": 291,
+    "pattern": ".toUpperCase(",
+    "content": "const avatarText = inv.client.split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase();"
+  },
+  {
+    "file": "app/(dashboard)/sales/invoices/page.tsx",
+    "lineNum": 291,
+    "pattern": ".substring(",
+    "content": "const avatarText = inv.client.split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase();"
+  },
+  {
+    "file": "app/(dashboard)/sales/invoices/page.tsx",
+    "lineNum": 291,
+    "pattern": ".map(",
+    "content": "const avatarText = inv.client.split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase();"
+  },
+  {
+    "file": "app/(dashboard)/sales/payments/page.tsx",
+    "lineNum": 63,
+    "pattern": ".filter(",
+    "content": ".filter((pay: any) => {"
+  },
+  {
+    "file": "app/(dashboard)/sales/payments/page.tsx",
+    "lineNum": 65,
+    "pattern": ".includes(",
+    "content": "return !pay.account_id || user.assignedTreasuries.includes(pay.account_id);"
+  },
+  {
+    "file": "app/(dashboard)/sales/payments/page.tsx",
+    "lineNum": 67,
+    "pattern": ".map(",
+    "content": ".map((pay: any) => ({"
+  },
+  {
+    "file": "app/(dashboard)/sales/payments/page.tsx",
+    "lineNum": 119,
+    "pattern": ".filter(",
+    "content": "const allowedAccounts = (accounts || []).filter((acc: any) => {"
+  },
+  {
+    "file": "app/(dashboard)/sales/payments/page.tsx",
+    "lineNum": 121,
+    "pattern": ".includes(",
+    "content": "return user.assignedTreasuries.includes(acc.id);"
+  },
+  {
+    "file": "app/(dashboard)/sales/payments/page.tsx",
+    "lineNum": 133,
+    "pattern": ".map(",
+    "content": "const invoiceOptions = invoices.map((i: any) => `<option value=\"${i.id}\">${i.id} - ${i.client} (${Number(i.total).toFixed(2)} SAR)</option>`).join('');"
+  },
+  {
+    "file": "app/(dashboard)/sales/payments/page.tsx",
+    "lineNum": 134,
+    "pattern": ".map(",
+    "content": "const accountOptions = allowedAccounts.map((a: any) => `<option value=\"${a.id}\">${a.name} (${Number(a.balance).toFixed(2)} SAR)</option>`).join('');"
+  },
+  {
+    "file": "app/(dashboard)/sales/payments/page.tsx",
+    "lineNum": 198,
+    "pattern": ".split(",
+    "content": "date: new Date().toISOString().split('T')[0],"
+  },
+  {
+    "file": "app/(dashboard)/sales/payments/page.tsx",
+    "lineNum": 252,
+    "pattern": ".filter(",
+    "content": "const filtered = payments.filter(pay =>"
+  },
+  {
+    "file": "app/(dashboard)/sales/payments/page.tsx",
+    "lineNum": 253,
+    "pattern": ".toLowerCase(",
+    "content": "(pay.customer_name && pay.customer_name.toLowerCase().includes(search.toLowerCase())) ||"
+  },
+  {
+    "file": "app/(dashboard)/sales/payments/page.tsx",
+    "lineNum": 253,
+    "pattern": ".includes(",
+    "content": "(pay.customer_name && pay.customer_name.toLowerCase().includes(search.toLowerCase())) ||"
+  },
+  {
+    "file": "app/(dashboard)/sales/payments/page.tsx",
+    "lineNum": 254,
+    "pattern": ".toLowerCase(",
+    "content": "(pay.invoice_id && pay.invoice_id.toLowerCase().includes(search.toLowerCase()))"
+  },
+  {
+    "file": "app/(dashboard)/sales/payments/page.tsx",
+    "lineNum": 254,
+    "pattern": ".includes(",
+    "content": "(pay.invoice_id && pay.invoice_id.toLowerCase().includes(search.toLowerCase()))"
+  },
+  {
+    "file": "app/(dashboard)/sales/payments/page.tsx",
+    "lineNum": 319,
+    "pattern": ".map(",
+    "content": "filtered.map((pay, idx) => ("
+  },
+  {
+    "file": "app/(dashboard)/sales/quotations/new/page.tsx",
+    "lineNum": 64,
+    "pattern": ".split(",
+    "content": "const [quotationDate, setQuotationDate] = useState(new Date().toISOString().split('T')[0]);"
+  },
+  {
+    "file": "app/(dashboard)/sales/quotations/new/page.tsx",
+    "lineNum": 65,
+    "pattern": ".split(",
+    "content": "const [expiryDate, setExpiryDate] = useState(new Date(Date.now() + 14*24*60*60*1000).toISOString().split('T')[0]);"
+  },
+  {
+    "file": "app/(dashboard)/sales/quotations/new/page.tsx",
+    "lineNum": 97,
+    "pattern": ".map(",
+    "content": "const mappedProds = (prodData || []).map((p: any) => ({"
+  },
+  {
+    "file": "app/(dashboard)/sales/quotations/new/page.tsx",
+    "lineNum": 122,
+    "pattern": ".filter(",
+    "content": "const filteredCustomers = customersList.filter(c =>"
+  },
+  {
+    "file": "app/(dashboard)/sales/quotations/new/page.tsx",
+    "lineNum": 123,
+    "pattern": ".toLowerCase(",
+    "content": "c.name.toLowerCase().includes(customerSearchQuery.toLowerCase()) ||"
+  },
+  {
+    "file": "app/(dashboard)/sales/quotations/new/page.tsx",
+    "lineNum": 123,
+    "pattern": ".includes(",
+    "content": "c.name.toLowerCase().includes(customerSearchQuery.toLowerCase()) ||"
+  },
+  {
+    "file": "app/(dashboard)/sales/quotations/new/page.tsx",
+    "lineNum": 124,
+    "pattern": ".includes(",
+    "content": "(c.phone && c.phone.includes(customerSearchQuery))"
+  },
+  {
+    "file": "app/(dashboard)/sales/quotations/new/page.tsx",
+    "lineNum": 133,
+    "pattern": ".filter(",
+    "content": "const newItems = quotationItems.filter((_, i) => i !== idx);"
+  },
+  {
+    "file": "app/(dashboard)/sales/quotations/new/page.tsx",
+    "lineNum": 157,
+    "pattern": ".reduce(",
+    "content": "const subtotal = quotationItems.reduce((sum, item) => sum + (item.qty * item.price), 0);"
+  },
+  {
+    "file": "app/(dashboard)/sales/quotations/new/page.tsx",
+    "lineNum": 172,
+    "pattern": ".filter(",
+    "content": "const validItems = quotationItems.filter(item => item.name.trim() !== '' && item.price > 0);"
+  },
+  {
+    "file": "app/(dashboard)/sales/quotations/new/page.tsx",
+    "lineNum": 315,
+    "pattern": ".map(",
+    "content": "filteredCustomers.map(c => ("
+  },
+  {
+    "file": "app/(dashboard)/sales/quotations/new/page.tsx",
+    "lineNum": 403,
+    "pattern": ".map(",
+    "content": "{quotationItems.map((item, idx) => ("
+  },
+  {
+    "file": "app/(dashboard)/sales/quotations/new/page.tsx",
+    "lineNum": 412,
+    "pattern": ".map(",
+    "content": "{productsList.map(p => ("
+  },
+  {
+    "file": "app/(dashboard)/sales/quotations/page.tsx",
+    "lineNum": 72,
+    "pattern": ".map(",
+    "content": "const adapted: Quotation[] = (data || []).map((q: any) => ({"
+  },
+  {
+    "file": "app/(dashboard)/sales/quotations/page.tsx",
+    "lineNum": 100,
+    "pattern": ".filter(",
+    "content": "const filteredQuotations = quotations.filter(q => {"
+  },
+  {
+    "file": "app/(dashboard)/sales/quotations/page.tsx",
+    "lineNum": 101,
+    "pattern": ".toLowerCase(",
+    "content": "const term = search.toLowerCase();"
+  },
+  {
+    "file": "app/(dashboard)/sales/quotations/page.tsx",
+    "lineNum": 103,
+    "pattern": ".toLowerCase(",
+    "content": "q.quotation_number.toLowerCase().includes(term) ||"
+  },
+  {
+    "file": "app/(dashboard)/sales/quotations/page.tsx",
+    "lineNum": 103,
+    "pattern": ".includes(",
+    "content": "q.quotation_number.toLowerCase().includes(term) ||"
+  },
+  {
+    "file": "app/(dashboard)/sales/quotations/page.tsx",
+    "lineNum": 104,
+    "pattern": ".toLowerCase(",
+    "content": "(q.customer_name && q.customer_name.toLowerCase().includes(term))"
+  },
+  {
+    "file": "app/(dashboard)/sales/quotations/page.tsx",
+    "lineNum": 104,
+    "pattern": ".includes(",
+    "content": "(q.customer_name && q.customer_name.toLowerCase().includes(term))"
+  },
+  {
+    "file": "app/(dashboard)/sales/quotations/page.tsx",
+    "lineNum": 189,
+    "pattern": ".map(",
+    "content": "${itemsList.map((item: any, idx: number) => {"
+  },
+  {
+    "file": "app/(dashboard)/sales/quotations/page.tsx",
+    "lineNum": 303,
+    "pattern": ".map(",
+    "content": "filteredQuotations.map((q) => {"
+  },
+  {
+    "file": "app/(dashboard)/sales/quotations/page.tsx",
+    "lineNum": 310,
+    "pattern": ".split(",
+    "content": "const avatarText = (q.customer_name || 'C').split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase();"
+  },
+  {
+    "file": "app/(dashboard)/sales/quotations/page.tsx",
+    "lineNum": 310,
+    "pattern": ".toUpperCase(",
+    "content": "const avatarText = (q.customer_name || 'C').split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase();"
+  },
+  {
+    "file": "app/(dashboard)/sales/quotations/page.tsx",
+    "lineNum": 310,
+    "pattern": ".substring(",
+    "content": "const avatarText = (q.customer_name || 'C').split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase();"
+  },
+  {
+    "file": "app/(dashboard)/sales/quotations/page.tsx",
+    "lineNum": 310,
+    "pattern": ".map(",
+    "content": "const avatarText = (q.customer_name || 'C').split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase();"
+  },
+  {
+    "file": "app/(dashboard)/sales/recurring/page.tsx",
+    "lineNum": 58,
+    "pattern": ".map(",
+    "content": "const adapted = (data || []).map((rec: any) => ({"
+  },
+  {
+    "file": "app/(dashboard)/sales/recurring/page.tsx",
+    "lineNum": 122,
+    "pattern": ".map(",
+    "content": "const customerOptions = customers.map((c: any) => `<option value=\"${c.id}\">${c.name}</option>`).join('');"
+  },
+  {
+    "file": "app/(dashboard)/sales/recurring/page.tsx",
+    "lineNum": 174,
+    "pattern": ".split(",
+    "content": "next_date: nextDate.toISOString().split('T')[0],"
+  },
+  {
+    "file": "app/(dashboard)/sales/recurring/page.tsx",
+    "lineNum": 192,
+    "pattern": ".filter(",
+    "content": "const filtered = recurring.filter(rec =>"
+  },
+  {
+    "file": "app/(dashboard)/sales/recurring/page.tsx",
+    "lineNum": 193,
+    "pattern": ".toLowerCase(",
+    "content": "rec.customer_name && rec.customer_name.toLowerCase().includes(search.toLowerCase())"
+  },
+  {
+    "file": "app/(dashboard)/sales/recurring/page.tsx",
+    "lineNum": 193,
+    "pattern": ".includes(",
+    "content": "rec.customer_name && rec.customer_name.toLowerCase().includes(search.toLowerCase())"
+  },
+  {
+    "file": "app/(dashboard)/sales/recurring/page.tsx",
+    "lineNum": 258,
+    "pattern": ".map(",
+    "content": "filtered.map((rec) => ("
+  },
+  {
+    "file": "app/(dashboard)/sales/returns/page.tsx",
+    "lineNum": 57,
+    "pattern": ".map(",
+    "content": "const adapted = (data || []).map((ri: any) => ({"
+  },
+  {
+    "file": "app/(dashboard)/sales/returns/page.tsx",
+    "lineNum": 98,
+    "pattern": ".map(",
+    "content": "const invoiceOptions = invoices.map((i: any) => `<option value=\"${i.id}\">${i.id} - ${i.client} (${Number(i.total).toFixed(2)} SAR)</option>`).join('');"
+  },
+  {
+    "file": "app/(dashboard)/sales/returns/page.tsx",
+    "lineNum": 140,
+    "pattern": ".split(",
+    "content": "date: new Date().toISOString().split('T')[0],"
+  },
+  {
+    "file": "app/(dashboard)/sales/returns/page.tsx",
+    "lineNum": 164,
+    "pattern": ".filter(",
+    "content": "const filtered = returns.filter(ri =>"
+  },
+  {
+    "file": "app/(dashboard)/sales/returns/page.tsx",
+    "lineNum": 165,
+    "pattern": ".toLowerCase(",
+    "content": "ri.number.toLowerCase().includes(search.toLowerCase()) ||"
+  },
+  {
+    "file": "app/(dashboard)/sales/returns/page.tsx",
+    "lineNum": 165,
+    "pattern": ".includes(",
+    "content": "ri.number.toLowerCase().includes(search.toLowerCase()) ||"
+  },
+  {
+    "file": "app/(dashboard)/sales/returns/page.tsx",
+    "lineNum": 166,
+    "pattern": ".toLowerCase(",
+    "content": "ri.invoice_id.toLowerCase().includes(search.toLowerCase()) ||"
+  },
+  {
+    "file": "app/(dashboard)/sales/returns/page.tsx",
+    "lineNum": 166,
+    "pattern": ".includes(",
+    "content": "ri.invoice_id.toLowerCase().includes(search.toLowerCase()) ||"
+  },
+  {
+    "file": "app/(dashboard)/sales/returns/page.tsx",
+    "lineNum": 167,
+    "pattern": ".toLowerCase(",
+    "content": "(ri.customer_name && ri.customer_name.toLowerCase().includes(search.toLowerCase()))"
+  },
+  {
+    "file": "app/(dashboard)/sales/returns/page.tsx",
+    "lineNum": 167,
+    "pattern": ".includes(",
+    "content": "(ri.customer_name && ri.customer_name.toLowerCase().includes(search.toLowerCase()))"
+  },
+  {
+    "file": "app/(dashboard)/sales/returns/page.tsx",
+    "lineNum": 232,
+    "pattern": ".map(",
+    "content": "filtered.map((ri) => ("
+  },
+  {
+    "file": "app/api/auth/login/route.ts",
+    "lineNum": 13,
+    "pattern": ".includes(",
+    "content": "if (identifier && !identifier.includes('@')) {"
+  },
+  {
+    "file": "app/api/sales/orders/route.ts",
+    "lineNum": 31,
+    "pattern": ".map(",
+    "content": "const adaptedOrders = orders.map(o => ({"
+  },
+  {
+    "file": "app/api/users/logs/route.ts",
+    "lineNum": 31,
+    "pattern": ".map(",
+    "content": "const userIds = logs.map(l => l.userId).filter(Boolean);"
+  },
+  {
+    "file": "app/api/users/logs/route.ts",
+    "lineNum": 31,
+    "pattern": ".filter(",
+    "content": "const userIds = logs.map(l => l.userId).filter(Boolean);"
+  },
+  {
+    "file": "app/api/users/logs/route.ts",
+    "lineNum": 47,
+    "pattern": ".map(",
+    "content": "const adaptedLogs = logs.map(l => ({"
+  },
+  {
+    "file": "app/api/users/route.ts",
+    "lineNum": 22,
+    "pattern": ".includes(",
+    "content": "if (!callerProfile || !['Super Admin', 'Manager'].includes(callerProfile.role)) {"
+  },
+  {
+    "file": "app/api/users/route.ts",
+    "lineNum": 56,
+    "pattern": ".map(",
+    "content": "const adaptedUsers = (users || []).map(u => ({"
+  },
+  {
+    "file": "app/login/page.tsx",
+    "lineNum": 142,
+    "pattern": ".map(",
+    "content": "{MOCK_USERS.map(u => ("
+  },
+  {
+    "file": "app/login/page.tsx",
+    "lineNum": 254,
+    "pattern": ".map(",
+    "content": "{MOCK_USERS.map(u => ("
+  },
+  {
+    "file": "app/providers.tsx",
+    "lineNum": 29,
+    "pattern": ".split(",
+    "content": "const mockAuth = document.cookie.split('; ').find(row => row.startsWith('mock_auth='))?.split('=')[1];"
+  },
+  {
+    "file": "app/providers.tsx",
+    "lineNum": 29,
+    "pattern": ".startsWith(",
+    "content": "const mockAuth = document.cookie.split('; ').find(row => row.startsWith('mock_auth='))?.split('=')[1];"
+  },
+  {
+    "file": "repositories/baseRepository.ts",
+    "lineNum": 78,
+    "pattern": ".filter(",
+    "content": "const filtered = data.filter(item => item.id !== id);"
+  },
+  {
+    "file": "repositories/dbRepository.ts",
+    "lineNum": 25,
+    "pattern": ".map(",
+    "content": "this.data = this.data.map((item: any) => ({"
+  },
+  {
+    "file": "repositories/dbRepository.ts",
+    "lineNum": 31,
+    "pattern": ".map(",
+    "content": "this.data = this.data.map((item: any) => ({"
+  },
+  {
+    "file": "repositories/dbRepository.ts",
+    "lineNum": 37,
+    "pattern": ".map(",
+    "content": "this.data = this.data.map((item: any) => ({"
+  },
+  {
+    "file": "repositories/dbRepository.ts",
+    "lineNum": 49,
+    "pattern": ".filter(",
+    "content": "this.data = this.data.filter((item: any) => {"
+  },
+  {
+    "file": "repositories/dbRepository.ts",
+    "lineNum": 53,
+    "pattern": ".toLowerCase(",
+    "content": "const snakeField = field.replace(/([A-Z])/g, '_$1').toLowerCase();"
+  },
+  {
+    "file": "repositories/dbRepository.ts",
+    "lineNum": 64,
+    "pattern": ".filter(",
+    "content": "this.data = this.data.filter((item: any) => item[field] !== value);"
+  },
+  {
+    "file": "repositories/dbRepository.ts",
+    "lineNum": 70,
+    "pattern": ".toLowerCase(",
+    "content": "const cleanPattern = pattern.replace(/%/g, '').toLowerCase();"
+  },
+  {
+    "file": "repositories/dbRepository.ts",
+    "lineNum": 71,
+    "pattern": ".filter(",
+    "content": "this.data = this.data.filter((item: any) => {"
+  },
+  {
+    "file": "repositories/dbRepository.ts",
+    "lineNum": 73,
+    "pattern": ".toLowerCase(",
+    "content": "return val && String(val).toLowerCase().includes(cleanPattern);"
+  },
+  {
+    "file": "repositories/dbRepository.ts",
+    "lineNum": 73,
+    "pattern": ".includes(",
+    "content": "return val && String(val).toLowerCase().includes(cleanPattern);"
+  },
+  {
+    "file": "repositories/dbRepository.ts",
+    "lineNum": 80,
+    "pattern": ".split(",
+    "content": "const matches = expr.split(',');"
+  },
+  {
+    "file": "repositories/dbRepository.ts",
+    "lineNum": 82,
+    "pattern": ".filter(",
+    "content": "this.data = this.data.filter((item: any) => {"
+  },
+  {
+    "file": "repositories/dbRepository.ts",
+    "lineNum": 85,
+    "pattern": ".includes(",
+    "content": "if (cleanExpr.includes('.ilike.')) {"
+  },
+  {
+    "file": "repositories/dbRepository.ts",
+    "lineNum": 86,
+    "pattern": ".split(",
+    "content": "const parts = cleanExpr.split('.ilike.');"
+  },
+  {
+    "file": "repositories/dbRepository.ts",
+    "lineNum": 88,
+    "pattern": ".toLowerCase(",
+    "content": "const val = parts[1].replace(/%/g, '').toLowerCase();"
+  },
+  {
+    "file": "repositories/dbRepository.ts",
+    "lineNum": 89,
+    "pattern": ".toLowerCase(",
+    "content": "return item[field] && String(item[field]).toLowerCase().includes(val);"
+  },
+  {
+    "file": "repositories/dbRepository.ts",
+    "lineNum": 89,
+    "pattern": ".includes(",
+    "content": "return item[field] && String(item[field]).toLowerCase().includes(val);"
+  },
+  {
+    "file": "repositories/dbRepository.ts",
+    "lineNum": 90,
+    "pattern": ".includes(",
+    "content": "} else if (cleanExpr.includes('.eq.')) {"
+  },
+  {
+    "file": "repositories/dbRepository.ts",
+    "lineNum": 91,
+    "pattern": ".split(",
+    "content": "const parts = cleanExpr.split('.eq.');"
+  },
+  {
+    "file": "repositories/dbRepository.ts",
+    "lineNum": 112,
+    "pattern": ".localeCompare(",
+    "content": "? String(valA).localeCompare(String(valB))"
+  },
+  {
+    "file": "repositories/dbRepository.ts",
+    "lineNum": 113,
+    "pattern": ".localeCompare(",
+    "content": ": String(valB).localeCompare(String(valA));"
+  },
+  {
+    "file": "repositories/dbRepository.ts",
+    "lineNum": 165,
+    "pattern": ".substring(",
+    "content": "r.id = `${this.table.substring(0, 3)}-${Date.now()}-${Math.floor(Math.random() * 1000)}`;"
+  },
+  {
+    "file": "repositories/financeRepository.ts",
+    "lineNum": 19,
+    "pattern": ".split(",
+    "content": "created_at: new Date().toISOString().split('T')[0]"
+  },
+  {
+    "file": "repositories/financeRepository.ts",
+    "lineNum": 41,
+    "pattern": ".split(",
+    "content": "created_at: new Date().toISOString().split('T')[0]"
+  },
+  {
+    "file": "repositories/financeRepository.ts",
+    "lineNum": 55,
+    "pattern": ".split(",
+    "content": "created_at: new Date().toISOString().split('T')[0]"
+  },
+  {
+    "file": "repositories/hrRepository.ts",
+    "lineNum": 24,
+    "pattern": ".map(",
+    "content": "list = list.map(item => ({"
+  },
+  {
+    "file": "repositories/hrRepository.ts",
+    "lineNum": 39,
+    "pattern": ".toLowerCase(",
+    "content": "const searchLower = params.search.toLowerCase();"
+  },
+  {
+    "file": "repositories/hrRepository.ts",
+    "lineNum": 40,
+    "pattern": ".filter(",
+    "content": "list = list.filter(item =>"
+  },
+  {
+    "file": "repositories/hrRepository.ts",
+    "lineNum": 41,
+    "pattern": ".toLowerCase(",
+    "content": "item.name.toLowerCase().includes(searchLower) ||"
+  },
+  {
+    "file": "repositories/hrRepository.ts",
+    "lineNum": 41,
+    "pattern": ".includes(",
+    "content": "item.name.toLowerCase().includes(searchLower) ||"
+  },
+  {
+    "file": "repositories/hrRepository.ts",
+    "lineNum": 42,
+    "pattern": ".toLowerCase(",
+    "content": "item.username.toLowerCase().includes(searchLower) ||"
+  },
+  {
+    "file": "repositories/hrRepository.ts",
+    "lineNum": 42,
+    "pattern": ".includes(",
+    "content": "item.username.toLowerCase().includes(searchLower) ||"
+  },
+  {
+    "file": "repositories/hrRepository.ts",
+    "lineNum": 43,
+    "pattern": ".toLowerCase(",
+    "content": "item.email.toLowerCase().includes(searchLower)"
+  },
+  {
+    "file": "repositories/hrRepository.ts",
+    "lineNum": 43,
+    "pattern": ".includes(",
+    "content": "item.email.toLowerCase().includes(searchLower)"
+  },
+  {
+    "file": "repositories/hrRepository.ts",
+    "lineNum": 48,
+    "pattern": ".filter(",
+    "content": "list = list.filter(item => item.role === params.role);"
+  },
+  {
+    "file": "repositories/hrRepository.ts",
+    "lineNum": 110,
+    "pattern": ".filter(",
+    "content": "list = list.filter(item => item.employee_id === employeeId);"
+  },
+  {
+    "file": "repositories/hrRepository.ts",
+    "lineNum": 127,
+    "pattern": ".filter(",
+    "content": "list = list.filter(item => item.employee_id === employeeId);"
+  },
+  {
+    "file": "repositories/hrRepository.ts",
+    "lineNum": 145,
+    "pattern": ".filter(",
+    "content": "const monthAtt = attendances.filter(a => {"
+  },
+  {
+    "file": "repositories/hrRepository.ts",
+    "lineNum": 146,
+    "pattern": ".split(",
+    "content": "const parts = a.date.split('-');"
+  },
+  {
+    "file": "repositories/hrRepository.ts",
+    "lineNum": 154,
+    "pattern": ".reduce(",
+    "content": "const deductions = monthAtt.reduce((sum, item) => {"
+  },
+  {
+    "file": "repositories/inventoryRepository.ts",
+    "lineNum": 9,
+    "pattern": ".map(",
+    "content": "return list.map(p => ({"
+  },
+  {
+    "file": "repositories/inventoryRepository.ts",
+    "lineNum": 25,
+    "pattern": ".split(",
+    "content": "created_at: new Date().toISOString().split('T')[0]"
+  },
+  {
+    "file": "repositories/inventoryRepository.ts",
+    "lineNum": 52,
+    "pattern": ".split(",
+    "content": "created_at: new Date().toISOString().split('T')[0]"
+  },
+  {
+    "file": "repositories/inventoryRepository.ts",
+    "lineNum": 74,
+    "pattern": ".split(",
+    "content": "created_at: new Date().toISOString().split('T')[0]"
+  },
+  {
+    "file": "repositories/inventoryRepository.ts",
+    "lineNum": 88,
+    "pattern": ".split(",
+    "content": "created_at: new Date().toISOString().split('T')[0]"
+  },
+  {
+    "file": "repositories/inventoryRepository.ts",
+    "lineNum": 106,
+    "pattern": ".split(",
+    "content": "created_at: new Date().toISOString().split('T')[0]"
+  },
+  {
+    "file": "repositories/purchasesRepository.ts",
+    "lineNum": 20,
+    "pattern": ".split(",
+    "content": "created_at: new Date().toISOString().split('T')[0]"
+  },
+  {
+    "file": "repositories/purchasesRepository.ts",
+    "lineNum": 47,
+    "pattern": ".split(",
+    "content": "created_at: new Date().toISOString().split('T')[0]"
+  },
+  {
+    "file": "repositories/purchasesRepository.ts",
+    "lineNum": 69,
+    "pattern": ".split(",
+    "content": "created_at: new Date().toISOString().split('T')[0]"
+  },
+  {
+    "file": "repositories/purchasesRepository.ts",
+    "lineNum": 83,
+    "pattern": ".split(",
+    "content": "created_at: new Date().toISOString().split('T')[0]"
+  },
+  {
+    "file": "repositories/purchasesRepository.ts",
+    "lineNum": 97,
+    "pattern": ".split(",
+    "content": "created_at: new Date().toISOString().split('T')[0]"
+  },
+  {
+    "file": "repositories/salesRepository.ts",
+    "lineNum": 61,
+    "pattern": ".split(",
+    "content": "created_at: new Date().toISOString().split('T')[0]"
+  },
+  {
+    "file": "repositories/salesRepository.ts",
+    "lineNum": 88,
+    "pattern": ".split(",
+    "content": "created_at: new Date().toISOString().split('T')[0]"
+  },
+  {
+    "file": "repositories/salesRepository.ts",
+    "lineNum": 115,
+    "pattern": ".split(",
+    "content": "created_at: new Date().toISOString().split('T')[0]"
+  }
+]

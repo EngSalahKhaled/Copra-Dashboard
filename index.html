@@ -9,42 +9,73 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-config.js"></script>
   <script>
-    // Auth Check — supports both localStorage users and Supabase OAuth sessions
-    const currentUser = JSON.parse(localStorage.getItem('currentUser'));
-    if (!currentUser) {
-      // Before redirecting, check if there's an active Supabase session (Google OAuth callback)
-      (async function() {
-        if (typeof supabaseClient !== 'undefined' && supabaseClient) {
-          try {
-            const { data: { session } } = await supabaseClient.auth.getSession();
-            if (session && session.user) {
-              const user = session.user;
-              const profile = {
-                name: user.user_metadata?.full_name || user.user_metadata?.name || user.email.split('@')[0],
-                username: user.user_metadata?.username || user.email.split('@')[0],
-                email: user.email,
-                avatar: user.user_metadata?.avatar_url || null,
-                isSupabase: true
-              };
+    window.currentUserProfile = null;
+
+    async function checkAuth() {
+      if (typeof supabaseClient !== 'undefined' && supabaseClient) {
+        try {
+          const { data: { session } } = await supabaseClient.auth.getSession();
+          if (session && session.user) {
+            // Fetch profile dynamically to ensure up-to-date role and status
+            const { data: profile, error } = await supabaseClient
+              .from('profiles')
+              .select('*')
+              .eq('id', session.user.id)
+              .single();
+
+            if (!error && profile) {
+              if (profile.is_active === false) {
+                // User has been deactivated
+                await supabaseClient.auth.signOut();
+                localStorage.removeItem('currentUser');
+                window.location.href = 'auth.html';
+                return;
+              }
+              // Active profile
+              window.currentUserProfile = profile;
               localStorage.setItem('currentUser', JSON.stringify(profile));
-              // Session found! Stay on dashboard — reload to pick up the currentUser
-              window.location.reload();
+
+              // Call UI helper functions if defined
+              if (typeof updateProfileUI === 'function') updateProfileUI(profile);
+              if (typeof enforceUIPermissions === 'function') enforceUIPermissions();
+
+              document.documentElement.style.visibility = 'visible';
               return;
             }
-          } catch (err) {
-            // Silent fail
           }
+        } catch (err) {
+          console.error("Auth check exception:", err);
         }
-        // No session found — redirect to login
-        window.location.href = 'auth.html';
-      })();
+      }
+      // No session -> redirect to login
+      localStorage.removeItem('currentUser');
+      window.location.href = 'auth.html';
     }
 
-    function logout() {
-      localStorage.removeItem('currentUser');
-      // Also sign out from Supabase if connected
+    // Default: Hide body content during verification to avoid flash of dashboard
+    document.documentElement.style.visibility = 'hidden';
+
+    window.addEventListener('DOMContentLoaded', () => {
+      // Set up auth state change listener
       if (typeof supabaseClient !== 'undefined' && supabaseClient) {
-        supabaseClient.auth.signOut().catch(() => {});
+        supabaseClient.auth.onAuthStateChange(async (event, session) => {
+          if (event === 'SIGNED_OUT') {
+            localStorage.removeItem('currentUser');
+            window.location.href = 'auth.html';
+          }
+        });
+      }
+      checkAuth();
+    });
+
+    async function logout() {
+      localStorage.removeItem('currentUser');
+      if (typeof supabaseClient !== 'undefined' && supabaseClient) {
+        try {
+          await supabaseClient.auth.signOut();
+        } catch (err) {
+          // Silent catch
+        }
       }
       window.location.href = 'auth.html';
     }
@@ -95,97 +126,136 @@
           </li>
         </nav>
 
-        <!-- Category 2: E-Commerce / Inventory -->
-        <div class="sidebar-category">E-Commerce / Inventory</div>
+        <!-- Enterprise Modules -->
+        <div class="sidebar-category">Modules</div>
         <nav class="sidebar-menu">
+          <!-- 1. Sales Module -->
           <li class="menu-item">
-            <a href="#" class="menu-item-link" data-target="products-page">
+            <a href="#" class="menu-item-link has-submenu">
+              <div class="menu-link-left">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="12" y1="1" x2="12" y2="23"></line>
+                  <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                </svg>
+                <span data-i18n="menu_sales">Sales</span>
+              </div>
+              <svg class="submenu-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </a>
+            <ul class="submenu">
+              <li><a href="#" class="submenu-link" data-target="invoices-page" data-i18n="menu_manage_invoices">Manage Invoices</a></li>
+              <li><a href="#" class="submenu-link" data-target="create-invoice-page" data-i18n="menu_create_invoice">Create Invoice</a></li>
+              <li><a href="#" class="submenu-link" data-target="quotations-page" data-i18n="menu_manage_quotations">Quotations</a></li>
+              <li><a href="#" class="submenu-link" data-target="create-quotation-page" data-i18n="menu_create_quotation">Create Quotation</a></li>
+              <li><a href="#" class="submenu-link" data-target="credit-notes-page" data-i18n="menu_credit_notes">Credit Notes</a></li>
+              <li><a href="#" class="submenu-link" data-target="returned-invoices-page" data-i18n="menu_returned_invoices">Returned Invoices</a></li>
+              <li><a href="#" class="submenu-link" data-target="recurring-invoices-page" data-i18n="menu_recurring_invoices">Recurring Invoices</a></li>
+              <li><a href="#" class="submenu-link" data-target="client-payments-page" data-i18n="menu_client_payments">Client Payments</a></li>
+              <li><a href="#" class="submenu-link" data-target="sales-settings-page" data-i18n="menu_sales_settings">Sales Settings</a></li>
+            </ul>
+          </li>
+
+          <!-- 2. Products & Services Module -->
+          <li class="menu-item">
+            <a href="#" class="menu-item-link has-submenu">
               <div class="menu-link-left">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
                   <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
                   <line x1="12" y1="22.08" x2="12" y2="12"></line>
                 </svg>
-                <span data-i18n="menu_products">Products</span>
+                <span data-i18n="menu_products_services">Products & Services</span>
               </div>
+              <svg class="submenu-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
             </a>
+            <ul class="submenu">
+              <li><a href="#" class="submenu-link" data-target="products-page" data-i18n="menu_products">Products List</a></li>
+              <li><a href="#" class="submenu-link" data-target="inventory-vouchers-page" data-i18n="menu_inventory_vouchers">Inventory Vouchers</a></li>
+              <li><a href="#" class="submenu-link" data-target="price-lists-page" data-i18n="menu_price_lists">Price Lists</a></li>
+              <li><a href="#" class="submenu-link" data-target="warehouses-page" data-i18n="menu_warehouses">Warehouses</a></li>
+              <li><a href="#" class="submenu-link" data-target="inventory-counting-page" data-i18n="menu_inventory_counting">Inventory Counting</a></li>
+              <li><a href="#" class="submenu-link" data-target="inventory-settings-page" data-i18n="menu_inventory_settings">Inventory Settings</a></li>
+            </ul>
           </li>
-          <li class="menu-item">
-            <a href="#" class="menu-item-link" data-target="orders-page">
-              <div class="menu-link-left">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <circle cx="9" cy="21" r="1"></circle>
-                  <circle cx="20" cy="21" r="1"></circle>
-                  <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
-                </svg>
-                <span data-i18n="menu_orders">Orders</span>
-              </div>
-              <span class="menu-badge">12</span>
-            </a>
-          </li>
-          <li class="menu-item">
-            <a href="#" class="menu-item-link" data-target="invoices-page">
-              <div class="menu-link-left">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                  <polyline points="14 2 14 8 20 8"></polyline>
-                  <line x1="16" y1="13" x2="8" y2="13"></line>
-                  <line x1="16" y1="17" x2="8" y2="17"></line>
-                  <polyline points="10 9 9 9 8 9"></polyline>
-                </svg>
-                <span data-i18n="menu_invoices">Invoices</span>
-              </div>
-            </a>
-          </li>
-          <li class="menu-item">
-            <a href="#" class="menu-item-link" data-target="coupons-page">
-              <div class="menu-link-left">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path>
-                  <line x1="7" y1="7" x2="7.01" y2="7"></line>
-                </svg>
-                <span data-i18n="menu_coupons">Coupons</span>
-              </div>
-            </a>
-          </li>
-        </nav>
 
-        <!-- Category 3: Content Manager -->
-        <div class="sidebar-category">Content Manager</div>
-        <nav class="sidebar-menu">
+          <!-- 3. Purchases Module -->
           <li class="menu-item">
-            <a href="#" class="menu-item-link" data-target="pages-blog-page">
+            <a href="#" class="menu-item-link has-submenu">
               <div class="menu-link-left">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                  <polyline points="14 2 14 8 20 8"></polyline>
-                  <line x1="16" y1="13" x2="8" y2="13"></line>
-                  <line x1="16" y1="17" x2="8" y2="17"></line>
-                  <polyline points="10 9 9 9 8 9"></polyline>
+                  <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+                  <line x1="3" y1="6" x2="21" y2="6"></line>
+                  <path d="M16 10a4 4 0 0 1-8 0"></path>
                 </svg>
-                <span data-i18n="menu_pages">Pages & Blog</span>
+                <span data-i18n="menu_purchases">Purchases</span>
               </div>
+              <svg class="submenu-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
             </a>
+            <ul class="submenu">
+              <li><a href="#" class="submenu-link" data-target="purchase-invoices-page" data-i18n="menu_purchase_invoices">Purchase Invoices</a></li>
+              <li><a href="#" class="submenu-link" data-target="purchase-returns-page" data-i18n="menu_purchase_returns">Purchase Returns</a></li>
+              <li><a href="#" class="submenu-link" data-target="debit-notes-page" data-i18n="menu_debit_notes">Debit Notes</a></li>
+              <li><a href="#" class="submenu-link" data-target="vendors-page" data-i18n="menu_vendors">Vendors</a></li>
+              <li><a href="#" class="submenu-link" data-target="vendor-payments-page" data-i18n="menu_vendor_payments">Vendor Payments</a></li>
+              <li><a href="#" class="submenu-link" data-target="purchase-settings-page" data-i18n="menu_purchase_settings">Purchase Settings</a></li>
+            </ul>
           </li>
-          <li class="menu-item">
-            <a href="#" class="menu-item-link" data-target="media-page">
-              <div class="menu-link-left">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
-                  <circle cx="8.5" cy="8.5" r="1.5"></circle>
-                  <polyline points="21 15 16 10 5 21"></polyline>
-                </svg>
-                <span data-i18n="menu_media">Media Library</span>
-              </div>
-            </a>
-          </li>
-        </nav>
 
-        <!-- Category 4: Management -->
-        <div class="sidebar-category">Management</div>
-        <nav class="sidebar-menu">
+          <!-- 4. Finance Module -->
           <li class="menu-item">
-            <a href="#" class="menu-item-link" data-target="users-page">
+            <a href="#" class="menu-item-link has-submenu">
+              <div class="menu-link-left">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="2" y="4" width="20" height="16" rx="2" ry="2"></rect>
+                  <line x1="12" y1="4" x2="12" y2="20"></line>
+                  <line x1="2" y1="10" x2="22" y2="10"></line>
+                </svg>
+                <span data-i18n="menu_finance">Finance</span>
+              </div>
+              <svg class="submenu-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </a>
+            <ul class="submenu">
+              <li><a href="#" class="submenu-link" data-target="expenses-page" data-i18n="menu_expenses">Expenses</a></li>
+              <li><a href="#" class="submenu-link" data-target="receipt-vouchers-page" data-i18n="menu_receipt_vouchers">Receipt Vouchers</a></li>
+              <li><a href="#" class="submenu-link" data-target="finance-accounts-page" data-i18n="menu_safes_accounts">Safes & Accounts</a></li>
+              <li><a href="#" class="submenu-link" data-target="finance-settings-page" data-i18n="menu_finance_settings">Finance Settings</a></li>
+            </ul>
+          </li>
+
+          <!-- 5. General Accounts Module -->
+          <li class="menu-item">
+            <a href="#" class="menu-item-link has-submenu">
+              <div class="menu-link-left">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                  <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                </svg>
+                <span data-i18n="menu_general_accounts">General Accounts</span>
+              </div>
+              <svg class="submenu-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </a>
+            <ul class="submenu">
+              <li><a href="#" class="submenu-link" data-target="journal-entries-page" data-i18n="menu_journal_entries">Journal Entries</a></li>
+              <li><a href="#" class="submenu-link" data-target="add-entry-page" data-i18n="menu_add_journal_entry">Add Journal Entry</a></li>
+              <li><a href="#" class="submenu-link" data-target="chart-of-accounts-page" data-i18n="menu_chart_of_accounts">Chart of Accounts</a></li>
+              <li><a href="#" class="submenu-link" data-target="cost-centers-page" data-i18n="menu_cost_centers">Cost Centers</a></li>
+              <li><a href="#" class="submenu-link" data-target="assets-page" data-i18n="menu_assets">Assets</a></li>
+              <li><a href="#" class="submenu-link" data-target="general-accounts-settings-page" data-i18n="menu_general_accounts_settings">Accounts Settings</a></li>
+            </ul>
+          </li>
+
+          <!-- 6. Employees Module -->
+          <li class="menu-item">
+            <a href="#" class="menu-item-link has-submenu">
               <div class="menu-link-left">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
@@ -193,20 +263,41 @@
                   <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
                   <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
                 </svg>
-                <span data-i18n="menu_users">Users & Roles</span>
+                <span data-i18n="menu_employees">Employees</span>
               </div>
+              <svg class="submenu-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
             </a>
+            <ul class="submenu">
+              <li><a href="#" class="submenu-link" data-target="users-page" data-i18n="menu_employees_manage">Manage Employees</a></li>
+              <li><a href="#" class="submenu-link" data-target="employee-roles-page" data-i18n="menu_employee_roles">Roles Management</a></li>
+              <li><a href="#" class="submenu-link" data-target="employees-settings-page" data-i18n="menu_employees_settings">Employees Settings</a></li>
+            </ul>
           </li>
+
+          <!-- 7. Reports Module -->
           <li class="menu-item">
-            <a href="#" class="menu-item-link" data-target="messages-page">
+            <a href="#" class="menu-item-link has-submenu">
               <div class="menu-link-left">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                  <line x1="18" y1="20" x2="18" y2="10"></line>
+                  <line x1="12" y1="20" x2="12" y2="4"></line>
+                  <line x1="6" y1="20" x2="6" y2="14"></line>
                 </svg>
-                <span data-i18n="menu_messages">Messages</span>
+                <span data-i18n="menu_reports">Reports</span>
               </div>
-              <span class="menu-badge badge-danger">5</span>
+              <svg class="submenu-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
             </a>
+            <ul class="submenu">
+              <li><a href="#" class="submenu-link" data-target="sales-reports-page" data-i18n="menu_sales_reports">Sales Reports</a></li>
+              <li><a href="#" class="submenu-link" data-target="purchase-reports-page" data-i18n="menu_purchase_reports">Purchase Reports</a></li>
+              <li><a href="#" class="submenu-link" data-target="general-accounts-reports-page" data-i18n="menu_general_accounts_reports">General Accounts Reports</a></li>
+              <li><a href="#" class="submenu-link" data-target="customer-reports-page" data-i18n="menu_customer_reports">Customer Reports</a></li>
+              <li><a href="#" class="submenu-link" data-target="inventory-reports-page" data-i18n="menu_inventory_reports">Inventory Reports</a></li>
+            </ul>
           </li>
         </nav>
 
@@ -1075,11 +1166,11 @@
               <table class="orders-table">
                 <thead>
                   <tr>
-                    <th data-i18n="product_id">Product ID</th>
+                    <th data-i18n="product_id">SKU / ID</th>
                     <th>Product Details</th>
-                    <th>Price</th>
+                    <th>Selling Price</th>
                     <th>Stock</th>
-                    <th>Category</th>
+                    <th>Cost Price</th>
                     <th data-i18n="status">Status</th>
                   </tr>
                 </thead>
@@ -1358,172 +1449,663 @@
                       <span class="badge badge-pending">بانتظار الدفع</span>
                     </td>
                     <td>
-                      <button class="btn-secondary" style="padding: 0.4rem 0.8rem; font-size: 0.8rem;">عرض PDF</button>
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </section>
-        </div>
-
-        <!-- Create Invoice Page -->
-        <div id="create-invoice-page" class="page-section" style="display: none;">
-          <div class="page-header" style="margin-bottom: 2rem;">
-            <div style="display: flex; align-items: center; gap: 1rem;">
-              <button class="btn-secondary" onclick="document.getElementById('create-invoice-page').style.display='none'; document.getElementById('invoices-page').style.display='block';" style="padding: 0.5rem; border-radius: 50%;">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 20px; height: 20px;"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                      <button class="btn-secondary" style="padding: 0.4rem 0.8rem; font-size: 0.85rem;">تعديل</button>
+         <div id="create-invoice-page" class="page-section" style="display: none;">
+          
+          <!-- Daftra Invoice Action Bar -->
+          <div class="daftra-action-bar">
+            <div style="display: flex; align-items: center; gap: 0.85rem;">
+              <button class="btn-secondary" onclick="document.getElementById('create-invoice-page').style.display='none'; document.getElementById('invoices-page').style.display='block';" style="padding: 0.5rem; border-radius: 50%; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--border-color); background: var(--bg-body);">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width: 18px; height: 18px;"><polyline points="15 18 9 12 15 6"></polyline></svg>
               </button>
-              <div>
-                <h2 data-i18n="create_invoice">إنشاء فاتورة جديدة</h2>
-                <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 0.3rem;">إصدار فاتورة متصلة بقاعدة بيانات العملاء والكوبونات.</p>
+              <h2 data-i18n="create_invoice" style="font-size: 1.4rem; font-weight: 800; color: var(--text-main); margin: 0;">إنشاء فاتورة جديدة</h2>
+            </div>
+            
+            <div class="daftra-btn-group">
+              <!-- Save & Print split button -->
+              <div class="daftra-btn-split">
+                <button class="daftra-btn daftra-btn-green" id="daftra-save-print-btn">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 16px; height: 16px;"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+                  <span>حفظ وطباعة</span>
+                </button>
+                <div class="daftra-btn daftra-btn-green daftra-btn-arrow">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width: 12px; height: 12px;"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                </div>
+              </div>
+              
+              <!-- Save as Draft -->
+              <button class="daftra-btn daftra-btn-grey" id="inv-save-draft-btn">
+                <span>حفظ كمسودة</span>
+              </button>
+              
+              <!-- Preview Split Button -->
+              <div class="daftra-btn-split">
+                <button class="daftra-btn daftra-btn-blue" id="daftra-preview-btn">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 16px; height: 16px;"><circle cx="12" cy="12" r="3"></circle><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path></svg>
+                  <span>معاينة</span>
+                </button>
+                <div class="daftra-btn daftra-btn-blue daftra-btn-arrow">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width: 12px; height: 12px;"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                </div>
               </div>
             </div>
           </div>
           
-          <div style="display: grid; gap: 1.5rem; align-items: start;" class="analytics-advanced-grid">
-            <!-- Left Side: Customer & Items -->
-            <div style="display: flex; flex-direction: column; gap: 1.5rem;">
-              
-              <!-- Customer Search -->
-              <section class="form-section" style="background: var(--bg-card); padding: 1.5rem; border-radius: var(--radius-lg); border: 1px solid var(--border-color);">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
-                  <h3 style="font-size: 1.1rem; color: var(--text-main); font-weight: 800;">بيانات العميل</h3>
-                  <span class="badge badge-pending">إدخال يدوي أو بحث</span>
-                </div>
-                
-                <!-- Search Box -->
-                <div class="search-box" style="display: flex; align-items: center; background: var(--bg-body); border: 2px solid var(--primary); border-radius: var(--radius-sm); padding: 0.8rem 1rem; position: relative; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.1); margin-bottom: 1.5rem;">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2.5" style="width: 20px; height: 20px; margin-inline-end: 0.8rem;">
-                    <circle cx="11" cy="11" r="8"></circle>
-                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                  </svg>
-                  <input type="text" id="create-invoice-search" placeholder="ابحث في قاعدة العملاء برقم الجوال أو الاسم لملء البيانات تلقائياً..." style="border: none; background: transparent; outline: none; width: 100%; color: var(--text-main); font-size: 0.95rem; font-family: var(--font-sans);">
-                  
-                  <!-- Dropdown for Search Results -->
-                  <div id="create-invoice-search-results" style="display: none; position: absolute; top: 100%; left: 0; right: 0; margin-top: 0.5rem; background: var(--bg-body); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 0.5rem; z-index: 10; max-height: 200px; overflow-y: auto;">
-                  </div>
-                </div>
-                
-                <!-- Full Customer Form -->
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem;">
-                  <div class="form-group" style="display: flex; flex-direction: column; gap: 0.4rem; text-align: start;">
-                    <label style="font-size: 0.85rem; font-weight: 700; color: var(--text-main);">الاسم الكامل <span style="color: #ef4444;">*</span></label>
-                    <input type="text" id="inv-customer-name" placeholder="اسم العميل..." style="width: 100%; padding: 0.75rem; background: var(--bg-body); border: 1px solid var(--border-color); color: var(--text-main); border-radius: var(--radius-sm);">
-                  </div>
-                  <div class="form-group" style="display: flex; flex-direction: column; gap: 0.4rem; text-align: start;">
-                    <label style="font-size: 0.85rem; font-weight: 700; color: var(--text-main);">رقم الجوال <span style="color: #ef4444;">*</span></label>
-                    <input type="tel" id="inv-customer-phone" placeholder="+966 50 000 0000" style="width: 100%; padding: 0.75rem; background: var(--bg-body); border: 1px solid var(--border-color); color: var(--text-main); border-radius: var(--radius-sm); direction: ltr; text-align: right;">
-                  </div>
-                  <div class="form-group" style="display: flex; flex-direction: column; gap: 0.4rem; text-align: start;">
-                    <label style="font-size: 0.85rem; font-weight: 700; color: var(--text-main);">البريد الإلكتروني</label>
-                    <input type="email" id="inv-customer-email" placeholder="email@example.com" style="width: 100%; padding: 0.75rem; background: var(--bg-body); border: 1px solid var(--border-color); color: var(--text-main); border-radius: var(--radius-sm);">
-                  </div>
-                  <div class="form-group" style="display: flex; flex-direction: column; gap: 0.4rem; text-align: start;">
-                    <label style="font-size: 0.85rem; font-weight: 700; color: var(--text-main);">الرقم الضريبي (إن وجد)</label>
-                    <input type="text" id="inv-customer-taxid" placeholder="مثال: 300000000000003" style="width: 100%; padding: 0.75rem; background: var(--bg-body); border: 1px solid var(--border-color); color: var(--text-main); border-radius: var(--radius-sm);">
-                  </div>
-                  <div class="form-group" style="grid-column: 1 / -1; display: flex; flex-direction: column; gap: 0.4rem; text-align: start;">
-                    <label style="font-size: 0.85rem; font-weight: 700; color: var(--text-main);">عنوان العميل</label>
-                    <input type="text" id="inv-customer-address" placeholder="المدينة، الحي، الشارع..." style="width: 100%; padding: 0.75rem; background: var(--bg-body); border: 1px solid var(--border-color); color: var(--text-main); border-radius: var(--radius-sm);">
-                  </div>
-                </div>
-              </section>
+          <!-- Template selector -->
+          <div class="daftra-template-bar">
+            <label>قالب الفاتورة</label>
+            <select id="inv-template-selector">
+              <option value="default" selected>التصميم الافتراضي للفاتورة</option>
+              <option value="modern">التصميم المحاسبي الحديث 2026</option>
+              <option value="simple">تصميم الخدمة البسيط</option>
+            </select>
+          </div>
 
-              <!-- Invoice Items -->
-              <section class="form-section" style="background: var(--bg-card); padding: 1.5rem; border-radius: var(--radius-lg); border: 1px solid var(--border-color);">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
-                  <h3 style="font-size: 1.1rem; color: var(--text-main); font-weight: 800;">المنتجات والخدمات</h3>
-                  <button class="btn-secondary" id="inv-add-item-btn" style="padding: 0.5rem 1rem; font-size: 0.9rem; font-weight: 700;">+ إضافة منتج</button>
+          <div class="daftra-invoice-container">
+            
+            <div class="daftra-layout-grid">
+              
+              <!-- Left Column: Invoice Parameters -->
+              <div class="daftra-card">
+                <div class="daftra-card-title">
+                  <span>تفاصيل الفاتورة والمصدر</span>
+                  <span style="font-size:0.75rem; background: var(--bg-hover); padding: 0.15rem 0.5rem; border-radius: var(--radius-sm); color: var(--text-muted);">رقم افتراضي تلقائي</span>
                 </div>
-                <div style="overflow-x: auto;">
-                  <table class="orders-table" style="margin-top: 0; min-width: 500px;">
-                    <thead>
-                      <tr>
-                        <th style="width: 40%;">اسم العنصر</th>
-                        <th style="width: 15%;">الكمية</th>
-                        <th style="width: 20%;">السعر الوحدة</th>
-                        <th style="width: 15%;">الإجمالي</th>
-                        <th style="width: 10%;"></th>
-                      </tr>
-                    </thead>
-                    <tbody id="inv-items-body">
-                      <tr>
-                        <td style="vertical-align: top;">
-                          <input type="text" placeholder="اسم المنتج أو الخدمة..." value="تصميم واجهة مستخدم احترافية" style="width: 100%; padding: 0.7rem; background: var(--bg-body); border: 1px solid var(--border-color); color: var(--text-main); border-radius: var(--radius-sm); margin-bottom: 0.5rem; font-weight: 700;">
-                          <textarea placeholder="أضف تفاصيل الخدمة أو وصف المنتج (اختياري)..." rows="2" style="width: 100%; padding: 0.6rem; background: var(--bg-body); border: 1px dashed var(--border-color); color: var(--text-muted); border-radius: var(--radius-sm); resize: vertical; font-family: var(--font-sans); font-size: 0.85rem;"></textarea>
-                        </td>
-                        <td style="vertical-align: top;"><input type="number" value="1" min="1" style="width: 100%; padding: 0.7rem; background: var(--bg-body); border: 1px solid var(--border-color); color: var(--text-main); border-radius: var(--radius-sm);"></td>
-                        <td style="vertical-align: top;">
-                          <div style="position: relative; display: flex; align-items: center;">
-                            <input type="text" value="2500" style="width: 100%; padding: 0.7rem; padding-inline-end: 2.5rem; background: var(--bg-body); border: 1px solid var(--border-color); color: var(--text-main); border-radius: var(--radius-sm);">
-                            <span style="position: absolute; inset-inline-end: 0.7rem; color: var(--text-muted); font-size: 0.8rem;">SAR</span>
-                          </div>
-                        </td>
-                        <td style="font-weight: 800; vertical-align: top; padding-top: 1.2rem; color: var(--primary);">SAR 2500.00</td>
-                      </tr>
-                    </tbody>
-                  </table>
+                
+                <div class="daftra-form-grid">
+                  <div class="daftra-form-group">
+                    <label>رقم الفاتورة</label>
+                    <input type="text" id="inv-number-display" value="000001" disabled style="font-family: monospace; font-weight: bold; background: var(--bg-hover);">
+                  </div>
+                  
+                  <div class="daftra-form-group">
+                    <label>تاريخ الفاتورة</label>
+                    <input type="date" id="inv-date">
+                  </div>
+                  
+                  <div class="daftra-form-group">
+                    <label>مسئول مبيعات</label>
+                    <div class="daftra-salesperson-dropdown">
+                      <div class="daftra-salesperson-pill">
+                        <div class="daftra-salesperson-avatar" id="inv-sales-avatar">S</div>
+                        <span id="inv-sales-name">salah Khaled #000001</span>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <div class="daftra-form-row">
+                    <div class="daftra-form-group">
+                      <label>تاريخ الإصدار</label>
+                      <input type="date" id="inv-date-issue">
+                    </div>
+                    
+                    <div class="daftra-form-group">
+                      <label>شروط الدفع</label>
+                      <div class="daftra-input-unit">
+                        <input type="number" id="inv-due-days" min="0" placeholder="0">
+                        <span class="unit-label">أيام</span>
+                      </div>
+                    </div>
+                  </div>
                 </div>
-              </section>
+              </div>
+              
+              <!-- Right Column: Customer Card (Cloned from Daftra) -->
+              <div class="daftra-card daftra-card-customer">
+                <div class="daftra-card-title">
+                  <span>بيانات العميل</span>
+                  <a href="#" class="advanced-link" id="btn-toggle-advanced-customer">متقدم</a>
+                </div>
+                
+                <!-- Customer Search input (for autocomplete) -->
+                <div class="daftra-form-group" style="margin-bottom: 1rem;">
+                  <div class="daftra-input-unit" style="border: 2px solid var(--primary); border-radius: var(--radius-sm); background: var(--bg-body); overflow:hidden;">
+                    <input type="text" id="create-invoice-search" placeholder="ابحث برقم الجوال أو الاسم لملء البيانات تلقائياً..." style="border:none; padding: 0.8rem; background:transparent;">
+                    <span class="unit-label" style="font-size:0.8rem; color: var(--primary);">بحث</span>
+                  </div>
+                  <div id="create-invoice-search-results" style="display: none; background: var(--bg-body); border: 1px solid var(--border-color); border-radius: var(--radius-sm); max-height: 200px; overflow-y: auto; position: absolute; width: 100%; z-index: 10; box-shadow: var(--shadow-md); margin-top: 2.8rem;"></div>
+                </div>
+                
+                <div class="daftra-radio-tabs">
+                  <label class="daftra-radio-tab">
+                    <input type="radio" name="customer-type" id="cust-type-ind" value="individual" checked>
+                    <span>فردي</span>
+                  </label>
+                  <label class="daftra-radio-tab">
+                    <input type="radio" name="customer-type" id="cust-type-com" value="commercial">
+                    <span>تجاري</span>
+                  </label>
+                </div>
+                
+                <!-- Hidden inputs synchronized with invoices.js -->
+                <input type="hidden" id="inv-customer-name">
+                <input type="hidden" id="inv-customer-address">
+                <input type="hidden" id="inv-due-date">
+                
+                <div class="daftra-form-grid" id="customer-fields-container">
+                  <!-- Trade Name (Commercial only) -->
+                  <div class="daftra-form-group" id="group-trade-name" style="display: none;">
+                    <label>الاسم التجاري <span style="color:#ef4444;">*</span></label>
+                    <input type="text" id="cust-trade-name" placeholder="اسم الشركة / المؤسسة...">
+                  </div>
+                  
+                  <!-- First / Last names -->
+                  <div class="daftra-form-row" id="group-names">
+                    <div class="daftra-form-group">
+                      <label>الاسم الأول</label>
+                      <input type="text" id="cust-firstname" placeholder="الاسم الأول...">
+                    </div>
+                    <div class="daftra-form-group">
+                      <label>اسم العائلة</label>
+                      <input type="text" id="cust-lastname" placeholder="اسم العائلة...">
+                    </div>
+                  </div>
+                  
+                  <div class="daftra-form-row">
+                    <div class="daftra-form-group">
+                      <label>البريد الإلكتروني</label>
+                      <input type="email" id="inv-customer-email" placeholder="customer@example.com">
+                    </div>
+                    <div class="daftra-form-group">
+                      <label>رقم الجوال <span style="color:#ef4444;">*</span></label>
+                      <input type="tel" id="inv-customer-phone" placeholder="+966 50 000 0000" style="direction: ltr; text-align: right;">
+                    </div>
+                  </div>
+                  
+                  <!-- Advanced Customer Fields -->
+                  <div id="advanced-customer-fields" style="display: none; flex-direction: column; gap: 0.85rem;">
+                    <div class="daftra-form-row">
+                      <div class="daftra-form-group">
+                        <label>رقم المبنى</label>
+                        <input type="text" id="cust-building" placeholder="رقم المبنى...">
+                      </div>
+                      <div class="daftra-form-group">
+                        <label>اسم الشارع</label>
+                        <input type="text" id="cust-street" placeholder="اسم الشارع...">
+                      </div>
+                    </div>
+                    
+                    <div class="daftra-form-row">
+                      <div class="daftra-form-group">
+                        <label>الرقم الثانوي</label>
+                        <input type="text" id="cust-secondary" placeholder="الرقم الثانوي...">
+                      </div>
+                      <div class="daftra-form-group">
+                        <label>البلد</label>
+                        <select id="cust-country">
+                          <option value="Saudi Arabia" selected>Saudi Arabia</option>
+                          <option value="Egypt">Egypt</option>
+                          <option value="UAE">UAE</option>
+                          <option value="Other">Other</option>
+                        </select>
+                      </div>
+                    </div>
+                    
+                    <div class="daftra-form-row">
+                      <div class="daftra-form-group">
+                        <label>الرقم الضريبي</label>
+                        <input type="text" id="inv-customer-taxid" placeholder="الرقم الضريبي المؤلف من 15 رقم...">
+                      </div>
+                      <div class="daftra-form-group">
+                        <label>سجل تجاري / رقم موحد</label>
+                        <input type="text" id="cust-crnumber" placeholder="سجل تجاري...">
+                      </div>
+                    </div>
+                    
+                    <div style="display: flex; align-items: center; gap: 0.5rem; margin-top: 0.5rem;">
+                      <input type="checkbox" id="cust-shipping-check" style="cursor: pointer; accent-color: var(--primary); width:16px; height:16px;">
+                      <label for="cust-shipping-check" style="font-size:0.85rem; font-weight:700; cursor:pointer; color:var(--text-main);">إضافة عنوان شحن منفصل</label>
+                    </div>
+                  </div>
+                  
+                  <div class="daftra-customer-actions">
+                    <button type="button" class="daftra-btn daftra-btn-green" id="btn-save-customer-only" style="padding: 0.5rem 1rem; font-size: 0.85rem;">حفظ العميل</button>
+                    <button type="button" class="daftra-btn daftra-btn-grey" id="btn-cancel-customer" style="padding: 0.5rem 1rem; font-size: 0.85rem;">إلغاء</button>
+                  </div>
+                </div>
+              </div>
               
             </div>
-
-            <!-- Right Side: Coupon & Summary -->
-            <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+            
+            <!-- Items Section (Daftra styled table) -->
+            <section class="daftra-card">
+              <div class="daftra-card-title">
+                <span>البنود والخدمات المضافة</span>
+                <button class="daftra-btn daftra-btn-blue" id="inv-add-item-btn" style="padding: 0.4rem 0.8rem; font-size:0.85rem;">+ إضافة بند</button>
+              </div>
               
-              <!-- Coupon Section -->
-              <section class="form-section" style="background: var(--bg-card); padding: 1.5rem; border-radius: var(--radius-lg); border: 1px solid var(--border-color);">
-                <div style="display: flex; align-items: center; gap: 0.6rem; margin-bottom: 1rem;">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2" style="width: 22px; height: 22px;"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line></svg>
-                  <h3 style="font-size: 1.1rem; color: var(--text-main); font-weight: 800;">تطبيق كوبون الخصم</h3>
-                </div>
-                <div style="display: flex; gap: 0.5rem;">
-                  <input type="text" id="inv-coupon-input" placeholder="SUMMER50" style="flex: 1; padding: 0.8rem; background: var(--bg-body); border: 1px dashed var(--border-color); color: var(--text-main); border-radius: var(--radius-sm); text-transform: uppercase; font-weight: 700; text-align: center; letter-spacing: 2px;">
-                  <button class="btn-primary" id="inv-apply-coupon-btn" style="padding: 0.8rem 1.5rem; background: #10b981; color: #fff; border: none;">تطبيق</button>
-                </div>
-                <!-- Success Message Mockup -->
-                <div id="inv-coupon-msg" style="margin-top: 1rem; padding: 1rem; background: rgba(16, 185, 129, 0.1); border-right: 4px solid #10b981; color: #10b981; font-size: 0.9rem; border-radius: var(--radius-sm); display: none; align-items: flex-start; gap: 0.5rem; font-weight: 700;">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 18px; height: 18px; flex-shrink: 0; margin-top: 2px;"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                  <span>تم التحقق! كوبون (SUMMER50) فعّال ويعطي خصم بقيمة 50%.</span>
-                </div>
-              </section>
-
-              <!-- Payment Summary -->
-              <section class="form-section" style="background: var(--bg-card); padding: 1.5rem; border-radius: var(--radius-lg); border: 1px solid var(--border-color); box-shadow: var(--shadow-md);">
-                <h3 style="margin-bottom: 1.5rem; font-size: 1.1rem; color: var(--text-main); font-weight: 800;">ملخص الفاتورة النهائية</h3>
-                <div style="display: flex; justify-content: space-between; margin-bottom: 1rem; color: var(--text-main); font-size: 0.95rem;">
-                  <span>الإجمالي الفرعي:</span>
-                  <span style="font-weight: 700;" id="inv-subtotal">SAR 0.00</span>
-                </div>
-                <div style="display: flex; justify-content: space-between; margin-bottom: 1rem; color: #10b981; font-size: 0.95rem; font-weight: 700; padding: 0.5rem; background: rgba(16, 185, 129, 0.05); border-radius: 4px;" id="inv-discount-row">
-                  <span>خصم الكوبون:</span>
-                  <span id="inv-discount-val">- SAR 0.00</span>
-                </div>
-                <div style="display: flex; justify-content: space-between; margin-bottom: 1.5rem; color: var(--text-main); font-size: 0.95rem;">
-                  <span>الضريبة المضافة (15%):</span>
-                  <span style="font-weight: 700;" id="inv-tax">SAR 0.00</span>
-                </div>
-                <hr style="border-color: var(--border-color); margin-bottom: 1.5rem;">
-                <div style="display: flex; justify-content: space-between; margin-bottom: 2rem; color: var(--text-main); font-size: 1.3rem; font-weight: 800;">
-                  <span>المطلوب دفعه:</span>
-                  <span style="color: var(--primary);" id="inv-grandtotal">SAR 0.00</span>
+              <div class="daftra-table-wrapper">
+                <table class="daftra-table">
+                  <thead>
+                    <tr>
+                      <th style="width: 25%;">البند</th>
+                      <th style="width: 20%;">الوصف</th>
+                      <th style="width: 12%;">سعر الوحدة</th>
+                      <th style="width: 10%;">الكمية</th>
+                      <th style="width: 10%;">الخصم</th>
+                      <th style="width: 13%;">الضريبة 1</th>
+                      <th style="width: 10%;">المجموع</th>
+                      <th style="width: 5%;"></th>
+                    </tr>
+                  </thead>
+                  <tbody id="inv-items-body">
+                    <!-- Loaded dynamically via invoices.js -->
+                  </tbody>
+                </table>
+              </div>
+            </section>
+            
+            <!-- Bottom Grid: Left Summary / Right Info Tabs -->
+            <div class="daftra-layout-grid" style="grid-template-columns: 1.2fr 1fr; align-items: start;">
+              
+              <!-- Bottom Tabs Panel (Discount, Shipping, Documents) -->
+              <div class="daftra-tabs-container">
+                <div class="daftra-tabs-header">
+                  <button class="daftra-tab-btn active" data-tab="tab-discount">الخصم والتسوية</button>
+                  <button class="daftra-tab-btn" data-tab="tab-deposit">إيداع / سلفية</button>
+                  <button class="daftra-tab-btn" data-tab="tab-shipping">بيانات الشحن</button>
+                  <button class="daftra-tab-btn" data-tab="tab-docs">إرفاق المستندات</button>
                 </div>
                 
-                <div style="display: flex; gap: 1rem;">
-                  <button class="btn-secondary" id="inv-save-draft-btn" style="flex: 1; padding: 1rem; font-size: 1.05rem; display: flex; justify-content: center; align-items: center; gap: 0.5rem;">
-                    حفظ كمسودة
-                  </button>
-                  <button class="btn-primary" id="inv-save-paid-btn" style="flex: 2; padding: 1rem; font-size: 1.05rem; display: flex; justify-content: center; align-items: center; gap: 0.5rem;">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 20px; height: 20px;"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
-                    حفظ الفاتورة كمدفوعة
+                <div class="daftra-tabs-content">
+                  <!-- Tab 1: Discount & Coupon -->
+                  <div class="daftra-tab-panel active" id="tab-discount">
+                    <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:1rem;">قم بإدخال كوبون خصم لتطبيقه على إجمالي الفاتورة الصادرة.</p>
+                    <div style="display: flex; gap: 0.5rem;">
+                      <input type="text" id="inv-coupon-input" placeholder="مثال: SUMMER50" style="padding: 0.6rem; background: var(--bg-body); border: 1px dashed var(--border-color); color: var(--text-main); border-radius: var(--radius-sm); text-transform: uppercase; font-weight:800; font-family: monospace; letter-spacing: 2px;">
+                      <button class="daftra-btn daftra-btn-blue" id="inv-apply-coupon-btn" style="padding: 0.6rem 1rem;">تطبيق</button>
+                    </div>
+                    <div id="inv-coupon-msg" style="margin-top: 1rem; padding: 0.75rem; border-radius: var(--radius-sm); display: none; font-size: 0.85rem; font-weight: bold; border-inline-start: 4px solid;">
+                      <span></span>
+                    </div>
+                  </div>
+                  
+                  <!-- Tab 2: Deposit -->
+                  <div class="daftra-tab-panel" id="tab-deposit">
+                    <div class="daftra-form-group">
+                      <label>مبلغ الإيداع المدفوع مقدماً</label>
+                      <div class="daftra-input-unit">
+                        <input type="number" id="inv-deposit-amount" placeholder="0.00">
+                        <span class="unit-label">SAR</span>
+                      </div>
+                      <span style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.4rem;">يتم خصم هذا المبلغ من إجمالي الفاتورة المطلوب سدادها.</span>
+                    </div>
+                  </div>
+                  
+                  <!-- Tab 3: Shipping Details -->
+                  <div class="daftra-tab-panel" id="tab-shipping">
+                    <div class="daftra-form-grid">
+                      <div class="daftra-form-group">
+                        <label>عنوان شحن البضاعة التفصيلي</label>
+                        <textarea id="inv-shipping-address" rows="3" placeholder="اكتب تفاصيل عنوان الشحن (الشركة الشاحنة، بوليصة التأمين، مكان الاستلام...)"></textarea>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <!-- Tab 4: Attach Documents -->
+                  <div class="daftra-tab-panel" id="tab-docs">
+                    <div style="border: 2px dashed var(--border-color); padding: 2rem; border-radius: var(--radius-sm); text-align: center; background: var(--bg-body); cursor: pointer;" onclick="document.getElementById('invoice-doc-file').click()">
+                      <input type="file" id="invoice-doc-file" hidden>
+                      <svg viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2" style="width: 32px; height: 32px; margin: 0 auto 0.75rem;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                      <span style="font-weight: 700; font-size: 0.9rem; color: var(--text-main); display: block;">اسحب وأفلت المستندات هنا</span>
+                      <span style="font-size: 0.75rem; color: var(--text-muted);">أو انقر لاختيار ملف (PDF, PNG, JPG) بحد أقصى 5 ميجابايت.</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              
+              <!-- Left Side: Invoice Summary Panel -->
+              <div class="daftra-card" style="background: linear-gradient(160deg, var(--bg-card) 0%, var(--primary-soft) 100%); border: 1px solid var(--border-color); padding: 1.5rem;">
+                <div class="daftra-card-title" style="margin-bottom:1rem; border-bottom: none; padding-bottom:0;">
+                  <span style="font-weight: 900; font-size: 1.1rem; color: var(--text-main);">ملخص الحساب الإجمالي</span>
+                </div>
+                
+                <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+                  <div style="display: flex; justify-content: space-between; font-size: 0.9rem; color: var(--text-muted); border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem;">
+                    <span>الإجمالي الفرعي:</span>
+                    <span id="inv-subtotal" style="font-weight: bold; color: var(--text-main); font-family: monospace;">SAR 0.00</span>
+                  </div>
+                  
+                  <div style="display: none; justify-content: space-between; font-size: 0.9rem; color: #10b981; border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem;" id="inv-discount-row">
+                    <span>خصم الكوبون:</span>
+                    <span id="inv-discount-val" style="font-weight: bold; font-family: monospace;">- SAR 0.00</span>
+                  </div>
+                  
+                  <div style="display: flex; justify-content: space-between; font-size: 0.9rem; color: var(--text-muted); border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem;">
+                    <span>الضريبة المضافة (15%):</span>
+                    <span id="inv-tax" style="font-weight: bold; color: var(--text-main); font-family: monospace;">SAR 0.00</span>
+                  </div>
+                  
+                  <div style="display: flex; flex-direction: column; text-align: center; margin-top: 1.5rem; gap: 0.35rem; background: var(--bg-card); padding: 1rem; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+                    <span style="font-size: 0.8rem; font-weight: 800; text-transform: uppercase; color: var(--text-muted);">المطلوب سداده</span>
+                    <span id="inv-grandtotal" style="font-size: 2.2rem; font-weight: 900; color: var(--primary); font-family: monospace;">SAR 0.00</span>
+                  </div>
+                </div>
+              </div>
+              
+            </div>
+            
+          </div>
+          
+          <!-- Interactive Logic & Sync Script -->
+          <script>
+            (function() {
+              // 1. Initial Dates configuration
+              const today = new Date().toISOString().split('T')[0];
+              const dateEl = document.getElementById('inv-date');
+              const issueEl = document.getElementById('inv-date-issue');
+              if (dateEl) dateEl.value = today;
+              if (issueEl) issueEl.value = today;
+
+              if (typeof flatpickr !== 'undefined') {
+                flatpickr("#inv-date", { dateFormat: "Y-m-d", theme: document.body.classList.contains('dark') ? 'dark' : 'default' });
+                flatpickr("#inv-date-issue", { dateFormat: "Y-m-d", theme: document.body.classList.contains('dark') ? 'dark' : 'default' });
+              }
+
+              // 2. Toggle Advanced fields
+              const btnToggleAdvanced = document.getElementById('btn-toggle-advanced-customer');
+              const advancedFields = document.getElementById('advanced-customer-fields');
+              if (btnToggleAdvanced && advancedFields) {
+                btnToggleAdvanced.addEventListener('click', function(e) {
+                  e.preventDefault();
+                  if (advancedFields.style.display === 'none') {
+                    advancedFields.style.display = 'flex';
+                    btnToggleAdvanced.textContent = 'مبسط';
+                  } else {
+                    advancedFields.style.display = 'none';
+                    btnToggleAdvanced.textContent = 'متقدم';
+                  }
+                });
+              }
+
+              // 3. Customer Type fields toggling (Fardi / Tijari)
+              const radioInd = document.getElementById('cust-type-ind');
+              const radioCom = document.getElementById('cust-type-com');
+              const groupTrade = document.getElementById('group-trade-name');
+              const groupNames = document.getElementById('group-names');
+              
+              function updateCustomerTypeViews() {
+                if (radioCom && radioCom.checked) {
+                  if (groupTrade) groupTrade.style.display = 'block';
+                  if (groupNames) groupNames.style.display = 'none';
+                } else {
+                  if (groupTrade) groupTrade.style.display = 'none';
+                  if (groupNames) groupNames.style.display = 'grid';
+                }
+                syncCustomerFields();
+              }
+              
+              if (radioInd) radioInd.addEventListener('change', updateCustomerTypeViews);
+              if (radioCom) radioCom.addEventListener('change', updateCustomerTypeViews);
+
+              // 4. Synchronize detailed form values back to hidden values read by invoices.js
+              const tradeNameInput = document.getElementById('cust-trade-name');
+              const firstNameInput = document.getElementById('cust-firstname');
+              const lastNameInput = document.getElementById('cust-lastname');
+              const hiddenNameInput = document.getElementById('inv-customer-name');
+
+              const buildingInput = document.getElementById('cust-building');
+              const streetInput = document.getElementById('cust-street');
+              const secondaryInput = document.getElementById('cust-secondary');
+              const countrySelect = document.getElementById('cust-country');
+              const hiddenAddrInput = document.getElementById('inv-customer-address');
+
+              function syncCustomerFields() {
+                // Name
+                if (radioCom && radioCom.checked) {
+                  hiddenNameInput.value = (tradeNameInput.value || '').trim();
+                } else {
+                  const first = (firstNameInput.value || '').trim();
+                  const last = (lastNameInput.value || '').trim();
+                  hiddenNameInput.value = (first + ' ' + last).trim();
+                }
+
+                // Address
+                const building = (buildingInput.value || '').trim();
+                const street = (streetInput.value || '').trim();
+                const sec = (secondaryInput.value || '').trim();
+                const country = countrySelect.value || 'Saudi Arabia';
+                let addrParts = [];
+                if (building) addrParts.push(building);
+                if (street) addrParts.push(street);
+                if (sec) addrParts.push(sec);
+                addrParts.push(country);
+                hiddenAddrInput.value = addrParts.join(', ');
+              }
+
+              [tradeNameInput, firstNameInput, lastNameInput, buildingInput, streetInput, secondaryInput, countrySelect].forEach(input => {
+                if (input) input.addEventListener('input', syncCustomerFields);
+                if (input && input.tagName === 'SELECT') input.addEventListener('change', syncCustomerFields);
+              });
+
+              // 5. Payment Terms & Due Date synchronization
+              const termsInput = document.getElementById('inv-due-days');
+              const hiddenDueDateInput = document.getElementById('inv-due-date');
+              
+              function updateDueDateFromTerms() {
+                const invoiceDateVal = dateEl.value;
+                const days = parseInt(termsInput.value) || 0;
+                if (invoiceDateVal) {
+                  const baseDate = new Date(invoiceDateVal);
+                  baseDate.setDate(baseDate.getDate() + days);
+                  hiddenDueDateInput.value = baseDate.toISOString().split('T')[0];
+                }
+              }
+
+              if (termsInput) termsInput.addEventListener('input', updateDueDateFromTerms);
+              if (dateEl) dateEl.addEventListener('change', updateDueDateFromTerms);
+
+              const depositInput = document.getElementById('inv-deposit-amount');
+              if (depositInput) {
+                depositInput.addEventListener('input', function() {
+                  if (typeof calculateTotals === 'function') calculateTotals();
+                });
+              }
+
+              // 6. Action buttons routing
+              // Save & Print
+              const savePrintBtn = document.getElementById('daftra-save-print-btn');
+              if (savePrintBtn) {
+                savePrintBtn.addEventListener('click', async () => {
+                  syncCustomerFields();
+                  updateDueDateFromTerms();
+                  
+                  // Read current form value
+                  const nameVal = hiddenNameInput.value.trim();
+                  const phoneVal = (document.getElementById('inv-customer-phone')?.value || '').trim();
+                  if (!nameVal || !phoneVal) {
+                    Swal.fire({ icon: 'warning', title: 'تنبيه!', text: 'يرجى إدخال اسم العميل ورقم الجوال على الأقل.', confirmButtonText: 'حسناً', confirmButtonColor: '#2563eb' });
+                    return;
+                  }
+
+                  // Execute saveInvoice in invoices.js
+                  if (typeof saveInvoice === 'function') {
+                    // Temporarily capture print action immediately after save
+                    const originalSaveInvoice = DbService.saveInvoice;
+                    DbService.saveInvoice = async function(invoice) {
+                      const res = await originalSaveInvoice(invoice);
+                      if (res.success) {
+                        // Trigger print window
+                        setTimeout(() => {
+                          if (typeof printInvoice === 'function') printInvoice(invoice.id);
+                        }, 500);
+                      }
+                      return res;
+                    };
+
+                    await saveInvoice('Paid');
+                    
+                    // Restore original
+                    DbService.saveInvoice = originalSaveInvoice;
+                  }
+                });
+              }
+
+              // Preview button
+              const previewBtn = document.getElementById('daftra-preview-btn');
+              if (previewBtn) {
+                previewBtn.addEventListener('click', () => {
+                  syncCustomerFields();
+                  updateDueDateFromTerms();
+                  
+                  const nameVal = hiddenNameInput.value.trim();
+                  if (!nameVal) {
+                    Swal.fire('تنبيه!', 'يرجى كتابة اسم العميل أولاً للمعاينة.', 'warning');
+                    return;
+                  }
+
+                  // Render temporary print view
+                  const printWindow = window.open('', '_blank');
+                  const itemsList = typeof currentInvoiceItems !== 'undefined' ? currentInvoiceItems : [];
+                  const subtotalText = document.getElementById('inv-subtotal').innerText;
+                  const taxText = document.getElementById('inv-tax').innerText;
+                  const totalText = document.getElementById('inv-grandtotal').innerText;
+
+                  printWindow.document.write(`
+                    <html dir="rtl">
+                    <head><title>معاينة الفاتورة</title><style>body { font-family: Tahoma, sans-serif; padding: 40px; } table { width:100%; border-collapse:collapse; margin-top:20px; } th, td { border:1px solid #ddd; padding:10px; text-align:right; }</style></head>
+                    <body>
+                      <h2>معاينة فاتورة مبيعات</h2>
+                      <p>العميل: ${nameVal}</p>
+                      <p>تاريخ الفاتورة: ${dateEl.value}</p>
+                      <table>
+                        <thead><tr><th>البند</th><th>الكمية</th><th>سعر الوحدة</th><th>الإجمالي</th></tr></thead>
+                        <tbody>
+                          ${itemsList.map(item => `<tr><td>${item.name}</td><td>${item.qty}</td><td>${item.price} SAR</td><td>${item.qty*item.price} SAR</td></tr>`).join('')}
+                        </tbody>
+                      </table>
+                      <p>الإجمالي الفرعي: ${subtotalText}</p>
+                      <p>الضريبة (15%): ${taxText}</p>
+                      <h3>المطلوب سداده: ${totalText}</h3>
+                    </body>
+                    </html>
+                  `);
+                  printWindow.document.close();
+                });
+              }
+
+              // Save Customer Only button
+              const btnSaveCust = document.getElementById('btn-save-customer-only');
+              if (btnSaveCust) {
+                btnSaveCust.addEventListener('click', async () => {
+                  syncCustomerFields();
+                  const nameVal = hiddenNameInput.value.trim();
+                  const phoneVal = (document.getElementById('inv-customer-phone')?.value || '').trim();
+                  const emailVal = (document.getElementById('inv-customer-email')?.value || '').trim();
+                  const taxIdVal = (document.getElementById('inv-customer-taxid')?.value || '').trim();
+                  const addrVal = hiddenAddrInput.value.trim();
+
+                  if (!nameVal || !phoneVal) {
+                    Swal.fire('خطأ!', 'يرجى كتابة الاسم ورقم الجوال لحفظ العميل.', 'error');
+                    return;
+                  }
+
+                  Swal.fire({ title: 'جاري الحفظ...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+                  
+                  const res = await DbService.saveCustomer({ name: nameVal, phone: phoneVal, email: emailVal, taxId: taxIdVal, address: addrVal });
+                  if (res.success) {
+                    Swal.fire('نجاح!', `تم تسجيل وحفظ العميل "${nameVal}" بنجاح في قاعدة البيانات.`, 'success');
+                  } else {
+                    Swal.fire('خطأ!', 'فشل الحفظ: ' + res.error, 'error');
+                  }
+                });
+              }
+
+              // Cancel button inside customer details
+              const btnCancelCust = document.getElementById('btn-cancel-customer');
+              if (btnCancelCust) {
+                btnCancelCust.addEventListener('click', () => {
+                  [tradeNameInput, firstNameInput, lastNameInput, buildingInput, streetInput, secondaryInput,
+                   document.getElementById('inv-customer-email'), document.getElementById('inv-customer-phone'),
+                   document.getElementById('inv-customer-taxid'), document.getElementById('cust-crnumber')].forEach(inp => {
+                     if (inp) inp.value = '';
+                   });
+                  syncCustomerFields();
+                  Swal.fire({
+                    icon: 'info',
+                    title: 'تم التصفير',
+                    text: 'تم إلغاء وتصفير حقول العميل بنجاح.',
+                    toast: true,
+                    position: 'top-end',
+                    showConfirmButton: false,
+                    timer: 2000
+                  });
+                });
+              }
+
+              // 7. Tab switches
+              const tabBtns = document.querySelectorAll('.daftra-tab-btn');
+              const tabPanels = document.querySelectorAll('.daftra-tab-panel');
+              
+              tabBtns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                  tabBtns.forEach(b => b.classList.remove('active'));
+                  tabPanels.forEach(p => p.classList.remove('active'));
+                  
+                  btn.classList.add('active');
+                  const tabId = btn.getAttribute('data-tab');
+                  const targetPanel = document.getElementById(tabId);
+                  if (targetPanel) targetPanel.classList.add('active');
+                });
+              });
+
+              // Expose selectCustomer wrapper so dropdown select links into detailed form
+              const originalSelectCustomer = window.selectCustomer;
+              window.selectCustomer = async function(phone) {
+                if (typeof originalSelectCustomer === 'function') {
+                  await originalSelectCustomer(phone);
+                }
+                // Parse address to details
+                const dbCustomers = await DbService.getCustomers();
+                const cust = dbCustomers.find(c => c.phone === phone);
+                if (cust) {
+                  // Populate fields
+                  if (document.getElementById('inv-customer-phone')) document.getElementById('inv-customer-phone').value = cust.phone || '';
+                  if (document.getElementById('inv-customer-email')) document.getElementById('inv-customer-email').value = cust.email || '';
+                  if (document.getElementById('inv-customer-taxid')) document.getElementById('inv-customer-taxid').value = cust.taxId || '';
+                  
+                  // Check name structure
+                  const spaces = (cust.name || '').trim().split(' ');
+                  if (spaces.length > 1) {
+                    if (firstNameInput) firstNameInput.value = spaces[0];
+                    if (lastNameInput) lastNameInput.value = spaces.slice(1).join(' ');
+                    if (tradeNameInput) tradeNameInput.value = '';
+                    if (radioInd) { radioInd.checked = true; updateCustomerTypeViews(); }
+                  } else {
+                    if (tradeNameInput) tradeNameInput.value = cust.name || '';
+                    if (firstNameInput) firstNameInput.value = '';
+                    if (lastNameInput) lastNameInput.value = '';
+                    if (radioCom) { radioCom.checked = true; updateCustomerTypeViews(); }
+                  }
+
+                  // Parse address parts
+                  const address = cust.address || '';
+                  const parts = address.split(',').map(p => p.trim());
+                  if (parts.length >= 3) {
+                    if (buildingInput) buildingInput.value = parts[0];
+                    if (streetInput) streetInput.value = parts[1];
+                    if (secondaryInput) secondaryInput.value = parts[2];
+                    if (countrySelect && parts[3]) countrySelect.value = parts[3];
+                  } else {
+                    if (buildingInput) buildingInput.value = '';
+                    if (streetInput) streetInput.value = address;
+                    if (secondaryInput) secondaryInput.value = '';
+                  }
+                  syncCustomerFields();
+                }
+              };
+            })();
+          </script>
+        </div>r: 2px solid var(--border-color); background: var(--bg-body); color: var(--text-muted); transition: all 0.3s ease;">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 18px; height: 18px;"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+                    <span data-i18n="save_draft">حفظ كمسودة فقط</span>
                   </button>
                 </div>
               </section>
-
             </div>
           </div>
         </div>
+
 
         <div id="coupons-page" class="page-section" style="display: none;">
           <div class="page-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
@@ -1773,7 +2355,7 @@
         <div id="users-page" class="page-section" style="display: none;">
           <div class="page-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
             <h2 data-i18n="users_roles">Users & Roles Management</h2>
-            <button class="btn-primary" data-i18n="add_new_user">Add New User</button>
+            <button class="btn-primary open-modal-btn" data-modal="user-modal" data-i18n="add_new_user">Add New User</button>
           </div>
 
           <!-- Users Table Section -->
@@ -1794,6 +2376,7 @@
                     <th>User</th>
                     <th>Email</th>
                     <th>Role</th>
+                    <th>Permissions</th>
                     <th data-i18n="status">Status</th>
                     <th>Actions</th>
                   </tr>
@@ -2050,6 +2633,1137 @@
           </section>
         </div>
         
+        <!-- ==========================================
+             Sales Module Extended Pages
+             ========================================== -->
+
+        <!-- Manage Quotations Page -->
+        <div id="quotations-page" class="page-section" style="display: none;">
+          <div class="page-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+            <h2 data-i18n="menu_manage_quotations">Quotations</h2>
+            <button class="btn-primary" onclick="document.querySelectorAll('.page-section').forEach(p=>p.style.display='none'); document.getElementById('create-quotation-page').style.display='block';" data-i18n="menu_create_quotation">Create Quotation</button>
+          </div>
+          <section class="table-section">
+            <div class="table-header" style="flex-wrap: wrap; gap: 1rem; align-items: center; padding-bottom: 1rem; border-bottom: 1px solid var(--border-color); margin-bottom: 1rem;">
+              <h2 class="table-title">قائمة عروض الأسعار</h2>
+              <div class="search-box" style="flex: 1; min-width: 280px; max-width: 450px; display: flex; align-items: center; background: var(--bg-body); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 0.6rem 1rem;">
+                <input type="text" id="quotations-search-input" placeholder="البحث برقم عرض السعر أو اسم العميل..." style="border: none; background: transparent; outline: none; width: 100%; color: var(--text-main);">
+              </div>
+            </div>
+            <div class="table-wrapper">
+              <table class="orders-table">
+                <thead>
+                  <tr>
+                    <th>رقم العرض</th>
+                    <th>العميل</th>
+                    <th>تاريخ العرض</th>
+                    <th>تاريخ الانتهاء</th>
+                    <th>الإجمالي</th>
+                    <th>الحالة</th>
+                    <th>إجراءات</th>
+                  </tr>
+                </thead>
+                <tbody id="quotations-table-body">
+                  <!-- Quotation rows render here -->
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <!-- Create Quotation Page -->
+        <div id="create-quotation-page" class="page-section" style="display: none;">
+          <div class="page-header" style="margin-bottom: 2rem;">
+            <div style="display: flex; align-items: center; gap: 1rem;">
+              <button class="btn-secondary" onclick="document.querySelectorAll('.page-section').forEach(p=>p.style.display='none'); document.getElementById('quotations-page').style.display='block';" style="padding: 0.5rem; border-radius: 50%; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 20px; height: 20px;"><polyline points="15 18 9 12 15 6"></polyline></svg>
+              </button>
+              <div>
+                <h2 data-i18n="menu_create_quotation">إنشاء عرض سعر جديد</h2>
+                <p style="color: var(--text-muted); font-size: 0.95rem;">إصدار عرض سعر مؤقت للعملاء مسجل بقاعدة البيانات.</p>
+              </div>
+            </div>
+          </div>
+          <div style="display: grid; grid-template-columns: minmax(0, 2fr) minmax(320px, 1fr); gap: 2rem; align-items: start;" class="invoice-form-grid">
+            <div style="display: flex; flex-direction: column; gap: 2rem;">
+              <!-- Customer Search -->
+              <section class="form-section" style="background: var(--bg-card); padding: 2rem; border-radius: var(--radius-lg); border: 1px solid var(--border-color); position: relative;">
+                <div style="position: absolute; top: 0; left: 0; right: 0; height: 4px; background: linear-gradient(90deg, var(--primary), #8b5cf6);"></div>
+                <h3 style="font-size: 1.2rem; margin-bottom: 1.5rem; color: var(--text-main); font-weight: 800;">بيانات العميل</h3>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+                  <div class="form-group" style="display: flex; flex-direction: column; gap: 0.5rem; text-align: start;">
+                    <label>الاسم الكامل <span style="color: #ef4444;">*</span></label>
+                    <input type="text" id="q-customer-name" placeholder="اسم العميل..." style="width: 100%; padding: 0.8rem; background: var(--bg-body); border: 1px solid var(--border-color); color: var(--text-main); border-radius: var(--radius-sm);">
+                  </div>
+                  <div class="form-group" style="display: flex; flex-direction: column; gap: 0.5rem; text-align: start;">
+                    <label>رقم الجوال <span style="color: #ef4444;">*</span></label>
+                    <input type="tel" id="q-customer-phone" placeholder="+966 50 000 0000" style="width: 100%; padding: 0.8rem; background: var(--bg-body); border: 1px solid var(--border-color); color: var(--text-main); border-radius: var(--radius-sm); text-align: right;">
+                  </div>
+                  <div class="form-group" style="display: flex; flex-direction: column; gap: 0.5rem; text-align: start;">
+                    <label>البريد الإلكتروني</label>
+                    <input type="email" id="q-customer-email" placeholder="email@example.com" style="width: 100%; padding: 0.8rem; background: var(--bg-body); border: 1px solid var(--border-color); color: var(--text-main); border-radius: var(--radius-sm);">
+                  </div>
+                  <div class="form-group" style="display: flex; flex-direction: column; gap: 0.5rem; text-align: start;">
+                    <label>تاريخ عرض السعر</label>
+                    <input type="date" id="q-date" style="width: 100%; padding: 0.8rem; background: var(--bg-body); border: 1px solid var(--border-color); color: var(--text-main); border-radius: var(--radius-sm);">
+                  </div>
+                  <div class="form-group" style="display: flex; flex-direction: column; gap: 0.5rem; text-align: start; grid-column: 1 / -1;">
+                    <label>تاريخ انتهاء صلاحية العرض</label>
+                    <input type="date" id="q-expiry-date" style="width: 100%; padding: 0.8rem; background: var(--bg-body); border: 1px solid var(--border-color); color: var(--text-main); border-radius: var(--radius-sm);">
+                  </div>
+                </div>
+              </section>
+              <!-- Line Items -->
+              <section class="form-section" style="background: var(--bg-card); padding: 2rem; border-radius: var(--radius-lg); border: 1px solid var(--border-color);">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                  <h3 style="font-size: 1.2rem; color: var(--text-main); font-weight: 800;">المنتجات والخدمات المطلوبة</h3>
+                  <button class="btn-secondary" id="q-add-item-btn" style="border: 2px solid var(--primary); color: var(--primary); background: rgba(37,99,235,0.05); font-weight:700;">+ إضافة خدمة</button>
+                </div>
+                <div style="overflow-x: auto; background: var(--bg-body); border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+                  <table class="orders-table" style="margin-top: 0; min-width: 600px;">
+                    <thead style="background: var(--bg-card);">
+                      <tr>
+                        <th style="width: 40%; padding: 1rem;">اسم العنصر</th>
+                        <th style="width: 15%; padding: 1rem;">الكمية</th>
+                        <th style="width: 20%; padding: 1rem;">سعر الوحدة</th>
+                        <th style="width: 15%; padding: 1rem;">الإجمالي</th>
+                        <th style="width: 10%; padding: 1rem;"></th>
+                      </tr>
+                    </thead>
+                    <tbody id="q-items-body">
+                      <!-- Rendered dynamically -->
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+            </div>
+            <!-- Right Summary -->
+            <div style="display: flex; flex-direction: column; gap: 2rem;">
+              <section class="form-section" style="background: var(--bg-card); padding: 2rem; border-radius: var(--radius-lg); border: 1px solid var(--border-color);">
+                <h3 style="font-size: 1.2rem; color: var(--text-main); font-weight: 800; margin-bottom: 1.5rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem;">ملخص عرض السعر</h3>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 1.2rem; color: var(--text-muted);">
+                  <span>الإجمالي الفرعي:</span>
+                  <span id="q-subtotal" style="font-weight: 700; color: var(--text-main);">SAR 0.00</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 1.2rem; color: var(--text-muted);">
+                  <span>الضريبة المضافة (15%):</span>
+                  <span id="q-tax" style="font-weight: 700; color: var(--text-main);">SAR 0.00</span>
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 2rem; text-align: center; border-top: 1px dashed var(--border-color); padding-top: 1.5rem;">
+                  <span style="color: var(--text-muted); font-size: 0.9rem;">الإجمالي النهائي</span>
+                  <span style="color: var(--primary); font-size: 2.2rem; font-weight: 900;" id="q-grandtotal">SAR 0.00</span>
+                </div>
+                <button class="btn-primary" id="q-save-btn" style="width: 100%; padding: 1rem; font-size: 1.1rem; font-weight: 800;">حفظ وإصدار عرض السعر</button>
+              </section>
+            </div>
+          </div>
+        </div>
+
+        <!-- Credit Notes Page -->
+        <div id="credit-notes-page" class="page-section" style="display: none;">
+          <div class="page-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+            <h2 data-i18n="menu_credit_notes">Credit Notes</h2>
+            <button class="btn-primary" id="add-credit-note-btn">إصدار إشعار دائن جديد</button>
+          </div>
+          <section class="table-section">
+            <div class="table-header">
+              <h2 class="table-title">الإشعارات الدائنة للعملاء</h2>
+            </div>
+            <div class="table-wrapper">
+              <table class="orders-table">
+                <thead>
+                  <tr>
+                    <th>رقم الإشعار</th>
+                    <th>العميل</th>
+                    <th>الفاتورة الأصلية</th>
+                    <th>التاريخ</th>
+                    <th>قيمة الرصيد الدائن</th>
+                    <th>الحالة</th>
+                  </tr>
+                </thead>
+                <tbody id="credit-notes-table-body">
+                  <!-- Dynamically Rendered -->
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <!-- Returned Invoices Page -->
+        <div id="returned-invoices-page" class="page-section" style="display: none;">
+          <div class="page-header" style="margin-bottom: 2rem;">
+            <h2 data-i18n="menu_returned_invoices">Returned Invoices</h2>
+          </div>
+          <section class="table-section">
+            <div class="table-header">
+              <h2 class="table-title">الفواتير المرتجعة (Refunded)</h2>
+            </div>
+            <div class="table-wrapper">
+              <table class="orders-table">
+                <thead>
+                  <tr>
+                    <th>رقم الفاتورة</th>
+                    <th>العميل</th>
+                    <th>تاريخ الارتجاع</th>
+                    <th>المبلغ المسترجع</th>
+                    <th>الحالة</th>
+                  </tr>
+                </thead>
+                <tbody id="returned-invoices-table-body">
+                  <!-- Dynamically Rendered -->
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <!-- Recurring Invoices Page -->
+        <div id="recurring-invoices-page" class="page-section" style="display: none;">
+          <div class="page-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+            <h2 data-i18n="menu_recurring_invoices">Recurring Invoices</h2>
+            <button class="btn-primary" id="add-recurring-btn">إضافة فاتورة دورية مجدولة</button>
+          </div>
+          <section class="table-section">
+            <div class="table-header">
+              <h2 class="table-title">الفواتير الدورية النشطة</h2>
+            </div>
+            <div class="table-wrapper">
+              <table class="orders-table">
+                <thead>
+                  <tr>
+                    <th>المعرف الجدولي</th>
+                    <th>العميل</th>
+                    <th>دورة التكرار</th>
+                    <th>الفاتورة القادمة</th>
+                    <th>مبلغ التكرار</th>
+                    <th>الحالة</th>
+                  </tr>
+                </thead>
+                <tbody id="recurring-invoices-table-body">
+                  <!-- Dynamically Rendered -->
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <!-- Client Payments Page -->
+        <div id="client-payments-page" class="page-section" style="display: none;">
+          <div class="page-header" style="margin-bottom: 2rem;">
+            <h2 data-i18n="menu_client_payments">Client Payments</h2>
+          </div>
+          <section class="table-section">
+            <div class="table-header">
+              <h2 class="table-title">مدفوعات العملاء وتاريخ المعاملات</h2>
+            </div>
+            <div class="table-wrapper">
+              <table class="orders-table">
+                <thead>
+                  <tr>
+                    <th>رقم العملية</th>
+                    <th>العميل</th>
+                    <th>طريقة الدفع</th>
+                    <th>تاريخ الدفع</th>
+                    <th>المبلغ المدفوع</th>
+                    <th>رقم الفاتورة المرتبطة</th>
+                  </tr>
+                </thead>
+                <tbody id="client-payments-table-body">
+                  <!-- Dynamically Rendered -->
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <!-- Sales Settings Page -->
+        <div id="sales-settings-page" class="page-section" style="display: none;">
+          <div class="page-header" style="margin-bottom: 2rem;">
+            <h2 data-i18n="menu_sales_settings">Sales Settings</h2>
+          </div>
+          <section class="table-section" style="padding: 2.25rem;">
+            <h3 style="margin-bottom: 1.5rem; font-weight: 700;">إعدادات الفواتير والمبيعات العامة</h3>
+            <form class="modal-form" style="padding: 0; gap: 1.5rem;" onsubmit="event.preventDefault();">
+              <div class="form-row">
+                <div class="form-group">
+                  <label>بادئة الفواتير (Invoice Prefix)</label>
+                  <input type="text" id="setting-inv-prefix" value="INV-" placeholder="e.g. INV-">
+                </div>
+                <div class="form-group">
+                  <label>معدل الضريبة الافتراضي (%)</label>
+                  <input type="number" id="setting-tax-rate" value="15" placeholder="15">
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>العملة الافتراضية</label>
+                  <select id="setting-sales-currency">
+                    <option value="SAR" selected>ريال سعودي (SAR)</option>
+                    <option value="USD">دولار أمريكي ($)</option>
+                    <option value="EGP">جنيه مصري (EGP)</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>الحد الأقصى للخصم التلقائي (%)</label>
+                  <input type="number" id="setting-max-discount" value="50" placeholder="50">
+                </div>
+              </div>
+              <div class="form-group">
+                <label>شروط وأحكام الفواتير الافتراضية</label>
+                <textarea id="setting-invoice-terms" rows="3" style="width:100%; background:var(--bg-body); border:1px solid var(--border-color); color:var(--text-main); padding: 0.8rem; border-radius:var(--radius-sm);">شكراً لتعاملكم معنا. الدفع عند الاستلام أو خلال 14 يوماً من تاريخ الفاتورة.</textarea>
+              </div>
+              <button class="btn-primary" id="save-sales-settings-btn" style="padding: 0.8rem 2rem; align-self: flex-start;">حفظ إعدادات المبيعات</button>
+            </form>
+          </section>
+        </div>
+
+
+        <!-- ==========================================
+             Products & Services Extended Pages
+             ========================================== -->
+
+        <!-- Inventory Vouchers Page -->
+        <div id="inventory-vouchers-page" class="page-section" style="display: none;">
+          <div class="page-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+            <h2 data-i18n="menu_inventory_vouchers">Inventory Vouchers</h2>
+            <button class="btn-primary" id="add-voucher-btn">إضافة إذن مخزني جديد (صرف/إدخال)</button>
+          </div>
+          <section class="table-section">
+            <div class="table-header">
+              <h2 class="table-title">سجلات حركة الأذون المخزنية</h2>
+            </div>
+            <div class="table-wrapper">
+              <table class="orders-table">
+                <thead>
+                  <tr>
+                    <th>رقم الإذن</th>
+                    <th>نوع الإذن</th>
+                    <th>المستودع</th>
+                    <th>المشرف</th>
+                    <th>عدد المواد</th>
+                    <th>التاريخ</th>
+                    <th>الحالة</th>
+                  </tr>
+                </thead>
+                <tbody id="inventory-vouchers-table-body">
+                  <!-- Dynamically Rendered -->
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <!-- Price Lists Page -->
+        <div id="price-lists-page" class="page-section" style="display: none;">
+          <div class="page-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+            <h2 data-i18n="menu_price_lists">Price Lists</h2>
+            <button class="btn-primary" id="add-price-list-btn">إنشاء قائمة أسعار جديدة</button>
+          </div>
+          <section class="table-section">
+            <div class="table-header">
+              <h2 class="table-title">قوائم تسعير الخدمات والمنتجات</h2>
+            </div>
+            <div class="table-wrapper">
+              <table class="orders-table">
+                <thead>
+                  <tr>
+                    <th>اسم القائمة</th>
+                    <th>الفئة المستهدفة</th>
+                    <th>الخصم/الزيادة المطبقة</th>
+                    <th>صلاحية القائمة</th>
+                    <th>الحالة</th>
+                  </tr>
+                </thead>
+                <tbody id="price-lists-table-body">
+                  <!-- Dynamically Rendered -->
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <!-- Warehouses Page -->
+        <div id="warehouses-page" class="page-section" style="display: none;">
+          <div class="page-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+            <h2 data-i18n="menu_warehouses">Warehouses</h2>
+            <button class="btn-primary" id="add-warehouse-btn">إضافة مستودع جديد</button>
+          </div>
+          <section class="table-section">
+            <div class="table-header">
+              <h2 class="table-title">قائمة المستودعات والفروع المخزنية</h2>
+            </div>
+            <div class="table-wrapper">
+              <table class="orders-table">
+                <thead>
+                  <tr>
+                    <th>اسم المستودع</th>
+                    <th>الفرع/المدينة</th>
+                    <th>أمين المخزن</th>
+                    <th>السعة الحالية</th>
+                    <th>الحالة</th>
+                  </tr>
+                </thead>
+                <tbody id="warehouses-table-body">
+                  <!-- Dynamically Rendered -->
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <!-- Inventory Counting Page -->
+        <div id="inventory-counting-page" class="page-section" style="display: none;">
+          <div class="page-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+            <h2 data-i18n="menu_inventory_counting">Inventory Counting</h2>
+            <button class="btn-primary" id="start-counting-btn">بدء عملية جرد جديدة</button>
+          </div>
+          <section class="table-section">
+            <div class="table-header">
+              <h2 class="table-title">سجلات عمليات الجرد السابقة والنشطة</h2>
+            </div>
+            <div class="table-wrapper">
+              <table class="orders-table">
+                <thead>
+                  <tr>
+                    <th>رقم الجرد</th>
+                    <th>تاريخ البدء</th>
+                    <th>المستودع</th>
+                    <th>الفروقات المسجلة</th>
+                    <th>الحالة</th>
+                  </tr>
+                </thead>
+                <tbody id="inventory-counting-table-body">
+                  <!-- Dynamically Rendered -->
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <!-- Inventory Settings Page -->
+        <div id="inventory-settings-page" class="page-section" style="display: none;">
+          <div class="page-header" style="margin-bottom: 2rem;">
+            <h2 data-i18n="menu_inventory_settings">Inventory Settings</h2>
+          </div>
+          <section class="table-section" style="padding: 2.25rem;">
+            <h3 style="margin-bottom: 1.5rem; font-weight: 700;">إعدادات إدارة المخازن والمنتجات</h3>
+            <form class="modal-form" style="padding: 0; gap: 1.5rem;" onsubmit="event.preventDefault();">
+              <div class="form-row">
+                <div class="form-group">
+                  <label>حد التنبيه بنقص المخزون الافتراضي (Minimum Stock Alert)</label>
+                  <input type="number" id="setting-min-stock" value="10" placeholder="10">
+                </div>
+                <div class="form-group">
+                  <label>مستوى تتبع تاريخ الصلاحية للمنتجات</label>
+                  <select id="setting-expiry-tracking">
+                    <option value="disabled" selected>تعطيل التتبع</option>
+                    <option value="enabled">تفعيل التتبع</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>طريقة التقييم المخزني الافتراضية</label>
+                <select id="setting-inventory-valuation" style="width:100%; padding:0.8rem; background:var(--bg-body); border:1px solid var(--border-color); color:var(--text-main); border-radius:var(--radius-sm);">
+                  <option value="fifo" selected>الوارد أولاً يصرف أولاً (FIFO)</option>
+                  <option value="lifo">الوارد أخيراً يصرف أولاً (LIFO)</option>
+                  <option value="wac">المتوسط المرجح للتكلفة (WAC)</option>
+                </select>
+              </div>
+              <button class="btn-primary" id="save-inv-settings-btn" style="padding: 0.8rem 2rem; align-self: flex-start;">حفظ إعدادات المخازن</button>
+            </form>
+          </section>
+        </div>
+
+
+        <!-- ==========================================
+             Purchases Module Pages
+             ========================================== -->
+
+        <!-- Purchase Invoices Page -->
+        <div id="purchase-invoices-page" class="page-section" style="display: none;">
+          <div class="page-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+            <h2 data-i18n="menu_purchase_invoices">Purchase Invoices</h2>
+            <button class="btn-primary" id="add-purchase-invoice-btn">تسجيل فاتورة شراء جديدة</button>
+          </div>
+          <section class="table-section">
+            <div class="table-header">
+              <h2 class="table-title">سجل فواتير شراء التوريدات والمواد</h2>
+            </div>
+            <div class="table-wrapper">
+              <table class="orders-table">
+                <thead>
+                  <tr>
+                    <th>رقم فاتورة المورد</th>
+                    <th>المورد</th>
+                    <th>تاريخ الشراء</th>
+                    <th>المبلغ الإجمالي</th>
+                    <th>الضريبة شاملة</th>
+                    <th>الحالة</th>
+                  </tr>
+                </thead>
+                <tbody id="purchase-invoices-table-body">
+                  <!-- Dynamically Rendered -->
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <!-- Purchase Returns Page -->
+        <div id="purchase-returns-page" class="page-section" style="display: none;">
+          <div class="page-header" style="margin-bottom: 2rem;">
+            <h2 data-i18n="menu_purchase_returns">Purchase Returns</h2>
+          </div>
+          <section class="table-section">
+            <div class="table-header">
+              <h2 class="table-title">مرتجعات فواتير الشراء للموردين</h2>
+            </div>
+            <div class="table-wrapper">
+              <table class="orders-table">
+                <thead>
+                  <tr>
+                    <th>رقم عملية الارتجاع</th>
+                    <th>فاتورة الشراء الأصلية</th>
+                    <th>المورد</th>
+                    <th>تاريخ الارتجاع</th>
+                    <th>القيمة المسترجعة</th>
+                    <th>الحالة</th>
+                  </tr>
+                </thead>
+                <tbody id="purchase-returns-table-body">
+                  <!-- Dynamically Rendered -->
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <!-- Debit Notes Page -->
+        <div id="debit-notes-page" class="page-section" style="display: none;">
+          <div class="page-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+            <h2 data-i18n="menu_debit_notes">Debit Notes</h2>
+            <button class="btn-primary" id="add-debit-note-btn">إصدار إشعار مدين للمورد</button>
+          </div>
+          <section class="table-section">
+            <div class="table-header">
+              <h2 class="table-title">الإشعارات المدينة للموردين (مستحقاتنا لدى المورد)</h2>
+            </div>
+            <div class="table-wrapper">
+              <table class="orders-table">
+                <thead>
+                  <tr>
+                    <th>رقم الإشعار المدين</th>
+                    <th>المورد</th>
+                    <th>تاريخ الإصدار</th>
+                    <th>المبلغ المدين</th>
+                    <th>الحالة</th>
+                  </tr>
+                </thead>
+                <tbody id="debit-notes-table-body">
+                  <!-- Dynamically Rendered -->
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <!-- Vendors Page -->
+        <div id="vendors-page" class="page-section" style="display: none;">
+          <div class="page-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+            <h2 data-i18n="menu_vendors">Vendors</h2>
+            <button class="btn-primary" id="add-vendor-btn">إضافة مورد جديد</button>
+          </div>
+          <section class="table-section">
+            <div class="table-header">
+              <h2 class="table-title">قاعدة بيانات الموردين وشركاء التوريد</h2>
+            </div>
+            <div class="table-wrapper">
+              <table class="orders-table">
+                <thead>
+                  <tr>
+                    <th>اسم المورد / الشركة</th>
+                    <th>المسؤول</th>
+                    <th>رقم الهاتف</th>
+                    <th>البريد الإلكتروني</th>
+                    <th>الحساب المعلق</th>
+                    <th>الحالة</th>
+                  </tr>
+                </thead>
+                <tbody id="vendors-table-body">
+                  <!-- Dynamically Rendered -->
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <!-- Vendor Payments Page -->
+        <div id="vendor-payments-page" class="page-section" style="display: none;">
+          <div class="page-header" style="margin-bottom: 2rem;">
+            <h2 data-i18n="menu_vendor_payments">Vendor Payments</h2>
+          </div>
+          <section class="table-section">
+            <div class="table-header">
+              <h2 class="table-title">سجل مدفوعات وسندات دفع الموردين</h2>
+            </div>
+            <div class="table-wrapper">
+              <table class="orders-table">
+                <thead>
+                  <tr>
+                    <th>رقم السند</th>
+                    <th>المورد</th>
+                    <th>طريقة الدفع</th>
+                    <th>تاريخ الدفع</th>
+                    <th>المبلغ المدفوع</th>
+                    <th>رقم فاتورة الشراء</th>
+                  </tr>
+                </thead>
+                <tbody id="vendor-payments-table-body">
+                  <!-- Dynamically Rendered -->
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <!-- Purchase Settings Page -->
+        <div id="purchase-settings-page" class="page-section" style="display: none;">
+          <div class="page-header" style="margin-bottom: 2rem;">
+            <h2 data-i18n="menu_purchase_settings">Purchase Settings</h2>
+          </div>
+          <section class="table-section" style="padding: 2.25rem;">
+            <h3 style="margin-bottom: 1.5rem; font-weight: 700;">إعدادات الشراء والتوريد</h3>
+            <form class="modal-form" style="padding: 0; gap: 1.5rem;" onsubmit="event.preventDefault();">
+              <div class="form-row">
+                <div class="form-group">
+                  <label>بادئة فواتير الشراء</label>
+                  <input type="text" id="setting-purchase-prefix" value="PO-" placeholder="e.g. PO-">
+                </div>
+                <div class="form-group">
+                  <label>أيام الاستحقاق الافتراضية للموردين</label>
+                  <input type="number" id="setting-purchase-due-days" value="30" placeholder="30">
+                </div>
+              </div>
+              <button class="btn-primary" id="save-purchase-settings-btn" style="padding: 0.8rem 2rem; align-self: flex-start;">حفظ إعدادات المشتريات</button>
+            </form>
+          </section>
+        </div>
+
+
+        <!-- ==========================================
+             Finance Module Pages
+             ========================================== -->
+
+        <!-- Expenses Page -->
+        <div id="expenses-page" class="page-section" style="display: none;">
+          <div class="page-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+            <h2 data-i18n="menu_expenses">Expenses</h2>
+            <button class="btn-primary" id="add-expense-btn">تسجيل مصروف جديد</button>
+          </div>
+          <section class="table-section">
+            <div class="table-header">
+              <h2 class="table-title">سجل المصروفات والنفقات التشغيلية للمركز</h2>
+            </div>
+            <div class="table-wrapper">
+              <table class="orders-table">
+                <thead>
+                  <tr>
+                    <th>البند / فئة المصروف</th>
+                    <th>المستفيد</th>
+                    <th>الحساب البنكي / الخزينة</th>
+                    <th>التاريخ</th>
+                    <th>المبلغ</th>
+                    <th>مرفق الإيصال</th>
+                  </tr>
+                </thead>
+                <tbody id="expenses-table-body">
+                  <!-- Dynamically Rendered -->
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <!-- Receipt Vouchers Page -->
+        <div id="receipt-vouchers-page" class="page-section" style="display: none;">
+          <div class="page-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+            <h2 data-i18n="menu_receipt_vouchers">Receipt Vouchers</h2>
+            <button class="btn-primary" id="add-receipt-voucher-btn">إنشاء سند قبض مالي</button>
+          </div>
+          <section class="table-section">
+            <div class="table-header">
+              <h2 class="table-title">سندات القبض المالي من العملاء</h2>
+            </div>
+            <div class="table-wrapper">
+              <table class="orders-table">
+                <thead>
+                  <tr>
+                    <th>رقم السند</th>
+                    <th>المستلم منه</th>
+                    <th>الحساب المستقبل</th>
+                    <th>التاريخ</th>
+                    <th>المبلغ المودع</th>
+                    <th>البيان / السبب</th>
+                  </tr>
+                </thead>
+                <tbody id="receipt-vouchers-table-body">
+                  <!-- Dynamically Rendered -->
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <!-- Safes & Accounts Page -->
+        <div id="finance-accounts-page" class="page-section" style="display: none;">
+          <div class="page-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+            <h2 data-i18n="menu_safes_accounts">Cash Safes & Bank Accounts</h2>
+            <button class="btn-primary" id="add-account-btn">ربط حساب بنكي أو خزينة نقدية جديدة</button>
+          </div>
+          <section class="table-section">
+            <div class="table-header">
+              <h2 class="table-title">الخزائن النقدية والحسابات البنكية المتاحة</h2>
+            </div>
+            <div class="table-wrapper">
+              <table class="orders-table">
+                <thead>
+                  <tr>
+                    <th>اسم الحساب / الخزينة</th>
+                    <th>النوع</th>
+                    <th>رقم الحساب / الآيبان</th>
+                    <th>الرصيد المالي الحالي</th>
+                    <th>العملة</th>
+                    <th>الحالة</th>
+                  </tr>
+                </thead>
+                <tbody id="finance-accounts-table-body">
+                  <!-- Dynamically Rendered -->
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <!-- Finance Settings Page -->
+        <div id="finance-settings-page" class="page-section" style="display: none;">
+          <div class="page-header" style="margin-bottom: 2rem;">
+            <h2 data-i18n="menu_finance_settings">Finance Settings</h2>
+          </div>
+          <section class="table-section" style="padding: 2.25rem;">
+            <h3 style="margin-bottom: 1.5rem; font-weight: 700;">إعدادات الرقابة والعمليات المالية</h3>
+            <form class="modal-form" style="padding: 0; gap: 1.5rem;" onsubmit="event.preventDefault();">
+              <div class="form-row">
+                <div class="form-group">
+                  <label>بدء السنة المالية من شهر</label>
+                  <select id="setting-fiscal-year-start">
+                    <option value="1" selected>يناير (01)</option>
+                    <option value="7">يوليو (07)</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>إغلاق تلقائي للقيود والمراجعة اليومية</label>
+                  <select id="setting-daily-close">
+                    <option value="disabled" selected>تعطيل الإغلاق التلقائي</option>
+                    <option value="enabled">تفعيل الإغلاق التلقائي</option>
+                  </select>
+                </div>
+              </div>
+              <button class="btn-primary" id="save-finance-settings-btn" style="padding: 0.8rem 2rem; align-self: flex-start;">حفظ إعدادات المالية</button>
+            </form>
+          </section>
+        </div>
+
+
+        <!-- ==========================================
+             General Accounts Module Pages
+             ========================================== -->
+
+        <!-- Journal Entries Page -->
+        <div id="journal-entries-page" class="page-section" style="display: none;">
+          <div class="page-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+            <h2 data-i18n="menu_journal_entries">Journal Entries</h2>
+            <button class="btn-primary" onclick="document.querySelectorAll('.page-section').forEach(p=>p.style.display='none'); document.getElementById('add-entry-page').style.display='block';" data-i18n="menu_add_journal_entry">Add Journal Entry</button>
+          </div>
+          <section class="table-section">
+            <div class="table-header">
+              <h2 class="table-title">سجل القيود اليومية والدفتر العام</h2>
+            </div>
+            <div class="table-wrapper">
+              <table class="orders-table">
+                <thead>
+                  <tr>
+                    <th>رقم القيد</th>
+                    <th>البيان / تفصيل القيد</th>
+                    <th>التاريخ</th>
+                    <th>إجمالي المدين</th>
+                    <th>إجمالي الدائن</th>
+                    <th>الفرق (المدين - الدائن)</th>
+                    <th>المشرف</th>
+                  </tr>
+                </thead>
+                <tbody id="journal-entries-table-body">
+                  <!-- Dynamically Rendered -->
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <!-- Add Journal Entry Page -->
+        <div id="add-entry-page" class="page-section" style="display: none;">
+          <div class="page-header" style="margin-bottom: 2rem;">
+            <div style="display: flex; align-items: center; gap: 1rem;">
+              <button class="btn-secondary" onclick="document.querySelectorAll('.page-section').forEach(p=>p.style.display='none'); document.getElementById('journal-entries-page').style.display='block';" style="padding: 0.5rem; border-radius: 50%; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 20px; height: 20px;"><polyline points="15 18 9 12 15 6"></polyline></svg>
+              </button>
+              <div>
+                <h2 data-i18n="menu_add_journal_entry">أضف قيد يومية جديد</h2>
+                <p style="color: var(--text-muted); font-size: 0.95rem;">إنشاء قيد محاسبي مزدوج (مدين / دائن) متوازن بالكامل.</p>
+              </div>
+            </div>
+          </div>
+          
+          <section class="table-section" style="padding: 2.25rem;">
+            <form id="journal-entry-form" onsubmit="event.preventDefault();" style="display: flex; flex-direction: column; gap: 2rem;">
+              <div class="form-row">
+                <div class="form-group" style="display:flex; flex-direction:column; gap:0.5rem;">
+                  <label>تاريخ القيد</label>
+                  <input type="date" id="je-date" style="width: 100%; padding:0.8rem; background:var(--bg-body); border:1px solid var(--border-color); color:var(--text-main); border-radius:var(--radius-sm);">
+                </div>
+                <div class="form-group" style="display:flex; flex-direction:column; gap:0.5rem;">
+                  <label>وصف القيد / البيان</label>
+                  <input type="text" id="je-description" placeholder="مثال: إثبات فاتورة سداد الإيجار الشهري..." style="width: 100%; padding:0.8rem; background:var(--bg-body); border:1px solid var(--border-color); color:var(--text-main); border-radius:var(--radius-sm);">
+                </div>
+              </div>
+              
+              <div style="border-top:1px solid var(--border-color); padding-top:1.5rem;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                  <h4 style="font-weight:700;">خطوط القيود المزدوجة</h4>
+                  <button class="btn-secondary" id="je-add-row-btn" style="border: 1px solid var(--primary); color: var(--primary);">+ إضافة سطر قيد</button>
+                </div>
+                
+                <table class="orders-table">
+                  <thead>
+                    <tr>
+                      <th style="width:40%;">الحساب المالي</th>
+                      <th style="width:25%;">المبلغ المدين (Debit)</th>
+                      <th style="width:25%;">المبلغ الدائن (Credit)</th>
+                      <th style="width:10%;"></th>
+                    </tr>
+                  </thead>
+                  <tbody id="je-rows-body">
+                    <!-- Lines rendered dynamically -->
+                  </tbody>
+                </table>
+              </div>
+
+              <div style="display: flex; justify-content: flex-end; align-items: center; gap: 3rem; border-top: 1px solid var(--border-color); padding-top: 1.5rem;">
+                <div style="font-size:1.1rem; font-weight:700; color:var(--text-main);">
+                  <span>إجمالي المدين: </span><span id="je-total-debit" style="color:var(--primary);">0.00</span>
+                </div>
+                <div style="font-size:1.1rem; font-weight:700; color:var(--text-main);">
+                  <span>إجمالي الدائن: </span><span id="je-total-credit" style="color:var(--primary);">0.00</span>
+                </div>
+              </div>
+              
+              <button class="btn-primary" id="je-save-btn" style="padding:1rem 3rem; align-self:flex-end; font-weight:800; font-size:1.1rem;">ترحيل القيد لدفتر الأستاذ</button>
+            </form>
+          </section>
+        </div>
+
+        <!-- Chart of Accounts Page -->
+        <div id="chart-of-accounts-page" class="page-section" style="display: none;">
+          <div class="page-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+            <h2 data-i18n="menu_chart_of_accounts">Chart of Accounts</h2>
+            <button class="btn-primary" id="add-chart-account-btn">إضافة حساب مالي جديد</button>
+          </div>
+          <section class="table-section">
+            <div class="table-header">
+              <h2 class="table-title">شجرة الحسابات المالية ودليل الأستاذ العام</h2>
+            </div>
+            <div class="table-wrapper">
+              <table class="orders-table">
+                <thead>
+                  <tr>
+                    <th>رمز الحساب</th>
+                    <th>اسم الحساب</th>
+                    <th>نوع الحساب (أصول/خصوم/مصاريف)</th>
+                    <th>الحساب الرئيسي</th>
+                    <th>الرصيد المالي الحالي</th>
+                    <th>الحالة</th>
+                  </tr>
+                </thead>
+                <tbody id="chart-of-accounts-table-body">
+                  <!-- Dynamically Rendered -->
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <!-- Cost Centers Page -->
+        <div id="cost-centers-page" class="page-section" style="display: none;">
+          <div class="page-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+            <h2 data-i18n="menu_cost_centers">Cost Centers</h2>
+            <button class="btn-primary" id="add-cost-center-btn">إضافة مركز تكلفة جديد</button>
+          </div>
+          <section class="table-section">
+            <div class="table-header">
+              <h2 class="table-title">مراكز التكلفة وتحليل توزيع النفقات</h2>
+            </div>
+            <div class="table-wrapper">
+              <table class="orders-table">
+                <thead>
+                  <tr>
+                    <th>رمز المركز</th>
+                    <th>اسم مركز التكلفة</th>
+                    <th>المشرف</th>
+                    <th>الميزانية المخصصة</th>
+                    <th>النفقات المسجلة</th>
+                    <th>الحالة</th>
+                  </tr>
+                </thead>
+                <tbody id="cost-centers-table-body">
+                  <!-- Dynamically Rendered -->
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <!-- Assets Page -->
+        <div id="assets-page" class="page-section" style="display: none;">
+          <div class="page-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+            <h2 data-i18n="menu_assets">Assets</h2>
+            <button class="btn-primary" id="add-asset-btn">إضافة أصل رأسمالي جديد</button>
+          </div>
+          <section class="table-section">
+            <div class="table-header">
+              <h2 class="table-title">إدارة الأصول الثابتة وإهلاك رأس المال</h2>
+            </div>
+            <div class="table-wrapper">
+              <table class="orders-table">
+                <thead>
+                  <tr>
+                    <th>اسم الأصل</th>
+                    <th>تاريخ الشراء</th>
+                    <th>تكلفة الاقتناء الأصلية</th>
+                    <th>طريقة الإهلاك</th>
+                    <th>نسبة الإهلاك السنوية</th>
+                    <th>القيمة الدفترية الحالية</th>
+                  </tr>
+                </thead>
+                <tbody id="assets-table-body">
+                  <!-- Dynamically Rendered -->
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <!-- General Accounts Settings Page -->
+        <div id="general-accounts-settings-page" class="page-section" style="display: none;">
+          <div class="page-header" style="margin-bottom: 2rem;">
+            <h2 data-i18n="menu_general_accounts_settings">Accounts Settings</h2>
+          </div>
+          <section class="table-section" style="padding: 2.25rem;">
+            <h3 style="margin-bottom: 1.5rem; font-weight: 700;">إعدادات الحسابات العامة والمعايير المحاسبية</h3>
+            <form class="modal-form" style="padding: 0; gap: 1.5rem;" onsubmit="event.preventDefault();">
+              <div class="form-row">
+                <div class="form-group">
+                  <label>نظام التقييم المحاسبي المتبع</label>
+                  <select id="setting-accounting-method">
+                    <option value="accrual" selected>مبدأ الاستحقاق المحاسبي (Accrual Basis)</option>
+                    <option value="cash">المبدأ النقدي (Cash Basis)</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>مستوى دقة التقريب العشري في القيود</label>
+                  <input type="number" id="setting-decimal-precision" value="2" placeholder="2">
+                </div>
+              </div>
+              <button class="btn-primary" id="save-accounting-settings-btn" style="padding: 0.8rem 2rem; align-self: flex-start;">حفظ الإعدادات الحسابية</button>
+            </form>
+          </section>
+        </div>
+
+
+        <!-- ==========================================
+             Employees Module Extended Pages
+             ========================================== -->
+
+        <!-- Employee Roles Page -->
+        <div id="employee-roles-page" class="page-section" style="display: none;">
+          <div class="page-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+            <h2 data-i18n="menu_employee_roles">Roles Management</h2>
+            <button class="btn-primary" id="add-role-btn">إضافة مسمى وظيفي وصلاحية جديدة</button>
+          </div>
+          <section class="table-section">
+            <div class="table-header">
+              <h2 class="table-title">مستويات الصلاحيات والأدوار المتاحة للنظام</h2>
+            </div>
+            <div class="table-wrapper">
+              <table class="orders-table">
+                <thead>
+                  <tr>
+                    <th>اسم الدور الصلاحي</th>
+                    <th>عدد الموظفين المنسوبين</th>
+                    <th>أبرز الصلاحيات المخولة</th>
+                    <th>الحالة</th>
+                  </tr>
+                </thead>
+                <tbody id="employee-roles-table-body">
+                  <!-- Dynamically Rendered -->
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <!-- Employees Settings Page -->
+        <div id="employees-settings-page" class="page-section" style="display: none;">
+          <div class="page-header" style="margin-bottom: 2rem;">
+            <h2 data-i18n="menu_employees_settings">Employees Settings</h2>
+          </div>
+          <section class="table-section" style="padding: 2.25rem;">
+            <h3 style="margin-bottom: 1.5rem; font-weight: 700;">إعدادات لوائح شؤون الموظفين والرواتب</h3>
+            <form class="modal-form" style="padding: 0; gap: 1.5rem;" onsubmit="event.preventDefault();">
+              <div class="form-row">
+                <div class="form-group">
+                  <label>ساعات العمل اليومية الافتراضية</label>
+                  <input type="number" id="setting-work-hours" value="8" placeholder="8">
+                </div>
+                <div class="form-group">
+                  <label>يوم صرف الرواتب الشهري المعتمد</label>
+                  <input type="number" id="setting-salary-day" value="25" placeholder="25">
+                </div>
+              </div>
+              <button class="btn-primary" id="save-employees-settings-btn" style="padding: 0.8rem 2rem; align-self: flex-start;">حفظ إعدادات الموظفين</button>
+            </form>
+          </section>
+        </div>
+
+
+        <!-- ==========================================
+             Reports Module Pages
+             ========================================== -->
+
+        <!-- Sales Reports Page -->
+        <div id="sales-reports-page" class="page-section" style="display: none;">
+          <div class="page-header" style="margin-bottom: 2rem;">
+            <h2 data-i18n="menu_sales_reports">Sales Reports</h2>
+          </div>
+          <section class="charts-grid">
+            <div class="chart-card" style="grid-column: 1 / -1;">
+              <div class="chart-card-header">
+                <h3 class="chart-title">مخطط المبيعات الشهري ومقارنة الفواتير</h3>
+              </div>
+              <div class="chart-body" style="height: 350px;">
+                <canvas id="salesReportChart"></canvas>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- Purchase Reports Page -->
+        <div id="purchase-reports-page" class="page-section" style="display: none;">
+          <div class="page-header" style="margin-bottom: 2rem;">
+            <h2 data-i18n="menu_purchase_reports">Purchase Reports</h2>
+          </div>
+          <section class="charts-grid">
+            <div class="chart-card" style="grid-column: 1 / -1;">
+              <div class="chart-card-header">
+                <h3 class="chart-title">أداء المشتريات وتوريد المواد للمخازن</h3>
+              </div>
+              <div class="chart-body" style="height: 350px;">
+                <canvas id="purchasesReportChart"></canvas>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- General Accounts Reports Page -->
+        <div id="general-accounts-reports-page" class="page-section" style="display: none;">
+          <div class="page-header" style="margin-bottom: 2rem;">
+            <h2 data-i18n="menu_general_accounts_reports">General Accounts Reports</h2>
+          </div>
+          <section class="table-section" style="padding:2.25rem;">
+            <h3 style="margin-bottom: 1.5rem; font-weight:700;">ميزان المراجعة وقائمة الدخل (الربح والخسارة)</h3>
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:2rem;">
+              <div style="background:var(--bg-body); padding:2rem; border-radius:var(--radius-md); border:1px solid var(--border-color);">
+                <h4 style="font-weight:800; color:var(--primary); margin-bottom:1.5rem;">قائمة الأرباح والخسائر التقديرية</h4>
+                <div style="display:flex; justify-content:space-between; margin-bottom:1rem; border-bottom: 1px solid var(--border-color); padding-bottom:0.5rem;">
+                  <span>إجمالي إيراد المبيعات:</span>
+                  <span style="font-weight:700; color:var(--text-main);" id="rep-income-sales">SAR 0.00</span>
+                </div>
+                <div style="display:flex; justify-content:space-between; margin-bottom:1rem; border-bottom: 1px solid var(--border-color); padding-bottom:0.5rem;">
+                  <span>إجمالي تكلفة المشتريات:</span>
+                  <span style="font-weight:700; color:var(--text-main);" id="rep-income-purchases">SAR 0.00</span>
+                </div>
+                <div style="display:flex; justify-content:space-between; margin-bottom:1rem; border-bottom: 1px solid var(--border-color); padding-bottom:0.5rem;">
+                  <span>إجمالي المصروفات والنفقات:</span>
+                  <span style="font-weight:700; color:var(--text-main);" id="rep-income-expenses">SAR 0.00</span>
+                </div>
+                <div style="display:flex; justify-content:space-between; font-weight:800; font-size:1.15rem; margin-top:2rem;">
+                  <span>صافي الدخل المالي:</span>
+                  <span id="rep-income-net" style="color:#10b981;">SAR 0.00</span>
+                </div>
+              </div>
+              <div style="display:flex; flex-direction:column; justify-content:center; align-items:center; background:var(--bg-body); padding:2rem; border-radius:var(--radius-md); border:1px solid var(--border-color);">
+                <h4 style="font-weight:800; margin-bottom:1.5rem;">توزيع النفقات الرأسمالية</h4>
+                <div style="width:200px; height:200px;">
+                  <canvas id="accountsReportPie"></canvas>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- Customer Reports Page -->
+        <div id="customer-reports-page" class="page-section" style="display: none;">
+          <div class="page-header" style="margin-bottom: 2rem;">
+            <h2 data-i18n="menu_customer_reports">Customer Reports</h2>
+          </div>
+          <section class="table-section">
+            <div class="table-header">
+              <h2 class="table-title">تقرير ولاء العملاء وأعلى المشترين تعاملاً</h2>
+            </div>
+            <div class="table-wrapper">
+              <table class="orders-table">
+                <thead>
+                  <tr>
+                    <th>اسم العميل</th>
+                    <th>رقم الجوال</th>
+                    <th>عدد الفواتير الصادرة</th>
+                    <th>إجمالي مساهمة المشتريات</th>
+                    <th>آخر تعامل</th>
+                  </tr>
+                </thead>
+                <tbody id="customer-reports-table-body">
+                  <!-- Dynamically Rendered -->
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <!-- Inventory Reports Page -->
+        <div id="inventory-reports-page" class="page-section" style="display: none;">
+          <div class="page-header" style="margin-bottom: 2rem;">
+            <h2 data-i18n="menu_inventory_reports">Inventory Reports</h2>
+          </div>
+          <section class="charts-grid">
+            <div class="chart-card" style="grid-column: 1 / -1;">
+              <div class="chart-card-header">
+                <h3 class="chart-title">حالة مستويات المخزون للمواد والخدمات في الفروع</h3>
+              </div>
+              <div class="chart-body" style="height: 350px;">
+                <canvas id="inventoryReportChart"></canvas>
+              </div>
+            </div>
+          </section>
+        </div>
+
       </main>
     </div>
   </div>
@@ -2060,54 +3774,78 @@
   
   <!-- Add Product Modal -->
   <div class="modal-overlay" id="product-modal">
-    <div class="modal-container">
+    <div class="modal-container" style="max-width: 600px;">
       <div class="modal-header">
-        <h2 class="modal-title">Add New Product</h2>
+        <h2 class="modal-title">Add / Edit Product</h2>
         <button class="close-modal-btn modal-close-btn" id="close-product-modal">&times;</button>
       </div>
       <form class="modal-form" id="product-form">
+        <input type="hidden" id="prod-id">
         <div class="form-group">
           <label for="prod-name">Product Name</label>
           <input type="text" id="prod-name" required placeholder="e.g. Wireless Headphones">
         </div>
         <div class="form-row">
           <div class="form-group">
-            <label for="prod-price">Price ($)</label>
-            <input type="number" id="prod-price" min="0" step="0.01" required placeholder="0.00">
+            <label for="prod-sku">SKU / Barcode</label>
+            <input type="text" id="prod-sku" placeholder="e.g. WH-1234">
           </div>
           <div class="form-group">
-            <label for="prod-qty">Available Quantity</label>
-            <input type="number" id="prod-qty" min="0" required placeholder="100">
+            <label for="prod-category">Category</label>
+            <select id="prod-category" required>
+              <option value="" disabled selected>Select category</option>
+              <option value="electronics">Electronics</option>
+              <option value="clothing">Clothing</option>
+              <option value="home">Home & Kitchen</option>
+              <option value="sports">Sports & Outdoors</option>
+            </select>
           </div>
         </div>
-        <div class="form-group">
-          <label for="prod-category">Category</label>
-          <select id="prod-category" required>
-            <option value="" disabled selected>Select category</option>
-            <option value="electronics">Electronics</option>
-            <option value="clothing">Clothing</option>
-            <option value="home">Home & Kitchen</option>
-            <option value="sports">Sports & Outdoors</option>
-          </select>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="prod-cost">Cost Price ($)</label>
+            <input type="number" id="prod-cost" min="0" step="0.01" placeholder="0.00">
+          </div>
+          <div class="form-group">
+            <label for="prod-price">Selling Price ($)</label>
+            <input type="number" id="prod-price" min="0" step="0.01" required placeholder="0.00">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="prod-qty">Available Stock</label>
+            <input type="number" id="prod-qty" min="0" required placeholder="100">
+          </div>
+          <div class="form-group">
+            <label for="prod-status">Status</label>
+            <select id="prod-status" required>
+              <option value="Active" selected>Active</option>
+              <option value="Draft">Draft</option>
+              <option value="Out of Stock">Out of Stock</option>
+            </select>
+          </div>
         </div>
         <div class="form-group">
           <label>Product Image</label>
-          <div class="image-upload-wrapper">
+          <div class="image-upload-wrapper" style="border: 2px dashed var(--border-color); padding: 1.5rem; text-align: center; border-radius: var(--radius-md); background: var(--bg-body); cursor: pointer;" onclick="document.getElementById('prod-image').click()">
             <input type="file" id="prod-image" accept="image/*" class="file-input" hidden>
-            <label for="prod-image" class="file-upload-label">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <div id="prod-image-preview" style="margin-bottom: 1rem; display: none;">
+                <img src="" style="max-height: 100px; border-radius: var(--radius-sm);">
+            </div>
+            <label class="file-upload-label" style="display: flex; flex-direction: column; align-items: center; gap: 0.5rem; color: var(--text-muted);">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 32px; height: 32px; color: var(--primary);">
                 <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
                 <circle cx="8.5" cy="8.5" r="1.5"></circle>
                 <polyline points="21 15 16 10 5 21"></polyline>
               </svg>
               <span>Choose Image or Drag & Drop</span>
-              <span class="file-size-limit">Max size: 5MB</span>
+              <span class="file-size-limit" style="font-size: 0.8rem;">Max size: 5MB</span>
             </label>
           </div>
         </div>
         <div class="modal-actions">
           <button type="button" class="btn-secondary close-modal-btn" id="cancel-product-btn">Cancel</button>
-          <button type="submit" class="btn-primary">Add Product</button>
+          <button type="submit" class="btn-primary">Save Product</button>
         </div>
       </form>
     </div>
@@ -2193,16 +3931,58 @@
     </div>
   </div>
 
+  <!-- Add User Modal -->
+  <div class="modal-overlay" id="user-modal">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h2 class="modal-title" data-i18n="add_new_user">Add New User</h2>
+        <button class="close-modal-btn modal-close-btn" id="close-user-modal">&times;</button>
+      </div>
+      <form class="modal-form" id="user-form">
+        <div class="form-group">
+          <label for="new-user-name">الاسم الكامل / Full Name</label>
+          <input type="text" id="new-user-name" required placeholder="e.g. Salah Khaled">
+        </div>
+        <div class="form-group">
+          <label for="new-user-username">اسم المستخدم / Username</label>
+          <input type="text" id="new-user-username" required placeholder="e.g. salah_admin">
+        </div>
+        <div class="form-group">
+          <label for="new-user-email">البريد الإلكتروني / Email Address</label>
+          <input type="email" id="new-user-email" required placeholder="e.g. salah@example.com">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="new-user-role">الصلاحية / Role</label>
+            <select id="new-user-role" required>
+              <option value="User" selected>User</option>
+              <option value="Admin">Admin</option>
+              <option value="Super Admin">Super Admin</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="new-user-password">كلمة المرور / Password</label>
+            <input type="password" id="new-user-password" required placeholder="••••••••" minlength="6">
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary close-modal-btn" id="cancel-user-btn">Cancel</button>
+          <button type="submit" class="btn-primary">Create User</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/themes/dark.css"> <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
-<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="supabase-config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
   <script src="db-service.js"></script>
   <script src="app-config.js"></script>
   <script src="i18n.js"></script>
   <script src="main.js"></script>  
   <script src="invoices.js"></script>  
+  <script src="sales.js"></script>  
 </body>
 </html>

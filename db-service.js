@@ -9,61 +9,45 @@ const DbService = {
   async login(identifier, password) {
     if (supabaseClient) {
       try {
-        // Option A: Real Supabase Auth (for standard setups)
         const { data, error } = await supabaseClient.auth.signInWithPassword({
-          email: identifier, // assuming identifier is email
+          email: identifier,
           password: password
         });
         
-        if (!error && data.user) {
-          const profile = {
-            name: data.user.user_metadata?.name || data.user.email.split('@')[0],
-            username: data.user.user_metadata?.username || data.user.email.split('@')[0],
-            email: data.user.email,
-            isSupabase: true
-          };
-          localStorage.setItem('currentUser', JSON.stringify(profile));
-          return { success: true, user: profile };
+        if (error) {
+          return { success: false, error: error.message };
         }
-        
-        // Option B: Fallback to querying custom 'users' table if Auth is configured differently
-        const { data: userData, error: userError } = await supabaseClient
-          .from('users')
-          .select('*')
-          .or(`email.eq.${identifier},username.eq.${identifier}`)
-          .eq('password', password)
-          .single();
-          
-        if (!userError && userData) {
-          const profile = {
-            name: userData.name,
-            username: userData.username,
-            email: userData.email,
-            isSupabase: true
-          };
+
+        if (data && data.user) {
+          // Fetch user's profile and check status/role
+          const { data: profile, error: profileError } = await supabaseClient
+            .from('profiles')
+            .select('*')
+            .eq('id', data.user.id)
+            .single();
+
+          if (profileError || !profile) {
+            return { success: false, error: 'فشل في تحميل بيانات الصلاحيات والمستخدم.' };
+          }
+
+          if (profile.is_active === false) {
+            await supabaseClient.auth.signOut();
+            return { success: false, error: 'تم تعطيل هذا الحساب بواسطة مدير النظام.' };
+          }
+
           localStorage.setItem('currentUser', JSON.stringify(profile));
           return { success: true, user: profile };
         }
       } catch (err) {
-        // Silent fallback to local storage
+        return { success: false, error: err.message || 'حدث خطأ في الاتصال بقاعدة البيانات.' };
       }
     }
-    
-    // Fallback: Local Storage login
-    const usersDB = JSON.parse(localStorage.getItem('usersDB')) || [];
-    const localUser = usersDB.find(u => (u.email === identifier || u.username === identifier) && u.password === password);
-    if (localUser) {
-      const profile = { name: localUser.name, username: localUser.username, email: localUser.email };
-      localStorage.setItem('currentUser', JSON.stringify(profile));
-      return { success: true, user: profile };
-    }
-    return { success: false, error: 'Invalid credentials' };
+    return { success: false, error: 'الاتصال بقاعدة بيانات Supabase غير مهيأ.' };
   },
 
   async register(name, username, email, password) {
     if (supabaseClient) {
       try {
-        // Option A: Real Supabase Auth Sign Up
         const { data, error } = await supabaseClient.auth.signUp({
           email: email,
           password: password,
@@ -72,47 +56,40 @@ const DbService = {
           }
         });
 
-        if (!error && data.user) {
-          // Sync profile details to a custom profiles table if it exists
-          await supabaseClient.from('profiles').upsert({
+        if (error) {
+          return { success: false, error: error.message };
+        }
+
+        if (data && data.user) {
+          // Sync profile fields if trigger didn't catch everything or needs update
+          const { error: upsertError } = await supabaseClient.from('profiles').upsert({
             id: data.user.id,
             name: name,
             username: username,
             email: email
           });
-          
-          const profile = { name, username, email, isSupabase: true };
-          localStorage.setItem('currentUser', JSON.stringify(profile));
-          return { success: true, user: profile };
-        }
 
-        // Option B: Fallback to custom 'users' table
-        const { error: insertError } = await supabaseClient
-          .from('users')
-          .insert([{ name, username, email, password }]);
+          if (upsertError) {
+            console.error("Profile sync error on registration:", upsertError);
+          }
+
+          // Fetch the final profile created
+          const { data: profile } = await supabaseClient
+            .from('profiles')
+            .select('*')
+            .eq('id', data.user.id)
+            .single();
+
+          const finalProfile = profile || { name, username, email, role: 'User', is_active: true };
           
-        if (!insertError) {
-          const profile = { name, username, email, isSupabase: true };
-          localStorage.setItem('currentUser', JSON.stringify(profile));
-          return { success: true, user: profile };
+          localStorage.setItem('currentUser', JSON.stringify(finalProfile));
+          return { success: true, user: finalProfile };
         }
       } catch (err) {
-        // Silent fallback to local storage
+        return { success: false, error: err.message || 'حدث خطأ أثناء التسجيل.' };
       }
     }
-
-    // Fallback: Local Storage registration
-    const usersDB = JSON.parse(localStorage.getItem('usersDB')) || [];
-    if (usersDB.some(u => u.email === email || u.username === username)) {
-      return { success: false, error: 'User already exists' };
-    }
-    const newUser = { name, username, email, password };
-    usersDB.push(newUser);
-    localStorage.setItem('usersDB', JSON.stringify(usersDB));
-    
-    const profile = { name, username, email };
-    localStorage.setItem('currentUser', JSON.stringify(profile));
-    return { success: true, user: profile };
+    return { success: false, error: 'الاتصال بقاعدة بيانات Supabase غير مهيأ.' };
   },
 
   async getProfile(email) {
@@ -212,32 +189,31 @@ const DbService = {
   // ==========================================
   
   async getInvoices() {
-    if (supabaseClient) {
+    if (!supabaseClient) return [];
+    try {
       const { data, error } = await supabaseClient
         .from('invoices')
         .select('*')
         .order('created_at', { ascending: false });
       if (!error) return data;
+      console.error("Error fetching invoices:", error);
+    } catch (err) {
+      console.error("Invoices fetch exception:", err);
     }
-    return JSON.parse(localStorage.getItem('my_invoices')) || [];
+    return [];
   },
 
   async saveInvoice(invoice) {
-    if (supabaseClient) {
-      const { data, error } = await supabaseClient
+    if (!supabaseClient) return { success: false, error: 'Supabase client not initialized' };
+    try {
+      const { error } = await supabaseClient
         .from('invoices')
         .upsert([invoice]);
       if (!error) return { success: true };
+      return { success: false, error };
+    } catch (err) {
+      return { success: false, error: err };
     }
-    const invoices = JSON.parse(localStorage.getItem('my_invoices')) || [];
-    const index = invoices.findIndex(i => i.id === invoice.id);
-    if (index >= 0) {
-      invoices[index] = invoice;
-    } else {
-      invoices.push(invoice);
-    }
-    localStorage.setItem('my_invoices', JSON.stringify(invoices));
-    return { success: true };
   },
 
   // ==========================================
@@ -245,32 +221,31 @@ const DbService = {
   // ==========================================
   
   async getOrders() {
-    if (supabaseClient) {
+    if (!supabaseClient) return [];
+    try {
       const { data, error } = await supabaseClient
         .from('orders')
         .select('*')
         .order('date', { ascending: false });
       if (!error) return data;
+      console.error("Error fetching orders:", error);
+    } catch (err) {
+      console.error("Orders fetch exception:", err);
     }
-    return JSON.parse(localStorage.getItem('my_orders')) || [];
+    return [];
   },
 
   async saveOrder(order) {
-    if (supabaseClient) {
+    if (!supabaseClient) return { success: false, error: 'Supabase client not initialized' };
+    try {
       const { error } = await supabaseClient
         .from('orders')
         .upsert([order]);
       if (!error) return { success: true };
+      return { success: false, error };
+    } catch (err) {
+      return { success: false, error: err };
     }
-    const orders = JSON.parse(localStorage.getItem('my_orders')) || [];
-    const index = orders.findIndex(o => o.id === order.id);
-    if (index >= 0) {
-      orders[index] = order;
-    } else {
-      orders.push(order);
-    }
-    localStorage.setItem('my_orders', JSON.stringify(orders));
-    return { success: true };
   },
 
   // ==========================================
@@ -278,31 +253,30 @@ const DbService = {
   // ==========================================
   
   async getProducts() {
-    if (supabaseClient) {
+    if (!supabaseClient) return [];
+    try {
       const { data, error } = await supabaseClient
         .from('products')
         .select('*');
       if (!error) return data;
+      console.error("Error fetching products:", error);
+    } catch (err) {
+      console.error("Products fetch exception:", err);
     }
-    return JSON.parse(localStorage.getItem('my_products')) || [];
+    return [];
   },
 
   async saveProduct(product) {
-    if (supabaseClient) {
+    if (!supabaseClient) return { success: false, error: 'Supabase client not initialized' };
+    try {
       const { error } = await supabaseClient
         .from('products')
         .upsert([product]);
       if (!error) return { success: true };
+      return { success: false, error };
+    } catch (err) {
+      return { success: false, error: err };
     }
-    const products = JSON.parse(localStorage.getItem('my_products')) || [];
-    const index = products.findIndex(p => p.id === product.id);
-    if (index >= 0) {
-      products[index] = product;
-    } else {
-      products.push(product);
-    }
-    localStorage.setItem('my_products', JSON.stringify(products));
-    return { success: true };
   },
 
   // ==========================================
@@ -310,31 +284,173 @@ const DbService = {
   // ==========================================
   
   async getCoupons() {
-    if (supabaseClient) {
+    if (!supabaseClient) return [];
+    try {
       const { data, error } = await supabaseClient
         .from('coupons')
         .select('*')
         .order('created_at', { ascending: false });
       if (!error) return data;
+      console.error("Error fetching coupons:", error);
+    } catch (err) {
+      console.error("Coupons fetch exception:", err);
     }
-    return JSON.parse(localStorage.getItem('my_coupons')) || [];
+    return [];
   },
 
   async saveCoupon(coupon) {
-    if (supabaseClient) {
+    if (!supabaseClient) return { success: false, error: 'Supabase client not initialized' };
+    try {
       const { error } = await supabaseClient
         .from('coupons')
         .upsert([coupon]);
       if (!error) return { success: true };
+      return { success: false, error };
+    } catch (err) {
+      return { success: false, error: err };
     }
-    const coupons = JSON.parse(localStorage.getItem('my_coupons')) || [];
-    const index = coupons.findIndex(c => c.id === coupon.id || c.code === coupon.code);
-    if (index >= 0) {
-      coupons[index] = coupon;
-    } else {
-      coupons.push(coupon);
+  },
+
+  // ==========================================
+  // Customers Operations
+  // ==========================================
+  
+  async getCustomers() {
+    if (!supabaseClient) return [];
+    try {
+      const { data, error } = await supabaseClient
+        .from('customers')
+        .select('*')
+        .order('created_at', { ascending: false });
+      if (!error) return data;
+      console.error("Error fetching customers:", error);
+    } catch (err) {
+      console.error("Customers fetch exception:", err);
     }
-    localStorage.setItem('my_coupons', JSON.stringify(coupons));
-    return { success: true };
+    return [];
+  },
+
+  async saveCustomer(customer) {
+    if (!supabaseClient) return { success: false, error: 'Supabase client not initialized' };
+    try {
+      const { data, error } = await supabaseClient
+        .from('customers')
+        .upsert([customer])
+        .select();
+      if (!error) return { success: true, data: data[0] };
+      return { success: false, error };
+    } catch (err) {
+      return { success: false, error: err };
+    }
+  },
+
+  // ==========================================
+  // Realtime Subscriptions
+  // ==========================================
+
+  setupRealtimeSubscriptions(callback) {
+    if (!supabaseClient) return null;
+    
+    // Subscribe to orders and invoices changes
+    const channel = supabaseClient.channel('dashboard-metrics')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, payload => {
+        if (callback) callback('orders', payload);
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'invoices' }, payload => {
+        if (callback) callback('invoices', payload);
+      })
+      .subscribe();
+      
+    return channel;
+  },
+
+  // ==========================================
+  // Super Admin - User Management operations
+  // ==========================================
+  async getAllProfiles() {
+    if (supabaseClient) {
+      try {
+        const { data, error } = await supabaseClient
+          .from('profiles')
+          .select('*')
+          .order('name', { ascending: true });
+        if (!error) return data;
+        console.error("Error fetching profiles:", error);
+      } catch (err) {
+        console.error("Profiles fetch exception:", err);
+      }
+    }
+    return [];
+  },
+
+  async updateUserRole(id, role) {
+    if (supabaseClient) {
+      try {
+        const { error } = await supabaseClient
+          .from('profiles')
+          .update({ role })
+          .eq('id', id);
+        return { success: !error, error };
+      } catch (err) {
+        return { success: false, error: err };
+      }
+    }
+    return { success: false, error: 'Supabase client not initialized' };
+  },
+
+  async updateUserStatus(id, isActive) {
+    if (supabaseClient) {
+      try {
+        const { error } = await supabaseClient
+          .from('profiles')
+          .update({ is_active: isActive })
+          .eq('id', id);
+        return { success: !error, error };
+      } catch (err) {
+        return { success: false, error: err };
+      }
+    }
+    return { success: false, error: 'Supabase client not initialized' };
+  },
+
+  async adminCreateUser(name, username, email, password, role) {
+    if (supabaseClient) {
+      try {
+        const creds = SupabaseConfig.getCredentials();
+        // Create temporary client without persisting session to avoid signing out the current admin
+        const tempClient = supabase.createClient(creds.url, creds.anonKey, {
+          auth: { persistSession: false }
+        });
+
+        const { data, error } = await tempClient.auth.signUp({
+          email: email,
+          password: password,
+          options: {
+            data: { name: name, username: username }
+          }
+        });
+
+        if (error) {
+          return { success: false, error: error.message };
+        }
+
+        if (data && data.user) {
+          // Update the role in profiles table (since trigger handle_new_user creates it as default 'User')
+          const { error: updateError } = await supabaseClient
+            .from('profiles')
+            .update({ role: role })
+            .eq('id', data.user.id);
+
+          if (updateError) {
+            console.error("Error setting custom role on admin creation:", updateError);
+          }
+
+          return { success: true, user: data.user };
+        }
+      } catch (err) {
+        return { success: false, error: err.message || 'حدث خطأ أثناء إنشاء الحساب.' };
+      }
+    }
+    return { success: false, error: 'الاتصال بقاعدة بيانات Supabase غير مهيأ.' };
   }
 };

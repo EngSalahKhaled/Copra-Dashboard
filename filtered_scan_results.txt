@@ -1,0 +1,228 @@
+Filtered down to 185 occurrences in target files.
+
+=== File: app/(dashboard)/finance/accounts/page.tsx (10 occurrences) ===
+  Line 44: [.map(]  const adapted = (data || []).map((a: any) => ({
+  Line 50: [.localeCompare(]  })).sort((a, b) => (a.code || '').localeCompare(b.code || ''));
+  Line 220: [.filter(]  const filtered = accounts.filter(a =>
+  Line 221: [.toLowerCase(]  (a.name || '').toLowerCase().includes(search.toLowerCase()) ||
+  Line 221: [.includes(]  (a.name || '').toLowerCase().includes(search.toLowerCase()) ||
+  Line 222: [.toLowerCase(]  (a.code || '').toLowerCase().includes(search.toLowerCase()) ||
+  Line 222: [.includes(]  (a.code || '').toLowerCase().includes(search.toLowerCase()) ||
+  Line 223: [.toLowerCase(]  (a.type || '').toLowerCase().includes(search.toLowerCase())
+  Line 223: [.includes(]  (a.type || '').toLowerCase().includes(search.toLowerCase())
+  Line 271: [.map(]  filtered.map((a) => (
+
+=== File: app/(dashboard)/inventory/products/page.tsx (17 occurrences) ===
+  Line 63: [.filter(]  data = data.filter(p => p.category === categoryFilter);
+  Line 70: [.localeCompare(]  return timeB.localeCompare(timeA);
+  Line 73: [.map(]  const adapted = (data || []).map((p: any) => ({
+  Line 201: [.filter(]  const filtered = products.filter(p =>
+  Line 202: [.toLowerCase(]  p.name.toLowerCase().includes(search.toLowerCase()) ||
+  Line 202: [.includes(]  p.name.toLowerCase().includes(search.toLowerCase()) ||
+  Line 203: [.toLowerCase(]  p.sku.toLowerCase().includes(search.toLowerCase()) ||
+  Line 203: [.includes(]  p.sku.toLowerCase().includes(search.toLowerCase()) ||
+  Line 204: [.toLowerCase(]  p.category.toLowerCase().includes(search.toLowerCase())
+  Line 204: [.includes(]  p.category.toLowerCase().includes(search.toLowerCase())
+  Line 208: [.map(]  const categories = Array.from(new Set(products.map(p => p.category)));
+  Line 251: [.map(]  {categories.map((c, idx) => (
+  Line 287: [.map(]  filtered.map((p) => {
+  Line 292: [.split(]  const avatarText = p.name.split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase();
+  Line 292: [.toUpperCase(]  const avatarText = p.name.split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase();
+  Line 292: [.substring(]  const avatarText = p.name.split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase();
+  Line 292: [.map(]  const avatarText = p.name.split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase();
+
+=== File: app/(dashboard)/inventory/warehouses/page.tsx (7 occurrences) ===
+  Line 47: [.map(]  const adapted = (data || []).map((w: any) => ({
+  Line 156: [.filter(]  const filtered = warehouses.filter(w =>
+  Line 157: [.toLowerCase(]  w.name.toLowerCase().includes(search.toLowerCase()) ||
+  Line 157: [.includes(]  w.name.toLowerCase().includes(search.toLowerCase()) ||
+  Line 158: [.toLowerCase(]  w.location.toLowerCase().includes(search.toLowerCase())
+  Line 158: [.includes(]  w.location.toLowerCase().includes(search.toLowerCase())
+  Line 206: [.map(]  filtered.map((w) => (
+
+=== File: app/(dashboard)/purchases/invoices/page.tsx (13 occurrences) ===
+  Line 67: [.map(]  const adapted = (data || []).map((po: any) => ({
+  Line 109: [.map(]  const vendorOptions = vendors.map((v: any) => `<option value="${v.id}">${v.name}</option>`).join('');
+  Line 155: [.split(]  date: new Date().toISOString().split('T')[0],
+  Line 189: [.filter(]  const filtered = purchases.filter(po =>
+  Line 190: [.toLowerCase(]  po.order_number.toLowerCase().includes(search.toLowerCase()) ||
+  Line 190: [.includes(]  po.order_number.toLowerCase().includes(search.toLowerCase()) ||
+  Line 191: [.toLowerCase(]  po.vendor_name.toLowerCase().includes(search.toLowerCase())
+  Line 191: [.includes(]  po.vendor_name.toLowerCase().includes(search.toLowerCase())
+  Line 269: [.map(]  filtered.map((po) => {
+  Line 275: [.split(]  const avatarText = po.vendor_name.split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase();
+  Line 275: [.toUpperCase(]  const avatarText = po.vendor_name.split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase();
+  Line 275: [.substring(]  const avatarText = po.vendor_name.split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase();
+  Line 275: [.map(]  const avatarText = po.vendor_name.split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase();
+
+=== File: app/(dashboard)/purchases/vendors/page.tsx (12 occurrences) ===
+  Line 63: [.map(]  const adapted = (data || []).map((v: any) => ({
+  Line 178: [.filter(]  const filtered = vendors.filter(v =>
+  Line 179: [.toLowerCase(]  v.name.toLowerCase().includes(search.toLowerCase()) ||
+  Line 179: [.includes(]  v.name.toLowerCase().includes(search.toLowerCase()) ||
+  Line 180: [.includes(]  (v.phone && v.phone.includes(search)) ||
+  Line 181: [.toLowerCase(]  (v.email && v.email.toLowerCase().includes(search.toLowerCase()))
+  Line 181: [.includes(]  (v.email && v.email.toLowerCase().includes(search.toLowerCase()))
+  Line 246: [.map(]  filtered.map((v) => {
+  Line 247: [.split(]  const avatarText = v.name.split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase();
+  Line 247: [.toUpperCase(]  const avatarText = v.name.split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase();
+  Line 247: [.substring(]  const avatarText = v.name.split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase();
+  Line 247: [.map(]  const avatarText = v.name.split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase();
+
+=== File: app/(dashboard)/reports/accounting/page.tsx (3 occurrences) ===
+  Line 69: [.substring(]  const month = rev.date ? rev.date.substring(0, 7) : 'Unknown';
+  Line 79: [.substring(]  const month = exp.date ? exp.date.substring(0, 7) : 'Unknown';
+  Line 89: [.map(]  .map(month => ({
+
+=== File: app/(dashboard)/reports/customers/page.tsx (4 occurrences) ===
+  Line 82: [.map(]  const spendingList: CustomerSpending[] = Object.keys(spendingMap).map(clientName => ({
+  Line 95: [.filter(]  const activeCount = custList.filter((c: any) => c.status === 'Client' || c.status === 'Active' || !c.status).length;
+  Line 98: [.reduce(]  const totalInvoiceSales = invList.reduce((acc: number, curr: any) => acc + (Number(curr.total) || 0), 0);
+  Line 200: [.map(]  {topCustomers.map((cust, idx) => (
+
+=== File: app/(dashboard)/reports/inventory/page.tsx (2 occurrences) ===
+  Line 100: [.map(]  const chartCategory = Object.keys(categoryStock).map(cat => ({
+  Line 224: [.map(]  {lowStockProducts.map((p) => (
+
+=== File: app/(dashboard)/reports/purchases/page.tsx (4 occurrences) ===
+  Line 82: [.substring(]  const monthKey = ord.date ? ord.date.substring(0, 7) : 'Unknown';
+  Line 88: [.map(]  .map(key => ({
+  Line 93: [.map(]  const chartStatus = Object.keys(statusCounts).map(key => ({
+  Line 231: [.map(]  {statusBreakup.map((entry, index) => (
+
+=== File: app/(dashboard)/reports/sales/page.tsx (4 occurrences) ===
+  Line 82: [.substring(]  const monthKey = inv.date ? inv.date.substring(0, 7) : 'Unknown';
+  Line 89: [.map(]  .map(key => ({
+  Line 94: [.map(]  const chartStatus = Object.keys(statusCounts).map((key, index) => ({
+  Line 226: [.map(]  {statusData.map((entry, index) => (
+
+=== File: app/(dashboard)/sales/invoices/new/page.tsx (14 occurrences) ===
+  Line 75: [.split(]  const [invoiceDate, setInvoiceDate] = useState(new Date().toISOString().split('T')[0]);
+  Line 109: [.map(]  const mappedProds = (prodData || []).map((p: any) => ({
+  Line 136: [.filter(]  const filteredCustomers = customersList.filter(c =>
+  Line 137: [.toLowerCase(]  c.name.toLowerCase().includes(customerSearchQuery.toLowerCase()) ||
+  Line 137: [.includes(]  c.name.toLowerCase().includes(customerSearchQuery.toLowerCase()) ||
+  Line 138: [.includes(]  (c.phone && c.phone.includes(customerSearchQuery))
+  Line 147: [.filter(]  const newItems = invoiceItems.filter((_, i) => i !== idx);
+  Line 171: [.reduce(]  const subtotal = invoiceItems.reduce((sum, item) => sum + (item.qty * item.price), 0);
+  Line 172: [.reduce(]  const totalDiscount = invoiceItems.reduce((sum, item) => sum + item.discount, 0);
+  Line 174: [.reduce(]  const totalTax = invoiceItems.reduce((sum, item) => {
+  Line 191: [.filter(]  const validItems = invoiceItems.filter(item => item.name.trim() !== '' && item.price > 0);
+  Line 338: [.map(]  filteredCustomers.map(c => (
+  Line 427: [.map(]  {invoiceItems.map((item, idx) => (
+  Line 437: [.map(]  {productsList.map(p => (
+
+=== File: app/(dashboard)/sales/invoices/page.tsx (14 occurrences) ===
+  Line 94: [.filter(]  const filteredInvoices = invoices.filter(inv => {
+  Line 95: [.toLowerCase(]  const term = search.toLowerCase();
+  Line 97: [.toLowerCase(]  inv.id.toLowerCase().includes(term) ||
+  Line 97: [.includes(]  inv.id.toLowerCase().includes(term) ||
+  Line 98: [.toLowerCase(]  inv.client.toLowerCase().includes(term) ||
+  Line 98: [.includes(]  inv.client.toLowerCase().includes(term) ||
+  Line 99: [.toLowerCase(]  (inv.notes && inv.notes.toLowerCase().includes(term))
+  Line 99: [.includes(]  (inv.notes && inv.notes.toLowerCase().includes(term))
+  Line 163: [.map(]  ${itemsList.map((item, idx) => {
+  Line 284: [.map(]  filteredInvoices.map((inv) => {
+  Line 291: [.split(]  const avatarText = inv.client.split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase();
+  Line 291: [.toUpperCase(]  const avatarText = inv.client.split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase();
+  Line 291: [.substring(]  const avatarText = inv.client.split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase();
+  Line 291: [.map(]  const avatarText = inv.client.split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase();
+
+=== File: app/(dashboard)/sales/quotations/new/page.tsx (13 occurrences) ===
+  Line 64: [.split(]  const [quotationDate, setQuotationDate] = useState(new Date().toISOString().split('T')[0]);
+  Line 65: [.split(]  const [expiryDate, setExpiryDate] = useState(new Date(Date.now() + 14*24*60*60*1000).toISOString().split('T')[0]);
+  Line 97: [.map(]  const mappedProds = (prodData || []).map((p: any) => ({
+  Line 122: [.filter(]  const filteredCustomers = customersList.filter(c =>
+  Line 123: [.toLowerCase(]  c.name.toLowerCase().includes(customerSearchQuery.toLowerCase()) ||
+  Line 123: [.includes(]  c.name.toLowerCase().includes(customerSearchQuery.toLowerCase()) ||
+  Line 124: [.includes(]  (c.phone && c.phone.includes(customerSearchQuery))
+  Line 133: [.filter(]  const newItems = quotationItems.filter((_, i) => i !== idx);
+  Line 157: [.reduce(]  const subtotal = quotationItems.reduce((sum, item) => sum + (item.qty * item.price), 0);
+  Line 172: [.filter(]  const validItems = quotationItems.filter(item => item.name.trim() !== '' && item.price > 0);
+  Line 315: [.map(]  filteredCustomers.map(c => (
+  Line 403: [.map(]  {quotationItems.map((item, idx) => (
+  Line 412: [.map(]  {productsList.map(p => (
+
+=== File: app/(dashboard)/sales/quotations/page.tsx (13 occurrences) ===
+  Line 72: [.map(]  const adapted: Quotation[] = (data || []).map((q: any) => ({
+  Line 100: [.filter(]  const filteredQuotations = quotations.filter(q => {
+  Line 101: [.toLowerCase(]  const term = search.toLowerCase();
+  Line 103: [.toLowerCase(]  q.quotation_number.toLowerCase().includes(term) ||
+  Line 103: [.includes(]  q.quotation_number.toLowerCase().includes(term) ||
+  Line 104: [.toLowerCase(]  (q.customer_name && q.customer_name.toLowerCase().includes(term))
+  Line 104: [.includes(]  (q.customer_name && q.customer_name.toLowerCase().includes(term))
+  Line 189: [.map(]  ${itemsList.map((item: any, idx: number) => {
+  Line 303: [.map(]  filteredQuotations.map((q) => {
+  Line 310: [.split(]  const avatarText = (q.customer_name || 'C').split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase();
+  Line 310: [.toUpperCase(]  const avatarText = (q.customer_name || 'C').split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase();
+  Line 310: [.substring(]  const avatarText = (q.customer_name || 'C').split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase();
+  Line 310: [.map(]  const avatarText = (q.customer_name || 'C').split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase();
+
+=== File: repositories/baseRepository.ts (1 occurrences) ===
+  Line 78: [.filter(]  const filtered = data.filter(item => item.id !== id);
+
+=== File: repositories/dbRepository.ts (22 occurrences) ===
+  Line 25: [.map(]  this.data = this.data.map((item: any) => ({
+  Line 31: [.map(]  this.data = this.data.map((item: any) => ({
+  Line 37: [.map(]  this.data = this.data.map((item: any) => ({
+  Line 49: [.filter(]  this.data = this.data.filter((item: any) => {
+  Line 53: [.toLowerCase(]  const snakeField = field.replace(/([A-Z])/g, '_$1').toLowerCase();
+  Line 64: [.filter(]  this.data = this.data.filter((item: any) => item[field] !== value);
+  Line 70: [.toLowerCase(]  const cleanPattern = pattern.replace(/%/g, '').toLowerCase();
+  Line 71: [.filter(]  this.data = this.data.filter((item: any) => {
+  Line 73: [.toLowerCase(]  return val && String(val).toLowerCase().includes(cleanPattern);
+  Line 73: [.includes(]  return val && String(val).toLowerCase().includes(cleanPattern);
+  Line 80: [.split(]  const matches = expr.split(',');
+  Line 82: [.filter(]  this.data = this.data.filter((item: any) => {
+  Line 85: [.includes(]  if (cleanExpr.includes('.ilike.')) {
+  Line 86: [.split(]  const parts = cleanExpr.split('.ilike.');
+  Line 88: [.toLowerCase(]  const val = parts[1].replace(/%/g, '').toLowerCase();
+  Line 89: [.toLowerCase(]  return item[field] && String(item[field]).toLowerCase().includes(val);
+  Line 89: [.includes(]  return item[field] && String(item[field]).toLowerCase().includes(val);
+  Line 90: [.includes(]  } else if (cleanExpr.includes('.eq.')) {
+  Line 91: [.split(]  const parts = cleanExpr.split('.eq.');
+  Line 112: [.localeCompare(]  ? String(valA).localeCompare(String(valB))
+  Line 113: [.localeCompare(]  : String(valB).localeCompare(String(valA));
+  Line 165: [.substring(]  r.id = `${this.table.substring(0, 3)}-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
+
+=== File: repositories/financeRepository.ts (3 occurrences) ===
+  Line 19: [.split(]  created_at: new Date().toISOString().split('T')[0]
+  Line 41: [.split(]  created_at: new Date().toISOString().split('T')[0]
+  Line 55: [.split(]  created_at: new Date().toISOString().split('T')[0]
+
+=== File: repositories/hrRepository.ts (15 occurrences) ===
+  Line 24: [.map(]  list = list.map(item => ({
+  Line 39: [.toLowerCase(]  const searchLower = params.search.toLowerCase();
+  Line 40: [.filter(]  list = list.filter(item =>
+  Line 41: [.toLowerCase(]  item.name.toLowerCase().includes(searchLower) ||
+  Line 41: [.includes(]  item.name.toLowerCase().includes(searchLower) ||
+  Line 42: [.toLowerCase(]  item.username.toLowerCase().includes(searchLower) ||
+  Line 42: [.includes(]  item.username.toLowerCase().includes(searchLower) ||
+  Line 43: [.toLowerCase(]  item.email.toLowerCase().includes(searchLower)
+  Line 43: [.includes(]  item.email.toLowerCase().includes(searchLower)
+  Line 48: [.filter(]  list = list.filter(item => item.role === params.role);
+  Line 110: [.filter(]  list = list.filter(item => item.employee_id === employeeId);
+  Line 127: [.filter(]  list = list.filter(item => item.employee_id === employeeId);
+  Line 145: [.filter(]  const monthAtt = attendances.filter(a => {
+  Line 146: [.split(]  const parts = a.date.split('-');
+  Line 154: [.reduce(]  const deductions = monthAtt.reduce((sum, item) => {
+
+=== File: repositories/inventoryRepository.ts (6 occurrences) ===
+  Line 9: [.map(]  return list.map(p => ({
+  Line 25: [.split(]  created_at: new Date().toISOString().split('T')[0]
+  Line 52: [.split(]  created_at: new Date().toISOString().split('T')[0]
+  Line 74: [.split(]  created_at: new Date().toISOString().split('T')[0]
+  Line 88: [.split(]  created_at: new Date().toISOString().split('T')[0]
+  Line 106: [.split(]  created_at: new Date().toISOString().split('T')[0]
+
+=== File: repositories/purchasesRepository.ts (5 occurrences) ===
+  Line 20: [.split(]  created_at: new Date().toISOString().split('T')[0]
+  Line 47: [.split(]  created_at: new Date().toISOString().split('T')[0]
+  Line 69: [.split(]  created_at: new Date().toISOString().split('T')[0]
+  Line 83: [.split(]  created_at: new Date().toISOString().split('T')[0]
+  Line 97: [.split(]  created_at: new Date().toISOString().split('T')[0]
+
+=== File: repositories/salesRepository.ts (3 occurrences) ===
+  Line 61: [.split(]  created_at: new Date().toISOString().split('T')[0]
+  Line 88: [.split(]  created_at: new Date().toISOString().split('T')[0]
+  Line 115: [.split(]  created_at: new Date().toISOString().split('T')[0]

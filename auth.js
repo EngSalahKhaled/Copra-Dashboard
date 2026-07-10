@@ -62,12 +62,6 @@ document.getElementById('btn-show-login-from-forgot').addEventListener('click', 
 });
 
 // --- Auth Logic ---
-if (!localStorage.getItem('usersDB')) {
-  const defaultUsers = [
-    { email: 'admin@example.com', username: 'admin', password: 'password', name: 'Admin User' }
-  ];
-  localStorage.setItem('usersDB', JSON.stringify(defaultUsers));
-}
 
 loginForm.addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -131,26 +125,40 @@ document.getElementById('btn-enter-dashboard').addEventListener('click', () => {
   window.location.href = 'index.html';
 });
 
-forgotForm.addEventListener('submit', (e) => {
+forgotForm.addEventListener('submit', async (e) => {
   e.preventDefault();
   const email = document.getElementById('forgot-email').value.trim();
-  const usersDB = JSON.parse(localStorage.getItem('usersDB'));
   
-  if (usersDB.some(u => u.email === email)) {
-    Swal.fire({
-      icon: 'success',
-      title: 'تم الإرسال!',
-      text: 'تم إرسال رابط استعادة كلمة المرور إلى بريدك الإلكتروني.',
-      confirmButtonText: 'حسناً',
-      confirmButtonColor: '#10b981'
-    }).then(() => {
-      switchForm(loginForm, 'auth_subtitle_login', 'auth_title_join', 'auth_desc_join');
-    });
+  if (typeof supabaseClient !== 'undefined' && supabaseClient) {
+    try {
+      const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
+        redirectTo: window.location.origin + '/auth.html',
+      });
+      if (error) throw error;
+      
+      Swal.fire({
+        icon: 'success',
+        title: 'تم الإرسال!',
+        text: 'تم إرسال رابط استعادة كلمة المرور إلى بريدك الإلكتروني.',
+        confirmButtonText: 'حسناً',
+        confirmButtonColor: '#10b981'
+      }).then(() => {
+        switchForm(loginForm, 'auth_subtitle_login', 'auth_title_join', 'auth_desc_join');
+      });
+    } catch (err) {
+      Swal.fire({
+        icon: 'error',
+        title: 'خطأ!',
+        text: err.message || 'فشل إرسال رابط استعادة كلمة المرور.',
+        confirmButtonText: 'حسناً',
+        confirmButtonColor: 'var(--primary)'
+      });
+    }
   } else {
     Swal.fire({
-      icon: 'error',
-      title: 'خطأ!',
-      text: 'هذا البريد الإلكتروني غير مسجل في النظام.',
+      icon: 'warning',
+      title: 'تنبيه!',
+      text: 'اتصال Supabase غير مهيأ بعد.',
       confirmButtonText: 'حسناً',
       confirmButtonColor: 'var(--primary)'
     });

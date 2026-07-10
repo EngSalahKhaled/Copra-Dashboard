@@ -19,25 +19,6 @@ btn.addEventListener("click",()=>{
 })
 const sideBarLinks=document.querySelectorAll(".menu-item-link");
 const pages=document.querySelectorAll(".page-section");
-sideBarLinks.forEach(link=>{
-    link.addEventListener("click",function(event){
-        event.preventDefault();
-        pages.forEach((page)=>{
-            page.style.display="none";
-        }); 
-        const targetPage=link.getAttribute("data-target");
-        const targetElement=document.getElementById(targetPage);
-        targetElement.style.display="block";
-        sideBarLinks.forEach(item => {
-    item.parentElement.classList.remove("active");
-    link.parentElement.classList.add("active");
-
-});
-
-     
-    })
-
-})
 let opButton=document.querySelectorAll(".open-modal-btn");
 let closeBtn=document.querySelectorAll(".close-modal-btn");
 opButton.forEach((btn)=>{
@@ -125,24 +106,63 @@ datasets: [{
     
 // 2. روح بقى للوجيك الـ SPA القديم بتاعك (بتاع تنقل الروابط) 
 // وجوه الـ click، شيك لو الأدمن رايح لصفحة الـ Analytics، نادى على الدالة فوراً!
+// Toggle submenu accordions & route main sidebar links
 sideBarLinks.forEach(link => {
     link.addEventListener("click", function(event){
         event.preventDefault();
         
-        pages.forEach((page) => { page.style.display = "none"; }); 
-        sideBarLinks.forEach(item => { item.parentElement.classList.remove("active"); });
+        if (link.classList.contains("has-submenu")) {
+            link.parentElement.classList.toggle("show");
+            return;
+        }
         
         const targetPage = link.getAttribute("data-target");
+        if (!targetPage) return;
+        
+        pages.forEach((page) => { page.style.display = "none"; }); 
+        
+        // Clear all active classes
+        document.querySelectorAll(".menu-item").forEach(item => item.classList.remove("active"));
+        document.querySelectorAll(".submenu-link").forEach(item => item.classList.remove("active"));
+        
         const targetElement = document.getElementById(targetPage);
         if (targetElement) targetElement.style.display = "block";
         
         link.parentElement.classList.add("active");
 
-        // 🔥 الحتة السحرية الجديدة هنا:
-        // لو الـ data-target اللي اتضغط عليه هو صفحة الـ Analytics، ارسم الـ Chart فوراً بعد ما ظهرت!
         if (targetPage === "analytics-page") {
             renderRevenueChart();
             renderSalesChart();
+        } else if (targetPage === "users-page") {
+            renderUsersTable();
+        }
+    });
+});
+
+// Submenu routing
+const subMenuLinks = document.querySelectorAll(".submenu-link");
+subMenuLinks.forEach(link => {
+    link.addEventListener("click", function(event){
+        event.preventDefault();
+        
+        const targetPage = link.getAttribute("data-target");
+        if (!targetPage) return;
+        
+        pages.forEach((page) => { page.style.display = "none"; });
+        
+        // Clear all active classes
+        document.querySelectorAll(".menu-item").forEach(item => item.classList.remove("active"));
+        document.querySelectorAll(".submenu-link").forEach(item => item.classList.remove("active"));
+        
+        const targetElement = document.getElementById(targetPage);
+        if (targetElement) targetElement.style.display = "block";
+        
+        link.classList.add("active");
+        link.closest(".menu-item").classList.add("active");
+
+        // Trigger modular page switch handler
+        if (typeof window.onPageSwitch === 'function') {
+            window.onPageSwitch(targetPage);
         }
     });
 });
@@ -152,35 +172,46 @@ sideBarLinks.forEach(link => {
 // 1. توحيد اسم المصفوفة للجمع لتجنب تضارب الملفات
 let productsList = JSON.parse(localStorage.getItem('my_products')) || AppConfig.defaultProducts;
 
-function renderProductsTable() {
-    // التوجيه الصحيح لجدول المنتجات
+async function renderProductsTable() {
     const tableBody = document.querySelector("#products-page tbody");
     if (!tableBody) return;
     
+    tableBody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding: 2rem;">جاري تحميل المنتجات...</td></tr>`;
+    
+    const productsList = await DbService.getProducts();
     tableBody.innerHTML = "";
     
+    if (!productsList || productsList.length === 0) {
+        tableBody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding: 2rem;">لا توجد منتجات.</td></tr>`;
+        return;
+    }
+    
     productsList.forEach((product) => {
-        const badgeStatus = product.status === "In Stock" ? "badge-completed" : "badge-cancelled";
+        const badgeStatus = product.status === "Active" ? "badge-completed" : (product.status === "Draft" ? "badge-pending" : "badge-cancelled");
         const avatarText = product.name.split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase();
         
+        const avatarHtml = product.image_url 
+            ? `<img src="${product.image_url}" style="width:100%; height:100%; object-fit:cover; border-radius:50%;">`
+            : avatarText;
+
         const row = document.createElement('tr');
         row.innerHTML = `
-            <td><span class="order-id">#PROD-${product.id}</span></td>
+            <td><span class="order-id">${product.sku || '#PROD-' + product.id.substring(0,5)}</span></td>
             <td>
               <div class="customer-cell">
-                <div class="customer-avatar-gradient ${product.avatarClass || ''}">${avatarText}</div>
+                <div class="customer-avatar-gradient" style="${product.image_url ? 'background:transparent;' : ''}">${avatarHtml}</div>
                 <div class="customer-info">
                   <span class="customer-name">${product.name}</span>
-                  <span class="customer-email">${product.desc}</span>
+                  <span class="customer-email">${product.category || 'N/A'}</span>
                 </div>
               </div>
             </td>
-        <td><span class="order-total">${product.price} ${AppConfig.currency}</span></td>
-            <td><span class="order-date">${product.stock}</span></td>
-            <td><span>${product.category}</span></td>
+            <td><span class="order-total">${product.price} ${AppConfig.currency}</span></td>
+            <td><span class="order-date">${product.stock} units</span></td>
+            <td><span>${product.cost_price ? product.cost_price + ' ' + AppConfig.currency : '-'}</span></td>
             <td>
               <span class="badge ${badgeStatus}">
-                <span data-i18n="badge_${product.status.toLowerCase().replace(/\s+/g, '_')}">${product.status}</span>
+                <span>${product.status || 'Active'}</span>
               </span>
             </td>
         `;
@@ -191,6 +222,10 @@ function renderProductsTable() {
     if (typeof switchLanguage === 'function' && typeof currentLang !== 'undefined') {
         switchLanguage(currentLang);
     }
+    
+    if (typeof enforceUIPermissions === 'function') {
+        enforceUIPermissions();
+    }
 }
 
 // 🔥 خطوة تكتيكية: تشغيل الدالة فوراً عشان ترسم المنتجات الـ 3 أول ما الصفحة تفتح
@@ -198,64 +233,90 @@ renderProductsTable();
 
 const prodModal = document.getElementById("product-form");
 if (prodModal) {
-    prodModal.addEventListener("submit", function(e) {
+    // Handle Image Preview and Base64 conversion
+    let currentImageBase64 = null;
+    const imageInput = document.getElementById("prod-image");
+    const previewDiv = document.getElementById("prod-image-preview");
+    
+    if (imageInput && previewDiv) {
+        imageInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    currentImageBase64 = event.target.result;
+                    previewDiv.innerHTML = `<img src="${currentImageBase64}" style="max-height: 100px; border-radius: var(--radius-sm);">`;
+                    previewDiv.style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+            } else {
+                currentImageBase64 = null;
+                previewDiv.style.display = 'none';
+            }
+        });
+    }
+
+    prodModal.addEventListener("submit", async function(e) {
         e.preventDefault(); 
         
-        // 1. قفش الحقول الحقيقية المتاحة في الـ HTML بتاعك حالياً
-        const productName = document.getElementById("prod-name").value;
+        const prodId = document.getElementById("prod-id")?.value;
+        const productName = document.getElementById("prod-name").value.trim();
+        const productSku = document.getElementById("prod-sku")?.value.trim() || '';
+        const productCost = document.getElementById("prod-cost")?.value || 0;
         const productPrice = document.getElementById("prod-price").value;
-        const productQty = document.getElementById("prod-qty").value; // تم التعديل حسب الـ id في الـ HTML
+        const productQty = document.getElementById("prod-qty").value;
         const productCategory = document.getElementById("prod-category").value;
+        const productStatus = document.getElementById("prod-status")?.value || 'Active';
         
-        // 2. الـ Validation الذكي على الحقول الموجودة فعلاً
         if (!productName || !productPrice || !productQty || !productCategory) {
             Swal.fire({
                 title: 'Error!',
                 text: 'Please fill in all the required fields.',
                 icon: 'error',
                 confirmButtonText: 'Try Again',
-                confirmButtonColor: '#ef4444',
-                background: document.body.classList.contains('dark') ? '#0e1320' : '#ffffff',
-                color: document.body.classList.contains('dark') ? '#f3f4f6' : '#0f172a'
+                confirmButtonColor: '#ef4444'
             });
             return; 
         }
         
-        // 3. لوجيك ذكي: بنستنتج الـ status تلقائياً بناءً على الكمية (qty)
-        // لو الكمية أكبر من صفر يبقى In Stock، لو صفر أو أقل يبقى Out of Stock
-        const currentStatus = parseInt(productQty) > 0 ? "In Stock" : "Out of Stock";
-        
-        // 4. بناء الأوبجكت الجديد بنفس هيكل المصفوفة
+        Swal.fire({
+            title: 'جاري الحفظ...',
+            allowOutsideClick: false,
+            didOpen: () => Swal.showLoading()
+        });
+
         const newProduct = {
-            id: Math.floor(104 + Math.random() * 900).toString(),
+            id: prodId || ('PRD-' + Math.floor(1000 + Math.random() * 9000).toString()),
             name: productName,
-            desc: "Premium " + productCategory, // وصف تلقائي ذكي بناءً على القسم طالما مفيش حقل وصف
-            price: parseFloat(productPrice).toFixed(2),
-            stock: `${productQty} units`, // دمج الكمية مع كلمة units لتطابق شكل الجدول
-            category: productCategory.charAt(0).toUpperCase() + productCategory.slice(1), // تكبير أول حرف للجمالية
-            status: currentStatus,
-            avatarClass: "avatar-blue" 
+            sku: productSku,
+            cost_price: parseFloat(productCost) || null,
+            price: parseFloat(productPrice),
+            stock: parseInt(productQty, 10),
+            category: productCategory,
+            status: productStatus,
+            image_url: currentImageBase64 || null
         }; 
         
-        // 5. ضخ الداتا وتحديث الشاشة وتفريغ الفورم
-        productsList.push(newProduct);
-        localStorage.setItem('my_products', JSON.stringify(productsList));
-        renderProductsTable();
-        prodModal.reset();
-        
-        // 6. قفل المودال والتنبيه
-        const modal = prodModal.closest(".modal-overlay");
-        if (modal) modal.classList.remove("active");
-        
-        Swal.fire({
-            title: 'Product Added!',
-            text: `"${productName}" has been successfully saved to your inventory.`,
-            icon: 'success',
-            confirmButtonText: 'Great',
-            confirmButtonColor: '#2563eb',
-            background: document.body.classList.contains('dark') ? '#0e1320' : '#ffffff',
-            color: document.body.classList.contains('dark') ? '#f3f4f6' : '#0f172a'
-        });
+        const result = await DbService.saveProduct(newProduct);
+        if (result.success) {
+            renderProductsTable();
+            prodModal.reset();
+            currentImageBase64 = null;
+            if (previewDiv) previewDiv.style.display = 'none';
+            
+            const modal = prodModal.closest(".modal-overlay");
+            if (modal) modal.classList.remove("active");
+            
+            Swal.fire({
+                title: 'Product Saved!',
+                text: `"${productName}" has been successfully saved to your inventory.`,
+                icon: 'success',
+                confirmButtonText: 'Great',
+                confirmButtonColor: '#2563eb'
+            });
+        } else {
+            Swal.fire('خطأ!', 'فشل الحفظ: ' + (result.error?.message || result.error), 'error');
+        }
     });
 }
 // End Of Add Product Section
@@ -299,6 +360,10 @@ function renderCopounsTable(){
     
     if (typeof switchLanguage === 'function' && typeof currentLang !== 'undefined') {
         switchLanguage(currentLang);
+    }
+    
+    if (typeof enforceUIPermissions === 'function') {
+        enforceUIPermissions();
     }
 }
 
@@ -434,6 +499,10 @@ row.innerHTML = `
     if (typeof switchLanguage === 'function' && typeof currentLang !== 'undefined') {
         switchLanguage(currentLang);
     }
+    
+    if (typeof enforceUIPermissions === 'function') {
+        enforceUIPermissions();
+    }
 }
 
 // تشغيل مبدئي لرسم الجدول أول ما الصفحة تفتح
@@ -442,17 +511,15 @@ renderOrdersTable();
 // 3. موتور استقبال فورمة الأوردر المتقفل
 const orderForm = document.getElementById("order-form");
 if (orderForm) {
-    orderForm.addEventListener("submit", function(e) {
+    orderForm.addEventListener("submit", async function(e) {
         e.preventDefault();
 
-        // قفش القيم بالـ IDs الحقيقية المتاحة في الـ HTML
-        const custName = document.getElementById("order-customer-name").value;
-        const custEmail = document.getElementById("order-customer-email").value;
+        const custName = document.getElementById("order-customer-name").value.trim();
+        const custEmail = document.getElementById("order-customer-email").value.trim();
         const ordStatus = document.getElementById("order-status").value;
         const ordTotal = document.getElementById("order-total-val").value;
         const ordDate = document.getElementById("order-date-val").value;
 
-        // الـ Validation الحارس لمنع أي حقل فاضي
         if (!custName || !custEmail || !ordStatus || !ordTotal || !ordDate) {
             Swal.fire({
                 title: 'Error!',
@@ -464,9 +531,18 @@ if (orderForm) {
             return;
         }
 
-        // بناء أوبجكت الأوردر الجديد بنجاح
+        Swal.fire({
+            title: 'جاري إنشاء الطلب...',
+            allowOutsideClick: false,
+            didOpen: () => {
+                Swal.showLoading();
+            }
+        });
+
+        // 1. Create Order
+        const newOrderId = 'ORD-' + Math.floor(1026 + Math.random() * 9000).toString();
         const newOrder = {
-            id: Math.floor(1026 + Math.random() * 9000).toString(),
+            id: newOrderId,
             customer: custName,
             email: custEmail,
             total: parseFloat(ordTotal).toFixed(2),
@@ -474,48 +550,51 @@ if (orderForm) {
             status: ordStatus
         };
 
-        // ضخ الداتا جوه مصفوفة الأوردرات
-        ordersList.push(newOrder);
-        
-        // حفظ في الـ LocalStorage فوراً
-        localStorage.setItem('my_orders', JSON.stringify(ordersList));
-        
-        // Auto-create Draft Invoice linked to this order
-        const existingInvoices = JSON.parse(localStorage.getItem('my_invoices')) || [];
+        const orderResult = await DbService.saveOrder(newOrder);
+
+        if (!orderResult.success) {
+            Swal.fire('Error', 'فشل حفظ الطلب: ' + (orderResult.error?.message || orderResult.error), 'error');
+            return;
+        }
+
+        // 2. Auto-create Draft Invoice
+        const newInvoiceId = 'INV-' + Math.floor(10000 + Math.random() * 90000).toString();
         const draftInvoice = {
-            id: 'INV-' + (26000 + existingInvoices.length + 1),
-            customerName: custName,
-            phone: '',
+            id: newInvoiceId,
+            client: custName,
             email: custEmail,
             total: parseFloat(ordTotal),
+            subtotal: parseFloat(ordTotal),
             status: 'Draft',
             date: ordDate,
-            coupon: '',
-            items: [{ name: `طلب #ORD-${newOrder.id}`, desc: 'فاتورة مسودة مُنشأة تلقائياً من الطلب', qty: 1, price: parseFloat(ordTotal) }],
-            orderId: newOrder.id
+            items: [{ name: `طلب #${newOrderId}`, desc: 'فاتورة مسودة مُنشأة تلقائياً من الطلب', qty: 1, price: parseFloat(ordTotal) }],
+            order_id: newOrderId
         };
-        existingInvoices.unshift(draftInvoice);
-        localStorage.setItem('my_invoices', JSON.stringify(existingInvoices));
-        
-        // Sync in-memory invoicesDB if invoices.js is loaded
-        if (typeof invoicesDB !== 'undefined') {
-            invoicesDB.length = 0;
-            existingInvoices.forEach(inv => invoicesDB.push(inv));
-        }
-        
-        // تفعيل المطابخ الحية: رسم الجدول الجديد وتحديث العدادات فوق فوراً!
-        renderOrdersTable();
-        updateLiveCounters();
 
-        // تصفير الفورم وقفل المودال
+        await DbService.saveInvoice(draftInvoice);
+
+        // 3. Create Customer if doesn't exist (Check by email)
+        const customers = await DbService.getCustomers();
+        const existingCustomer = customers.find(c => c.email === custEmail || c.name === custName);
+        if (!existingCustomer) {
+            await DbService.saveCustomer({
+                name: custName,
+                email: custEmail,
+                status: 'Client'
+            });
+        }
+
+        // Refresh Data
+        renderOrdersTable();
+        if (typeof updateLiveCounters === 'function') updateLiveCounters();
+
         orderForm.reset();
-        
         const modal = orderForm.closest(".modal-overlay");
         if (modal) modal.classList.remove("active");
 
         Swal.fire({
             title: 'Order Created!',
-            text: `Order for ${custName} has been successfully generated.`,
+            text: `Order for ${custName} and its draft invoice have been successfully generated.`,
             icon: 'success',
             confirmButtonText: 'Great',
             confirmButtonColor: '#2563eb',
@@ -536,35 +615,38 @@ flatpickr("#order-date-val", {
 // Live Dashboard Counters — calculates from localStorage
 // ==========================================================
 function updateLiveCounters() {
-    const orders = JSON.parse(localStorage.getItem('my_orders')) || [];
-    const invoices = JSON.parse(localStorage.getItem('my_invoices')) || [];
-    const currency = typeof AppConfig !== 'undefined' ? AppConfig.currency : 'SAR';
+    // Fire and forget async call
+    (async () => {
+        const orders = await DbService.getOrders();
+        const invoices = await DbService.getInvoices();
+        const currency = typeof AppConfig !== 'undefined' ? AppConfig.currency : 'SAR';
 
-    // Total Orders
-    const totalOrdersEl = document.getElementById('total-orders-count');
-    if (totalOrdersEl) totalOrdersEl.textContent = orders.length.toLocaleString();
+        // Total Orders
+        const totalOrdersEl = document.getElementById('total-orders-count');
+        if (totalOrdersEl) totalOrdersEl.textContent = orders.length.toLocaleString();
 
-    // Total Revenue (from paid invoices)
-    const paidInvoices = invoices.filter(inv => inv.status === 'Paid');
-    const totalRevenue = paidInvoices.reduce((sum, inv) => sum + (parseFloat(inv.total) || 0), 0);
-    const revenueEl = document.getElementById('total-revenue-count');
-    if (revenueEl) {
-        revenueEl.textContent = `${totalRevenue.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${currency}`;
-    }
+        // Total Revenue (from paid invoices)
+        const paidInvoices = invoices.filter(inv => inv.status === 'Paid');
+        const totalRevenue = paidInvoices.reduce((sum, inv) => sum + (parseFloat(inv.total) || 0), 0);
+        const revenueEl = document.getElementById('total-revenue-count');
+        if (revenueEl) {
+            revenueEl.textContent = `${totalRevenue.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${currency}`;
+        }
 
-    // Net Profit (estimate ~66% of revenue)
-    const netProfit = totalRevenue * 0.66;
-    const netProfitEl = document.getElementById('net-profit-count');
-    if (netProfitEl) {
-        netProfitEl.textContent = `${netProfit.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${currency}`;
-    }
+        // Net Profit (estimate ~66% of revenue)
+        const netProfit = totalRevenue * 0.66;
+        const netProfitEl = document.getElementById('net-profit-count');
+        if (netProfitEl) {
+            netProfitEl.textContent = `${netProfit.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${currency}`;
+        }
 
-    // AOV (Average Order Value)
-    const aovEl = document.getElementById('aov-count');
-    if (aovEl) {
-        const aov = orders.length > 0 ? (totalRevenue / orders.length) : 0;
-        aovEl.textContent = `${aov.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${currency}`;
-    }
+        // AOV (Average Order Value)
+        const aovEl = document.getElementById('aov-count');
+        if (aovEl) {
+            const aov = orders.length > 0 ? (totalRevenue / orders.length) : 0;
+            aovEl.textContent = `${aov.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${currency}`;
+        }
+    })();
 }
 
 // ==========================================================
@@ -610,7 +692,7 @@ function updateProfileUI(user) {
     if (topName) topName.textContent = user.name || '';
     
     const topRole = document.getElementById('top-profile-role');
-    if (topRole) topRole.textContent = user.title || 'Super Admin';
+    if (topRole) topRole.textContent = user.role || 'User';
     
     const ddName = document.getElementById('dropdown-profile-name');
     if (ddName) ddName.textContent = user.name || '';
@@ -618,12 +700,30 @@ function updateProfileUI(user) {
     const ddEmail = document.getElementById('dropdown-profile-email');
     if (ddEmail) ddEmail.textContent = user.email || '';
 
+    // Sidebar
+    const sidebarName = document.querySelector('.sidebar .user-name');
+    if (sidebarName) sidebarName.textContent = user.name || '';
+
+    const sidebarRole = document.querySelector('.sidebar .user-role');
+    if (sidebarRole) sidebarRole.textContent = user.role || 'User';
+
+    const sidebarAvatar = document.querySelector('.sidebar .avatar-inner');
+    if (sidebarAvatar) {
+      if (user.avatar) {
+        sidebarAvatar.innerHTML = `<img src="${user.avatar}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">`;
+        sidebarAvatar.parentElement.style.background = 'transparent';
+      } else {
+        sidebarAvatar.textContent = initials;
+        sidebarAvatar.parentElement.style.background = '';
+      }
+    }
+
     // Form fields
     const formFullName = document.getElementById('settings-user-fullname');
     if (formFullName) formFullName.value = user.name || '';
 
     const formTitle = document.getElementById('settings-user-title');
-    if (formTitle) formTitle.value = user.title || 'Super Admin';
+    if (formTitle) formTitle.value = user.role || 'User';
 
     const formEmail = document.getElementById('settings-user-email');
     if (formEmail) formEmail.value = user.email || '';
@@ -637,17 +737,12 @@ function updateProfileUI(user) {
 
 // Loads active profile data (first checks Supabase table if configured, then local storage)
 async function loadActiveProfile() {
+    if (window.currentUserProfile) {
+        updateProfileUI(window.currentUserProfile);
+        return;
+    }
     const localUser = JSON.parse(localStorage.getItem('currentUser'));
-    if (!localUser || !localUser.email) return;
-
-    if (typeof DbService !== 'undefined') {
-        const response = await DbService.getProfile(localUser.email);
-        if (response.success && response.profile) {
-            updateProfileUI(response.profile);
-        } else {
-            updateProfileUI(localUser);
-        }
-    } else {
+    if (localUser) {
         updateProfileUI(localUser);
     }
 }
@@ -751,6 +846,7 @@ if (document.readyState === 'loading') {
         loadActiveProfile();
         initHeaderDropdowns();
         updateLiveCounters();
+        if (DbService.setupRealtimeSubscriptions) DbService.setupRealtimeSubscriptions(() => updateLiveCounters());
     });
 } else {
     initSupabaseSettings();
@@ -758,6 +854,7 @@ if (document.readyState === 'loading') {
     loadActiveProfile();
     initHeaderDropdowns();
     updateLiveCounters();
+    if (DbService.setupRealtimeSubscriptions) DbService.setupRealtimeSubscriptions(() => updateLiveCounters());
 }
 
 // ==========================================================
@@ -835,3 +932,343 @@ function initHeaderDropdowns() {
     });
 }
 
+// ==========================================================
+// 7. Role-Based Access Control (RBAC) & Permissions Middleware
+// ==========================================================
+window.enforceUIPermissions = function() {
+    const profile = window.currentUserProfile || JSON.parse(localStorage.getItem('currentUser'));
+    const role = profile?.role || 'User';
+
+    const userMgmtLink = document.querySelector('a[data-target="users-page"]');
+    const productsLink = document.querySelector('a[data-target="products-page"]');
+    const couponsLink = document.querySelector('a[data-target="coupons-page"]');
+
+    const userMgmtLi = userMgmtLink ? userMgmtLink.closest('li') : null;
+    const productsLi = productsLink ? productsLink.closest('li') : null;
+    const couponsLi = couponsLink ? couponsLink.closest('li') : null;
+
+    // Reset displays
+    if (userMgmtLi) userMgmtLi.style.display = '';
+    if (productsLi) productsLi.style.display = '';
+    if (couponsLi) couponsLi.style.display = '';
+
+    if (role === 'Super Admin') {
+        // Full access: see all sidebar options
+    } else if (role === 'Admin') {
+        // Admin: hide User Management
+        if (userMgmtLi) userMgmtLi.style.display = 'none';
+        
+        // If current page is users-page, redirect to dashboard-page
+        const usersPage = document.getElementById('users-page');
+        if (usersPage && usersPage.style.display === 'block') {
+            document.querySelectorAll('.page-section').forEach(p => p.style.display = 'none');
+            const dashboardPage = document.getElementById('dashboard-page');
+            if (dashboardPage) dashboardPage.style.display = 'block';
+            
+            document.querySelectorAll('.menu-item-link').forEach(item => {
+                item.parentElement.classList.remove('active');
+                if (item.getAttribute('data-target') === 'dashboard-page') {
+                    item.parentElement.classList.add('active');
+                }
+            });
+        }
+    } else {
+        // User (Sales Agent)
+        if (userMgmtLi) userMgmtLi.style.display = 'none';
+        if (productsLi) productsLi.style.display = 'none';
+        if (couponsLi) couponsLi.style.display = 'none';
+
+        // Redirect if on restricted pages
+        const activeRestrictedPage = ['users-page', 'products-page', 'coupons-page'].some(pageId => {
+            const page = document.getElementById(pageId);
+            return page && page.style.display === 'block';
+        });
+        
+        if (activeRestrictedPage) {
+            document.querySelectorAll('.page-section').forEach(p => p.style.display = 'none');
+            const dashboardPage = document.getElementById('dashboard-page');
+            if (dashboardPage) dashboardPage.style.display = 'block';
+            
+            document.querySelectorAll('.menu-item-link').forEach(item => {
+                item.parentElement.classList.remove('active');
+                if (item.getAttribute('data-target') === 'dashboard-page') {
+                    item.parentElement.classList.add('active');
+                }
+            });
+        }
+
+        // Scan and disable/hide Edit & Delete buttons inside Orders and Invoices pages
+        const tables = document.querySelectorAll('#orders-page table, #invoices-page table, .orders-table, .invoices-table');
+        tables.forEach(table => {
+            const actionElements = table.querySelectorAll('button, a, .btn, .btn-primary, .btn-secondary');
+            actionElements.forEach(el => {
+                const text = el.textContent.toLowerCase().trim();
+                if (
+                    text.includes('edit') || 
+                    text.includes('delete') || 
+                    text.includes('تعديل') || 
+                    text.includes('حذف') ||
+                    el.classList.contains('edit-btn') ||
+                    el.classList.contains('delete-btn')
+                ) {
+                    el.style.display = 'none';
+                    el.disabled = true;
+                }
+            });
+        });
+    }
+};
+
+// ==========================================================
+// 8. Super Admin User Management Dashboard Panel
+// ==========================================================
+window.renderUsersTable = async function() {
+    const tableBody = document.querySelector("#users-page tbody");
+    if (!tableBody) return;
+
+    tableBody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding: 2rem; color: var(--text-muted);">تحميل الموظفين من قاعدة البيانات...</td></tr>`;
+
+    const profiles = await DbService.getAllProfiles();
+    
+    tableBody.innerHTML = "";
+    if (profiles.length === 0) {
+        tableBody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding: 2rem; color: var(--text-muted);">لا يوجد حسابات موظفين مسجلة.</td></tr>`;
+        return;
+    }
+
+    profiles.forEach((profile) => {
+        const initials = profile.name ? profile.name.split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase() : 'US';
+        const avatarHtml = profile.avatar 
+            ? `<img src="${profile.avatar}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">`
+            : initials;
+
+        const isActive = profile.is_active !== false;
+        const statusBadgeClass = isActive ? "badge-completed" : "badge-cancelled";
+        
+        // Multi-language translation support
+        const statusText = isActive 
+            ? (typeof currentLang !== 'undefined' && currentLang === 'ar' ? "نشط" : "Active") 
+            : (typeof currentLang !== 'undefined' && currentLang === 'ar' ? "غير نشط" : "Inactive");
+            
+        const toggleButtonText = isActive 
+            ? (typeof currentLang !== 'undefined' && currentLang === 'ar' ? "تعطيل" : "Deactivate") 
+            : (typeof currentLang !== 'undefined' && currentLang === 'ar' ? "تفعيل" : "Activate");
+            
+        const toggleButtonColor = isActive ? "#ef4444" : "#10b981";
+
+        const canEditPaid = profile.permissions?.can_edit_paid_invoices || false;
+        const permissionsHtml = profile.role === 'Admin'
+            ? `<label style="display:flex; align-items:center; gap:0.5rem; font-size:0.8rem; cursor:pointer;">
+                 <input type="checkbox" ${canEditPaid ? 'checked' : ''} onchange="toggleUserPermission('${profile.id}', 'can_edit_paid_invoices', this.checked)">
+                 تعديل الفواتير المدفوعة
+               </label>`
+            : `<span style="font-size:0.8rem; color:var(--text-muted);">-</span>`;
+
+        const row = document.createElement("tr");
+        row.innerHTML = `
+            <td>
+              <div class="customer-cell">
+                <div class="customer-avatar-gradient" style="${profile.avatar ? 'background:transparent;' : ''}">${avatarHtml}</div>
+                <div class="customer-info">
+                  <span class="customer-name">${profile.name}</span>
+                  <span class="customer-email">@${profile.username || ''}</span>
+                </div>
+              </div>
+            </td>
+            <td><span>${profile.email}</span></td>
+            <td>
+              <select onchange="changeUserRole('${profile.id}', this.value)" class="form-input" style="padding: 0.3rem 0.5rem; font-size: 0.85rem; width: auto; background: var(--bg-body); border-color: var(--border-color); color: var(--text-main); border-radius: var(--radius-sm);">
+                <option value="User" ${profile.role === 'User' ? 'selected' : ''}>User</option>
+                <option value="Admin" ${profile.role === 'Admin' ? 'selected' : ''}>Admin</option>
+                <option value="Super Admin" ${profile.role === 'Super Admin' ? 'selected' : ''}>Super Admin</option>
+              </select>
+            </td>
+            <td>${permissionsHtml}</td>
+            <td>
+              <span class="badge ${statusBadgeClass}">
+                <span>${statusText}</span>
+              </span>
+            </td>
+            <td>
+              <button class="btn-secondary" onclick="toggleUserStatus('${profile.id}', ${isActive})" style="padding: 0.3rem 0.6rem; font-size: 0.8rem; color: ${toggleButtonColor}; border-color: ${toggleButtonColor}; background: transparent; border-radius: var(--radius-sm); font-weight: bold;">
+                ${toggleButtonText}
+              </button>
+            </td>
+        `;
+        tableBody.appendChild(row);
+    });
+};
+
+window.toggleUserPermission = async function(id, permKey, value) {
+    if (!DbService.supabaseClient) return;
+    try {
+        const { data: profile } = await DbService.supabaseClient.from('profiles').select('permissions').eq('id', id).single();
+        if (profile) {
+            let perms = profile.permissions || {};
+            perms[permKey] = value;
+            const { error } = await DbService.supabaseClient.from('profiles').update({ permissions: perms }).eq('id', id);
+            if (error) throw error;
+            
+            Swal.fire({
+                icon: 'success',
+                title: 'تم التحديث!',
+                text: 'تم تحديث صلاحيات المستخدم بنجاح.',
+                toast: true,
+                position: 'top-end',
+                showConfirmButton: false,
+                timer: 3000
+            });
+        }
+    } catch (err) {
+        Swal.fire({
+            icon: 'error',
+            title: 'خطأ',
+            text: 'حدث خطأ أثناء حفظ الصلاحية.',
+            toast: true,
+            position: 'top-end'
+        });
+        renderUsersTable();
+    }
+};
+
+window.changeUserRole = async function(id, newRole) {
+    if (window.currentUserProfile && window.currentUserProfile.id === id && newRole !== 'Super Admin') {
+        Swal.fire({
+            icon: 'warning',
+            title: 'تنبيه!',
+            text: 'لا يمكنك سحب صلاحية "Super Admin" من حسابك الحالي لضمان عدم قفل النظام.',
+            confirmButtonColor: 'var(--primary)',
+            background: document.body.classList.contains('dark') ? '#0e1320' : '#ffffff',
+            color: document.body.classList.contains('dark') ? '#f3f4f6' : '#0f172a'
+        });
+        renderUsersTable();
+        return;
+    }
+
+    const result = await DbService.updateUserRole(id, newRole);
+    if (result.success) {
+        Swal.fire({
+            icon: 'success',
+            title: 'تم التحديث!',
+            text: 'تم تغيير دور المستخدم بنجاح.',
+            toast: true,
+            position: 'top-end',
+            showConfirmButton: false,
+            timer: 3000
+        });
+        renderUsersTable(); // Refresh table to keep role data in sync
+    } else {
+        Swal.fire({
+            icon: 'error',
+            title: 'فشل التحديث',
+            text: result.error?.message || 'حدث خطأ أثناء تحديث الصلاحية.',
+            background: document.body.classList.contains('dark') ? '#0e1320' : '#ffffff',
+            color: document.body.classList.contains('dark') ? '#f3f4f6' : '#0f172a'
+        });
+        renderUsersTable();
+    }
+};
+
+window.toggleUserStatus = async function(id, currentActiveStatus) {
+    if (window.currentUserProfile && window.currentUserProfile.id === id) {
+        Swal.fire({
+            icon: 'warning',
+            title: 'تنبيه!',
+            text: 'لا يمكنك إيقاف تفعيل حسابك الحالي لتفادي قفل لوحة التحكم.',
+            confirmButtonColor: 'var(--primary)',
+            background: document.body.classList.contains('dark') ? '#0e1320' : '#ffffff',
+            color: document.body.classList.contains('dark') ? '#f3f4f6' : '#0f172a'
+        });
+        return;
+    }
+
+    const result = await DbService.updateUserStatus(id, !currentActiveStatus);
+    if (result.success) {
+        Swal.fire({
+            icon: 'success',
+            title: 'تم التحديث!',
+            text: 'تم تغيير حالة حساب الموظف بنجاح.',
+            toast: true,
+            position: 'top-end',
+            showConfirmButton: false,
+            timer: 3000
+        });
+        renderUsersTable();
+    } else {
+        Swal.fire({
+            icon: 'error',
+            title: 'فشل التحديث',
+            text: result.error?.message || 'حدث خطأ أثناء تحديث حالة الحساب.',
+            background: document.body.classList.contains('dark') ? '#0e1320' : '#ffffff',
+            color: document.body.classList.contains('dark') ? '#f3f4f6' : '#0f172a'
+        });
+    }
+};
+
+// Handle Create User Form submission
+const userForm = document.getElementById('user-form');
+if (userForm) {
+    userForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        const name = document.getElementById('new-user-name').value.trim();
+        const username = document.getElementById('new-user-username').value.trim();
+        const email = document.getElementById('new-user-email').value.trim();
+        const role = document.getElementById('new-user-role').value;
+        const password = document.getElementById('new-user-password').value;
+
+        if (!name || !username || !email || !role || !password) {
+            Swal.fire({
+                icon: 'warning',
+                title: 'تنبيه!',
+                text: 'يرجى ملء جميع الحقول المطلوبة.',
+                confirmButtonColor: 'var(--primary)',
+                background: document.body.classList.contains('dark') ? '#0e1320' : '#ffffff',
+                color: document.body.classList.contains('dark') ? '#f3f4f6' : '#0f172a'
+            });
+            return;
+        }
+
+        // Show loading state
+        Swal.fire({
+            title: 'جاري إنشاء الحساب...',
+            allowOutsideClick: false,
+            didOpen: () => {
+                Swal.showLoading();
+            }
+        });
+
+        const result = await DbService.adminCreateUser(name, username, email, password, role);
+
+        if (result.success) {
+            Swal.fire({
+                icon: 'success',
+                title: 'تم إنشاء المستخدم بنجاح!',
+                text: `تم إنشاء حساب الموظف "${name}" بصلاحية ${role}.`,
+                confirmButtonColor: '#10b981',
+                background: document.body.classList.contains('dark') ? '#0e1320' : '#ffffff',
+                color: document.body.classList.contains('dark') ? '#f3f4f6' : '#0f172a'
+            });
+
+            // Reset form & close modal
+            userForm.reset();
+            const modal = userForm.closest('.modal-overlay');
+            if (modal) modal.classList.remove('active');
+
+            // Refresh table
+            renderUsersTable();
+        } else {
+            Swal.fire({
+                icon: 'error',
+                title: 'فشل إنشاء الحساب',
+                text: result.error || 'حدث خطأ أثناء محاولة إنشاء حساب الموظف.',
+                confirmButtonColor: 'var(--primary)',
+                background: document.body.classList.contains('dark') ? '#0e1320' : '#ffffff',
+                color: document.body.classList.contains('dark') ? '#f3f4f6' : '#0f172a'
+            });
+        }
+    });
+}
+
+// Initial dashboard counters update
+updateLiveCounters();

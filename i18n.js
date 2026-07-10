@@ -19,6 +19,65 @@ const translations = {
     menu_messages: "Messages",
     menu_settings: "Settings",
     menu_profile: "My Profile",
+    
+    // Sales Module
+    menu_sales: "Sales",
+    menu_manage_invoices: "Manage Invoices",
+    menu_create_invoice: "Create Invoice",
+    menu_manage_quotations: "Quotations",
+    menu_create_quotation: "Create Quotation",
+    menu_credit_notes: "Credit Notes",
+    menu_returned_invoices: "Returned Invoices",
+    menu_recurring_invoices: "Recurring Invoices",
+    menu_client_payments: "Client Payments",
+    menu_sales_settings: "Sales Settings",
+    
+    // Products & Services Module
+    menu_products_services: "Products & Services",
+    menu_inventory_vouchers: "Inventory Vouchers",
+    menu_price_lists: "Price Lists",
+    menu_warehouses: "Warehouses",
+    menu_inventory_counting: "Inventory Counting",
+    menu_inventory_settings: "Inventory Settings",
+    
+    // Purchases Module
+    menu_purchases: "Purchases",
+    menu_purchase_invoices: "Purchase Invoices",
+    menu_purchase_returns: "Purchase Returns",
+    menu_debit_notes: "Debit Notes",
+    menu_vendors: "Vendors",
+    menu_vendor_payments: "Vendor Payments",
+    menu_purchase_settings: "Purchase Settings",
+    
+    // Finance Module
+    menu_finance: "Finance",
+    menu_expenses: "Expenses",
+    menu_receipt_vouchers: "Receipt Vouchers",
+    menu_safes_accounts: "Cash Safes & Bank Accounts",
+    menu_finance_settings: "Finance Settings",
+    
+    // General Accounts Module
+    menu_general_accounts: "General Accounts",
+    menu_journal_entries: "Journal Entries",
+    menu_add_journal_entry: "Add Journal Entry",
+    menu_chart_of_accounts: "Chart of Accounts",
+    menu_cost_centers: "Cost Centers",
+    menu_assets: "Assets",
+    menu_general_accounts_settings: "Accounts Settings",
+    
+    // Employees Module
+    menu_employees: "Employees",
+    menu_employees_manage: "Manage Employees",
+    menu_employee_roles: "Roles Management",
+    menu_employees_settings: "Employees Settings",
+    
+    // Reports Module
+    menu_reports: "Reports",
+    menu_sales_reports: "Sales Reports",
+    menu_purchase_reports: "Purchase Reports",
+    menu_general_accounts_reports: "General Accounts Reports",
+    menu_customer_reports: "Customer Reports",
+    menu_inventory_reports: "Inventory Reports",
     status: "Status",
     product_id: "Product ID",
     
@@ -75,6 +134,40 @@ const translations = {
     save_changes: "Save Changes",
     general_config: "General Configuration",
     
+    // Create Invoice Page
+    create_invoice_desc: "Issue a professional invoice connected to the customers and coupons database.",
+    customer_data: "Customer Data",
+    manual_or_search: "Manual entry or Search",
+    search_customer_placeholder: "Search customers by phone or name to auto-fill...",
+    full_name: "Full Name",
+    customer_name_placeholder: "Customer Name...",
+    phone_number: "Phone Number",
+    email_address: "Email Address",
+    tax_number: "Tax Number (Optional)",
+    tax_number_placeholder: "e.g. 300000000000003",
+    customer_address: "Customer Address",
+    customer_address_placeholder: "City, District, Street...",
+    invoice_date: "Invoice Date",
+    due_date: "Due Date",
+    products_services: "Products and Services",
+    add_product: "+ Add Product",
+    item_name: "Item Name",
+    item_name_placeholder: "Search or write product/service name...",
+    item_desc_placeholder: "Add service details or product description (optional)...",
+    quantity: "Quantity",
+    unit_price: "Unit Price",
+    total: "Total",
+    apply_coupon: "Apply Discount Coupon",
+    coupon_placeholder: "SUMMER50",
+    apply: "Apply",
+    final_summary: "Final Invoice Summary",
+    subtotal: "Subtotal:",
+    coupon_discount: "Coupon Discount:",
+    vat_tax: "VAT (15%):",
+    grand_total: "Amount Due:",
+    save_paid: "Save as Paid",
+    save_draft: "Save as Draft",
+
     // Auth Page translations
     auth_title_join: "Join the Advanced<br>Copra Network",
     auth_desc_join: "The premier cloud system for managing companies with 2026 technologies. Join now to manage your invoices, customers, and projects easily and securely.",
@@ -126,6 +219,65 @@ const translations = {
     menu_messages: "الرسائل والاستفسارات",
     menu_settings: "الإعدادات",
     menu_profile: "ملفي الشخصي",
+
+    // موديول المبيعات
+    menu_sales: "المبيعات",
+    menu_manage_invoices: "إدارة الفواتير",
+    menu_create_invoice: "إنشاء فاتورة",
+    menu_manage_quotations: "إدارة عروض الأسعار",
+    menu_create_quotation: "إنشاء عرض سعر",
+    menu_credit_notes: "الإشعارات الدائنة",
+    menu_returned_invoices: "الفواتير المرتجعة",
+    menu_recurring_invoices: "الفواتير الدورية",
+    menu_client_payments: "مدفوعات العملاء",
+    menu_sales_settings: "إعدادات المبيعات",
+    
+    // المنتجات والخدمات
+    menu_products_services: "المنتجات والخدمات",
+    menu_inventory_vouchers: "إدارة الأذون المخزنية",
+    menu_price_lists: "قوائم الأسعار",
+    menu_warehouses: "المستودعات",
+    menu_inventory_counting: "إدارة الجرد",
+    menu_inventory_settings: "إعدادات المخزون والمنتجات",
+    
+    // موديول المشتريات
+    menu_purchases: "المشتريات",
+    menu_purchase_invoices: "فواتير الشراء",
+    menu_purchase_returns: "مرتجعات المشتريات",
+    menu_debit_notes: "إشعارات مدينة",
+    menu_vendors: "إدارة الموردين",
+    menu_vendor_payments: "مدفوعات الموردين",
+    menu_purchase_settings: "إعدادات المشتريات",
+    
+    // موديول المالية
+    menu_finance: "المالية",
+    menu_expenses: "المصروفات",
+    menu_receipt_vouchers: "سندات القبض",
+    menu_safes_accounts: "خزائن وحسابات بنكية",
+    menu_finance_settings: "إعدادات المالية",
+    
+    // الحسابات العامة
+    menu_general_accounts: "الحسابات العامة",
+    menu_journal_entries: "القيود اليومية",
+    menu_add_journal_entry: "أضف قيد",
+    menu_chart_of_accounts: "دليل الحسابات",
+    menu_cost_centers: "مراكز التكلفة",
+    menu_assets: "الأصول",
+    menu_general_accounts_settings: "إعدادات الحسابات العامة",
+    
+    // موديول الموظفين
+    menu_employees: "الموظفون",
+    menu_employees_manage: "إدارة الموظفين",
+    menu_employee_roles: "إدارة أدوار الموظفين",
+    menu_employees_settings: "إعدادات الموظفين",
+    
+    // موديول التقارير
+    menu_reports: "التقارير",
+    menu_sales_reports: "تقارير المبيعات",
+    menu_purchase_reports: "تقارير المشتريات",
+    menu_general_accounts_reports: "تقارير الحسابات العامة",
+    menu_customer_reports: "تقارير العملاء",
+    menu_inventory_reports: "تقارير المخزون",
 
     dashboard_subtitle: "نظرة عامة حية لأهم مؤشرات المركز.",
     card_revenue: "إجمالي الإيرادات",
@@ -188,6 +340,40 @@ const translations = {
     save_changes: "حفظ التغييرات",
     general_config: "الإعدادات العامة",
     
+    // Create Invoice Page
+    create_invoice_desc: "إصدار فاتورة متصلة بقاعدة بيانات العملاء والكوبونات بشكل احترافي.",
+    customer_data: "بيانات العميل",
+    manual_or_search: "إدخال يدوي أو بحث",
+    search_customer_placeholder: "ابحث في قاعدة العملاء برقم الجوال أو الاسم لملء البيانات تلقائياً...",
+    full_name: "الاسم الكامل",
+    customer_name_placeholder: "اسم العميل...",
+    phone_number: "رقم الجوال",
+    email_address: "البريد الإلكتروني",
+    tax_number: "الرقم الضريبي (إن وجد)",
+    tax_number_placeholder: "مثال: 300000000000003",
+    customer_address: "عنوان العميل",
+    customer_address_placeholder: "المدينة، الحي، الشارع...",
+    invoice_date: "تاريخ الفاتورة",
+    due_date: "تاريخ الاستحقاق (Due Date)",
+    products_services: "المنتجات والخدمات",
+    add_product: "+ إضافة منتج",
+    item_name: "اسم العنصر",
+    item_name_placeholder: "ابحث أو اكتب اسم المنتج/الخدمة...",
+    item_desc_placeholder: "أضف تفاصيل الخدمة أو وصف المنتج (اختياري)...",
+    quantity: "الكمية",
+    unit_price: "السعر الوحدة",
+    total: "الإجمالي",
+    apply_coupon: "تطبيق كوبون الخصم",
+    coupon_placeholder: "SUMMER50",
+    apply: "تطبيق",
+    final_summary: "ملخص الفاتورة النهائية",
+    subtotal: "الإجمالي الفرعي:",
+    coupon_discount: "خصم الكوبون:",
+    vat_tax: "الضريبة المضافة (15%):",
+    grand_total: "المطلوب دفعه:",
+    save_paid: "حفظ كمدفوعة",
+    save_draft: "حفظ كمسودة",
+
     // Auth Page translations
     auth_title_join: "انضم إلى شبكة<br>Copra المتقدمة",
     auth_desc_join: "النظام السحابي الأول لإدارة الشركات بأحدث تقنيات 2026. انضم الآن لإدارة فواتيرك، عملائك، ومشاريعك بكل سهولة وأمان تام.",

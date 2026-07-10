@@ -58,10 +58,19 @@ function getCurrency() {
 let currentInvoiceItems = [{ name: '', desc: '', qty: 1, price: 0 }];
 let currentAppliedCoupon = null;
 const TAX_RATE = 0.15;
+window.cachedProducts = [];
 
 // --- Init ---
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
   renderInvoicesTable();
+  try {
+    window.cachedProducts = await DbService.getProducts();
+  } catch (e) {
+    console.error("Failed to load products from Supabase, falling back to local storage:", e);
+    const raw = JSON.parse(localStorage.getItem('my_products')) ||
+      (typeof AppConfig !== 'undefined' ? AppConfig.defaultProducts : []);
+    window.cachedProducts = raw;
+  }
   renderInvoiceItems();
   setupInvoiceEvents();
 });
@@ -69,16 +78,19 @@ document.addEventListener('DOMContentLoaded', () => {
 // ============================================================
 // Invoices Table
 // ============================================================
-function renderInvoicesTable(filterText = '', statusFilter = 'All') {
+async function renderInvoicesTable(filterText = '', statusFilter = 'All') {
   const tbody = document.getElementById('invoices-table-body');
   if (!tbody) return;
-  tbody.innerHTML = '';
+  
+  tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding: 2rem;">جاري تحميل الفواتير...</td></tr>`;
   const currency = getCurrency();
 
-  let filtered = invoicesDB.filter(inv => {
-    const textMatch = inv.customerName.toLowerCase().includes(filterText.toLowerCase()) ||
+  const invoices = await DbService.getInvoices();
+
+  let filtered = invoices.filter(inv => {
+    const textMatch = (inv.customerName || '').toLowerCase().includes(filterText.toLowerCase()) ||
       (inv.phone || '').includes(filterText) ||
-      inv.id.toLowerCase().includes(filterText.toLowerCase());
+      (inv.id || '').toLowerCase().includes(filterText.toLowerCase());
     const statusMatch = statusFilter === 'All' ? true : inv.status === statusFilter;
     return textMatch && statusMatch;
   });
@@ -87,6 +99,8 @@ function renderInvoicesTable(filterText = '', statusFilter = 'All') {
     tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding: 2rem; color: var(--text-muted);">لا توجد فواتير مطابقة</td></tr>`;
     return;
   }
+  
+  tbody.innerHTML = '';
 
   filtered.forEach(inv => {
     let badgeClass = inv.status === 'Paid' ? 'badge-completed' : 'badge-pending';
@@ -95,7 +109,18 @@ function renderInvoicesTable(filterText = '', statusFilter = 'All') {
       ? `<span class="badge" style="background: rgba(16, 185, 129, 0.1); color: #10b981; border: 1px dashed #10b981;">${inv.coupon}</span>`
       : `<span style="color: var(--text-muted); font-size: 0.85rem;">لا يوجد</span>`;
 
-    let avatarText = inv.customerName.split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase();
+    let avatarText = (inv.customerName || 'U').split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase();
+
+    let canEdit = false;
+    if (inv.status === 'Draft') {
+      canEdit = true;
+    } else if (window.currentUserProfile && (window.currentUserProfile.role === 'Super Admin' || window.currentUserProfile.permissions?.can_edit_paid_invoices === true)) {
+      canEdit = true;
+    }
+
+    let editBtnHtml = canEdit 
+      ? `<button class="btn-primary" onclick="openInvoiceForEdit('${inv.id}')" style="padding: 0.4rem 0.8rem; font-size: 0.8rem; margin-inline-end: 0.5rem; background: var(--primary);">تعديل</button>`
+      : ``;
 
     tbody.innerHTML += `
       <tr>
@@ -114,12 +139,17 @@ function renderInvoicesTable(filterText = '', statusFilter = 'All') {
         <td><span class="order-total">${currency} ${(parseFloat(inv.total) || 0).toFixed(2)}</span></td>
         <td><span class="badge ${badgeClass}">${badgeText}</span></td>
         <td>
+          ${editBtnHtml}
           <button class="btn-secondary" onclick="printInvoice('${inv.id}')" style="padding: 0.4rem 0.8rem; font-size: 0.8rem;">طباعة PDF</button>
         </td>
       </tr>
     `;
   });
+  if (typeof enforceUIPermissions === 'function') {
+    enforceUIPermissions();
+  }
 }
+
 
 // ============================================================
 // Invoice Items Editor
@@ -127,70 +157,211 @@ function renderInvoicesTable(filterText = '', statusFilter = 'All') {
 function renderInvoiceItems() {
   const tbody = document.getElementById('inv-items-body');
   if (!tbody) return;
-  const productsDB = getProductsDB();
   const currency = getCurrency();
-
-  // Build/refresh datalist for product autocomplete
-  let datalist = document.getElementById('products-datalist');
-  if (!datalist) {
-    datalist = document.createElement('datalist');
-    datalist.id = 'products-datalist';
-    document.body.appendChild(datalist);
-  }
-  datalist.innerHTML = productsDB.map(p => `<option value="${p.name}">`).join('');
 
   tbody.innerHTML = '';
   currentInvoiceItems.forEach((item, index) => {
-    let total = item.qty * item.price;
+    // If fields are not defined, define defaults
+    if (item.discount === undefined) item.discount = 0;
+    if (item.taxRate === undefined) item.taxRate = 15;
+
+    let sub = item.qty * item.price;
+    let disc = parseFloat(item.discount) || 0;
+    let taxRate = parseFloat(item.taxRate) || 0;
+    let rowTotal = Math.max(0, sub - disc);
+    if (taxRate > 0) {
+      rowTotal += rowTotal * (taxRate / 100);
+    }
+
     tbody.innerHTML += `
       <tr>
-        <td style="vertical-align: top;">
-          <input type="text" list="products-datalist" placeholder="ابحث أو اكتب اسم المنتج/الخدمة..." value="${item.name}" onchange="updateItem(${index}, 'name', this.value)" style="width: 100%; padding: 0.7rem; background: var(--bg-body); border: 1px solid var(--border-color); color: var(--text-main); border-radius: var(--radius-sm); margin-bottom: 0.5rem; font-weight: 700;">
-          <textarea placeholder="أضف تفاصيل الخدمة أو وصف المنتج (اختياري)..." rows="2" onchange="updateItem(${index}, 'desc', this.value)" style="width: 100%; padding: 0.6rem; background: var(--bg-body); border: 1px dashed var(--border-color); color: var(--text-muted); border-radius: var(--radius-sm); resize: vertical; font-family: var(--font-sans); font-size: 0.85rem;">${item.desc}</textarea>
-        </td>
-        <td style="vertical-align: top;">
-          <input type="number" value="${item.qty}" min="1" onchange="updateItem(${index}, 'qty', this.value)" style="width: 100%; padding: 0.7rem; background: var(--bg-body); border: 1px solid var(--border-color); color: var(--text-main); border-radius: var(--radius-sm);">
-        </td>
-        <td style="vertical-align: top;">
-          <div style="position: relative; display: flex; align-items: center;">
-            <input type="number" value="${item.price}" onchange="updateItem(${index}, 'price', this.value)" style="width: 100%; padding: 0.7rem; padding-inline-end: 2.5rem; background: var(--bg-body); border: 1px solid var(--border-color); color: var(--text-main); border-radius: var(--radius-sm);">
-            <span style="position: absolute; inset-inline-end: 0.7rem; color: var(--text-muted); font-size: 0.8rem;">${currency}</span>
+        <td style="position: relative;">
+          <div class="custom-dropdown-container">
+            <input type="text" 
+                   id="inv-item-input-${index}"
+                   class="daftra-input-table custom-dropdown-input" 
+                   placeholder="ابحث أو اكتب اسم البند..." 
+                   value="${item.name}" 
+                   onfocus="window.showProductDropdown(${index})" 
+                   oninput="window.filterProductDropdown(${index}, this.value)" 
+                   onblur="window.hideProductDropdown(${index})"
+                   style="font-weight: 700; outline: none; border:none; padding: 0.5rem; background:transparent;">
+            <div id="product-dropdown-${index}" class="custom-dropdown-menu"></div>
           </div>
         </td>
-        <td style="font-weight: 800; vertical-align: top; padding-top: 1.2rem; color: var(--primary);">${currency} ${total.toFixed(2)}</td>
-        <td style="vertical-align: top; padding-top: 1rem;">
-          <button class="btn-secondary" onclick="removeItem(${index})" style="padding: 0.4rem; color: #ef4444; border-color: #ef4444; background: transparent;">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 16px; height: 16px;"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+        <td>
+          <input type="text" class="daftra-input-table" placeholder="أضف وصفاً..." value="${item.desc || ''}" onchange="window.updateItem(${index}, 'desc', this.value)" style="border:none; padding: 0.5rem; background:transparent;">
+        </td>
+        <td>
+          <input type="number" class="daftra-input-table" value="${item.price}" onchange="window.updateItem(${index}, 'price', this.value)" style="font-weight: 700; font-family: monospace; border:none; padding: 0.5rem; background:transparent;">
+        </td>
+        <td>
+          <input type="number" class="daftra-input-table" value="${item.qty}" min="1" onchange="window.updateItem(${index}, 'qty', this.value)" style="font-weight: 700; font-family: monospace; border:none; padding: 0.5rem; background:transparent;">
+        </td>
+        <td>
+          <input type="number" class="daftra-input-table" value="${item.discount}" min="0" onchange="window.updateItem(${index}, 'discount', this.value)" placeholder="0" style="font-weight: 700; font-family: monospace; border:none; padding: 0.5rem; background:transparent;">
+        </td>
+        <td>
+          <select class="daftra-input-table" onchange="window.updateItem(${index}, 'taxRate', this.value)" style="font-weight: 700; border:none; padding: 0.5rem; background:transparent;">
+            <option value="15" ${parseFloat(item.taxRate) === 15 ? 'selected' : ''}>15% ضريبة</option>
+            <option value="0" ${parseFloat(item.taxRate) === 0 ? 'selected' : ''}>بدون ضريبة (0%)</option>
+          </select>
+        </td>
+        <td style="font-weight: 800; color: var(--primary); font-size: 0.95rem; font-family: monospace;">
+          ${rowTotal.toFixed(2)} ${currency}
+        </td>
+        <td>
+          <button class="btn-secondary" onclick="removeItem(${index})" style="padding: 0.25rem; color: #ef4444; border-color: #ef4444; background: transparent; display: flex; align-items: center; justify-content: center; border-radius: 50%; width: 26px; height: 26px; border: 1px solid #ef4444; font-size: 1.1rem; font-weight: bold; line-height: 1; cursor:pointer;">
+            &times;
           </button>
         </td>
       </tr>
     `;
   });
   calculateTotals();
+  if (typeof switchLanguage === 'function' && typeof currentLang !== 'undefined') {
+    switchLanguage(currentLang);
+  }
 }
 
-function updateItem(index, field, value) {
-  if (field === 'qty' || field === 'price') value = parseFloat(value) || 0;
+window.updateItem = function(index, field, value) {
+  if (field === 'qty' || field === 'price' || field === 'discount' || field === 'taxRate') {
+    value = parseFloat(value) || 0;
+  }
   currentInvoiceItems[index][field] = value;
 
   // Auto-fill from unified products store
   if (field === 'name') {
-    const productsDB = getProductsDB();
-    const matchedProduct = productsDB.find(p => p.name === value);
+    const products = window.cachedProducts || [];
+    const matchedProduct = products.find(p => p.name === value);
     if (matchedProduct) {
       currentInvoiceItems[index].price = matchedProduct.price;
-      currentInvoiceItems[index].desc = matchedProduct.desc;
+      currentInvoiceItems[index].desc = matchedProduct.desc || '';
     }
   }
   renderInvoiceItems();
-}
+};
 
-function removeItem(index) {
+window.removeItem = function(index) {
   currentInvoiceItems.splice(index, 1);
   if (currentInvoiceItems.length === 0) {
-    currentInvoiceItems.push({ name: '', desc: '', qty: 1, price: 0 });
+    currentInvoiceItems.push({ name: '', desc: '', qty: 1, price: 0, discount: 0, taxRate: 15 });
   }
   renderInvoiceItems();
+};
+
+// --- Dropdown helper functions ---
+window.showProductDropdown = function(index) {
+  const dropdown = document.getElementById(`product-dropdown-${index}`);
+  if (!dropdown) return;
+  
+  // Populate all cached products initially
+  renderDropdownList(index, window.cachedProducts || []);
+  dropdown.style.display = 'block';
+};
+
+window.filterProductDropdown = function(index, query) {
+  const dropdown = document.getElementById(`product-dropdown-${index}`);
+  if (!dropdown) return;
+  
+  const q = query.toLowerCase().trim();
+  
+  // Update name in raw data as typing continues
+  currentInvoiceItems[index].name = query;
+  
+  const filtered = (window.cachedProducts || []).filter(p => 
+    p.name.toLowerCase().includes(q) || (p.sku && p.sku.toLowerCase().includes(q))
+  );
+  
+  renderDropdownList(index, filtered);
+  dropdown.style.display = 'block';
+};
+
+window.hideProductDropdown = function(index) {
+  // Use setTimeout to allow clicks inside the dropdown to fire before hiding
+  setTimeout(() => {
+    const dropdown = document.getElementById(`product-dropdown-${index}`);
+    if (dropdown) dropdown.style.display = 'none';
+  }, 250);
+};
+
+window.selectProduct = function(index, productName) {
+  const products = window.cachedProducts || [];
+  const prod = products.find(p => p.name === productName);
+  if (prod) {
+    currentInvoiceItems[index].name = prod.name;
+    currentInvoiceItems[index].price = parseFloat(prod.price) || 0;
+    currentInvoiceItems[index].desc = prod.desc || '';
+    
+    const input = document.getElementById(`inv-item-input-${index}`);
+    if (input) input.value = prod.name;
+    
+    renderInvoiceItems();
+  }
+};
+
+window.updateQty = function(index, delta) {
+  let currentQty = parseFloat(currentInvoiceItems[index].qty) || 1;
+  let newQty = Math.max(1, currentQty + delta);
+  currentInvoiceItems[index].qty = newQty;
+  renderInvoiceItems();
+};
+
+function renderDropdownList(index, list) {
+  const dropdown = document.getElementById(`product-dropdown-${index}`);
+  if (!dropdown) return;
+  
+  if (list.length === 0) {
+    dropdown.innerHTML = `
+      <div style="padding: 1rem; text-align: center; color: var(--text-muted); font-size: 0.9rem;">
+        ${(typeof currentLang !== 'undefined' && currentLang === 'ar') ? 'لا توجد منتجات مطابقة' : 'No matching products'}
+      </div>
+    `;
+    return;
+  }
+  
+  const currency = getCurrency();
+  dropdown.innerHTML = list.map(prod => {
+    const isAr = (typeof currentLang !== 'undefined' && currentLang === 'ar');
+    let stockBadgeClass = 'badge-completed';
+    let stockText = isAr ? `متوفر (${prod.stock})` : `In Stock (${prod.stock})`;
+    
+    if (prod.stock === 0 || prod.status === 'Out of Stock') {
+      stockBadgeClass = 'badge-cancelled';
+      stockText = isAr ? 'نفذت الكمية' : 'Out of Stock';
+    } else if (prod.stock <= 10) {
+      stockBadgeClass = 'badge-pending';
+      stockText = isAr ? `منخفض (${prod.stock})` : `Low Stock (${prod.stock})`;
+    }
+    
+    const avatarText = prod.name.split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase();
+    const avatarHtml = prod.image_url 
+      ? `<img src="${prod.image_url}" style="width: 100%; height: 100%; object-fit: cover;">`
+      : `<span style="font-weight: 800; font-size: 0.85rem; color: var(--primary);">${avatarText}</span>`;
+      
+    return `
+      <div class="dropdown-item-product" 
+           onmousedown="window.selectProduct(${index}, '${prod.name.replace(/'/g, "\\'")}')"
+           style="display: flex; align-items: center; justify-content: space-between; padding: 0.8rem 1rem; border-bottom: 1px solid var(--border-color); cursor: pointer; transition: background 0.2s;">
+        <div style="display: flex; align-items: center; gap: 0.8rem;">
+          <div style="width: 40px; height: 40px; border-radius: var(--radius-sm); overflow: hidden; background: var(--bg-body); display: flex; align-items: center; justify-content: center; border: 1px solid var(--border-color); flex-shrink: 0;">
+            ${avatarHtml}
+          </div>
+          <div style="display: flex; flex-direction: column; text-align: start;">
+            <span style="font-weight: 700; color: var(--text-main); font-size: 0.95rem;">${prod.name}</span>
+            <span style="font-size: 0.8rem; color: var(--text-muted);">${prod.sku || 'No SKU'}</span>
+          </div>
+        </div>
+        
+        <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 0.2rem;">
+          <span style="font-weight: 800; color: var(--primary); font-size: 0.95rem;">${prod.price} ${currency}</span>
+          <span class="badge ${stockBadgeClass}" style="font-size: 0.75rem; padding: 0.1rem 0.4rem;">
+            ${stockText}
+          </span>
+        </div>
+      </div>
+    `;
+  }).join('');
 }
 
 // ============================================================
@@ -198,20 +369,42 @@ function removeItem(index) {
 // ============================================================
 function calculateTotals() {
   const currency = getCurrency();
-  let subtotal = currentInvoiceItems.reduce((sum, item) => sum + (item.qty * item.price), 0);
-  let discount = 0;
+  let subtotal = 0;
+  let lineDiscounts = 0;
+  let tax = 0;
 
+  currentInvoiceItems.forEach(item => {
+    const qty = parseFloat(item.qty) || 0;
+    const price = parseFloat(item.price) || 0;
+    const lineSub = qty * price;
+    const lineDisc = parseFloat(item.discount) || 0;
+    const taxRate = item.taxRate !== undefined ? parseFloat(item.taxRate) : 15;
+
+    subtotal += lineSub;
+    lineDiscounts += lineDisc;
+    
+    const taxableAmount = Math.max(0, lineSub - lineDisc);
+    tax += taxableAmount * (taxRate / 100);
+  });
+
+  // Global Coupon Discount
+  let globalDiscount = 0;
   if (currentAppliedCoupon) {
+    const remainingSubtotal = Math.max(0, subtotal - lineDiscounts);
     if (currentAppliedCoupon.type === 'percentage') {
-      discount = subtotal * (currentAppliedCoupon.value / 100);
+      globalDiscount = remainingSubtotal * (currentAppliedCoupon.value / 100);
     } else {
-      discount = currentAppliedCoupon.value;
+      globalDiscount = currentAppliedCoupon.value;
     }
   }
 
-  let subtotalAfterDiscount = Math.max(0, subtotal - discount);
-  let tax = subtotalAfterDiscount * TAX_RATE;
-  let grandTotal = subtotalAfterDiscount + tax;
+  let totalDiscount = lineDiscounts + globalDiscount;
+  let grandTotal = Math.max(0, subtotal - totalDiscount) + tax;
+
+  // Deposit Deduction (if exists)
+  const depositEl = document.getElementById('inv-deposit-amount');
+  const depositVal = depositEl ? (parseFloat(depositEl.value) || 0) : 0;
+  grandTotal = Math.max(0, grandTotal - depositVal);
 
   const subtotalEl = document.getElementById('inv-subtotal');
   const discountEl = document.getElementById('inv-discount-val');
@@ -219,16 +412,14 @@ function calculateTotals() {
   const grandTotalEl = document.getElementById('inv-grandtotal');
 
   if (subtotalEl) subtotalEl.innerText = `${currency} ${subtotal.toFixed(2)}`;
-  if (discountEl) discountEl.innerText = `- ${currency} ${discount.toFixed(2)}`;
+  if (discountEl) discountEl.innerText = `- ${currency} ${totalDiscount.toFixed(2)}`;
   if (taxEl) taxEl.innerText = `${currency} ${tax.toFixed(2)}`;
   if (grandTotalEl) grandTotalEl.innerText = `${currency} ${grandTotal.toFixed(2)}`;
 
   const discountRow = document.getElementById('inv-discount-row');
   if (discountRow) {
-    if (discount > 0) {
+    if (totalDiscount > 0) {
       discountRow.style.display = 'flex';
-      const label = discountRow.querySelector('span');
-      if (label) label.innerText = `خصم الكوبون (${currentAppliedCoupon.code}):`;
     } else {
       discountRow.style.display = 'none';
     }
@@ -246,35 +437,41 @@ function setupInvoiceEvents() {
   if (searchInput) searchInput.addEventListener('input', () => renderInvoicesTable(searchInput.value, statusFilter ? statusFilter.value : 'All'));
   if (statusFilter) statusFilter.addEventListener('change', () => renderInvoicesTable(searchInput ? searchInput.value : '', statusFilter.value));
 
-  // Customer Search Autocomplete — reads from unified customersDB
+  // Customer Search Autocomplete — reads from DB
   const custSearch = document.getElementById('create-invoice-search');
   const custResults = document.getElementById('create-invoice-search-results');
 
   if (custSearch) {
+    let debounceTimer;
     custSearch.addEventListener('input', (e) => {
-      let val = e.target.value.toLowerCase();
-      if (val.length < 2) {
-        if (custResults) custResults.style.display = 'none';
-        return;
-      }
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(async () => {
+        let val = e.target.value.toLowerCase();
+        if (val.length < 2) {
+          if (custResults) custResults.style.display = 'none';
+          return;
+        }
 
-      let matches = customersDB.filter(c =>
-        c.name.toLowerCase().includes(val) || (c.phone || '').includes(val)
-      );
-      if (matches.length > 0 && custResults) {
-        custResults.innerHTML = matches.map(c => `
-          <div style="padding: 0.8rem; border-bottom: 1px solid var(--border-color); cursor: pointer; display: flex; justify-content: space-between; align-items: center;" onclick="selectCustomer('${c.phone}')">
-            <div style="display: flex; flex-direction: column;">
-              <span style="font-weight: 700; color: var(--text-main);">${c.name}</span>
-              <span style="font-size: 0.85rem; color: var(--text-muted); direction: ltr; text-align: right;">${c.phone || ''}</span>
+        const dbCustomers = await DbService.getCustomers();
+        let matches = dbCustomers.filter(c =>
+          (c.name && c.name.toLowerCase().includes(val)) || (c.phone && c.phone.includes(val))
+        );
+        
+        if (matches.length > 0 && custResults) {
+          custResults.innerHTML = matches.map(c => `
+            <div style="padding: 0.8rem; border-bottom: 1px solid var(--border-color); cursor: pointer; display: flex; justify-content: space-between; align-items: center;" onclick="selectCustomer('${c.phone}')">
+              <div style="display: flex; flex-direction: column;">
+                <span style="font-weight: 700; color: var(--text-main);">${c.name}</span>
+                <span style="font-size: 0.85rem; color: var(--text-muted); direction: ltr; text-align: right;">${c.phone || ''}</span>
+              </div>
+              <span class="badge badge-completed">عميل مسجل</span>
             </div>
-            <span class="badge badge-completed">عميل مسجل</span>
-          </div>
-        `).join('');
-        custResults.style.display = 'block';
-      } else if (custResults) {
-        custResults.style.display = 'none';
-      }
+          `).join('');
+          custResults.style.display = 'block';
+        } else if (custResults) {
+          custResults.style.display = 'none';
+        }
+      }, 300);
     });
 
     document.addEventListener('click', (e) => {
@@ -343,8 +540,9 @@ function setupInvoiceEvents() {
 // ============================================================
 // Customer Selection (Autocomplete)
 // ============================================================
-window.selectCustomer = function(phone) {
-  const cust = customersDB.find(c => c.phone === phone);
+window.selectCustomer = async function(phone) {
+  const dbCustomers = await DbService.getCustomers();
+  const cust = dbCustomers.find(c => c.phone === phone);
   if (cust) {
     const nameEl = document.getElementById('inv-customer-name');
     const phoneEl = document.getElementById('inv-customer-phone');
@@ -371,14 +569,62 @@ window.selectCustomer = function(phone) {
 };
 
 // ============================================================
+// Edit Invoice functionality
+// ============================================================
+let currentEditingInvoiceId = null;
+
+window.openInvoiceForEdit = async function(id) {
+  const invoices = await DbService.getInvoices();
+  const inv = invoices.find(i => i.id === id);
+  if (!inv) return;
+
+  currentEditingInvoiceId = id;
+  
+  // Populate form
+  document.getElementById('inv-customer-name').value = inv.customerName || '';
+  document.getElementById('inv-customer-phone').value = inv.phone || '';
+  document.getElementById('inv-customer-email').value = inv.email || '';
+  document.getElementById('inv-customer-taxid').value = inv.taxId || '';
+  document.getElementById('inv-customer-address').value = inv.address || '';
+  document.getElementById('inv-date').value = inv.date || '';
+  document.getElementById('inv-due-date').value = inv.dueDate || '';
+  
+  if (inv.coupon) {
+    document.getElementById('inv-coupon-input').value = inv.coupon;
+    currentAppliedCoupon = { code: inv.coupon, type: 'percentage', value: 0 }; // simplified
+  } else {
+    document.getElementById('inv-coupon-input').value = '';
+    currentAppliedCoupon = null;
+  }
+
+  try {
+    currentInvoiceItems = typeof inv.items === 'string' ? JSON.parse(inv.items) : (inv.items || []);
+  } catch (e) {
+    currentInvoiceItems = [];
+  }
+  
+  if (currentInvoiceItems.length === 0) {
+    currentInvoiceItems.push({ name: '', desc: '', qty: 1, price: 0 });
+  }
+
+  // Switch to create page
+  document.getElementById('invoices-page').style.display = 'none';
+  document.getElementById('create-invoice-page').style.display = 'block';
+  
+  renderInvoiceItems();
+};
+
+// ============================================================
 // Save Invoice (with persistence + auto-save customer)
 // ============================================================
-function saveInvoice(status) {
+async function saveInvoice(status) {
   const name = (document.getElementById('inv-customer-name')?.value || '').trim();
   const phone = (document.getElementById('inv-customer-phone')?.value || '').trim();
   const email = (document.getElementById('inv-customer-email')?.value || '').trim();
   const taxId = (document.getElementById('inv-customer-taxid')?.value || '').trim();
   const address = (document.getElementById('inv-customer-address')?.value || '').trim();
+  const date = (document.getElementById('inv-date')?.value || new Date().toISOString().split('T')[0]);
+  const dueDate = (document.getElementById('inv-due-date')?.value || null);
 
   if (!name || !phone) {
     if (typeof Swal !== 'undefined') {
@@ -398,6 +644,14 @@ function saveInvoice(status) {
     }
     return;
   }
+  
+  if (typeof Swal !== 'undefined') {
+    Swal.fire({
+      title: 'جاري الحفظ...',
+      allowOutsideClick: false,
+      didOpen: () => Swal.showLoading()
+    });
+  }
 
   let subtotal = currentInvoiceItems.reduce((sum, item) => sum + (item.qty * item.price), 0);
   let discount = 0;
@@ -409,35 +663,41 @@ function saveInvoice(status) {
   let afterDiscount = Math.max(0, subtotal - discount);
   let grandTotal = afterDiscount + (afterDiscount * TAX_RATE);
 
-  const newId = 'INV-' + (26000 + invoicesDB.length + 1);
+  const targetId = currentEditingInvoiceId || ('INV-' + Math.floor(10000 + Math.random() * 90000).toString());
 
-  invoicesDB.unshift({
-    id: newId,
+  const newInvoice = {
+    id: targetId,
     customerName: name,
     phone: phone,
     email: email,
     total: grandTotal,
     status: status,
-    date: new Date().toISOString().split('T')[0],
+    date: date,
+    due_date: dueDate,
     coupon: currentAppliedCoupon ? currentAppliedCoupon.code : '',
     items: JSON.parse(JSON.stringify(currentInvoiceItems))
-  });
+  };
 
-  // Persist invoices to localStorage
-  saveInvoicesToStorage();
+  const result = await DbService.saveInvoice(newInvoice);
+  if (!result.success) {
+      if (typeof Swal !== 'undefined') {
+          Swal.fire('خطأ!', 'فشل الحفظ: ' + (result.error?.message || result.error), 'error');
+      }
+      return;
+  }
 
   // Auto-save customer if they don't already exist
-  const existingCustomer = customersDB.find(c =>
+  const dbCustomers = await DbService.getCustomers();
+  const existingCustomer = dbCustomers.find(c =>
     c.phone === phone || c.name.toLowerCase() === name.toLowerCase()
   );
   if (!existingCustomer) {
-    customersDB.push({ name, phone, email, taxId, address });
-    saveCustomersToStorage();
+    await DbService.saveCustomer({ name, phone, email, taxId, address });
   }
 
   // Reset form
   ['inv-customer-name', 'inv-customer-phone', 'inv-customer-email',
-   'inv-customer-taxid', 'inv-customer-address', 'inv-coupon-input'].forEach(id => {
+   'inv-customer-taxid', 'inv-customer-address', 'inv-coupon-input', 'inv-date', 'inv-due-date'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.value = '';
   });
@@ -446,6 +706,8 @@ function saveInvoice(status) {
 
   currentInvoiceItems = [{ name: '', desc: '', qty: 1, price: 0 }];
   currentAppliedCoupon = null;
+  const savedId = targetId;
+  currentEditingInvoiceId = null; // Clear edit tracking
 
   renderInvoiceItems();
   renderInvoicesTable();
@@ -464,12 +726,10 @@ function saveInvoice(status) {
   if (typeof Swal !== 'undefined') {
     Swal.fire({
       title: 'تم الحفظ!',
-      text: `تم حفظ الفاتورة #${newId} كـ ${status === 'Paid' ? 'مدفوعة' : 'مسودة'}.`,
+      text: `تم حفظ الفاتورة #${savedId} كـ ${status === 'Paid' ? 'مدفوعة' : 'مسودة'}.`,
       icon: 'success',
       confirmButtonText: 'حسناً',
-      confirmButtonColor: '#2563eb',
-      background: document.body.classList.contains('dark') ? '#0e1320' : '#ffffff',
-      color: document.body.classList.contains('dark') ? '#f3f4f6' : '#0f172a'
+      confirmButtonColor: '#2563eb'
     });
   }
 }
@@ -578,4 +838,43 @@ window.printInvoice = function(id) {
     </html>
   `);
   printWindow.document.close();
+};
+
+window.resetInvoiceForm = function() {
+  ['inv-customer-name', 'inv-customer-phone', 'inv-customer-email',
+   'inv-customer-taxid', 'inv-customer-address', 'inv-coupon-input', 'inv-date', 'inv-due-date',
+   'cust-trade-name', 'cust-firstname', 'cust-lastname', 'cust-building', 'cust-street', 'cust-secondary', 'cust-crnumber',
+   'inv-due-days', 'inv-deposit-amount', 'inv-shipping-address'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+  const msgBox = document.getElementById('inv-coupon-msg');
+  if (msgBox) msgBox.style.display = 'none';
+
+  // Prefill default dates
+  const today = new Date().toISOString().split('T')[0];
+  const dateEl = document.getElementById('inv-date');
+  const issueEl = document.getElementById('inv-date-issue');
+  if (dateEl) dateEl.value = today;
+  if (issueEl) issueEl.value = today;
+
+  currentInvoiceItems = [{ name: '', desc: '', qty: 1, price: 0, discount: 0, taxRate: 15 }];
+  currentAppliedCoupon = null;
+  currentEditingInvoiceId = null;
+  
+  // Reset checkboxes and radio buttons
+  const radioInd = document.getElementById('cust-type-ind');
+  if (radioInd) radioInd.checked = true;
+  const groupTrade = document.getElementById('group-trade-name');
+  if (groupTrade) groupTrade.style.display = 'none';
+  const groupNames = document.getElementById('group-names');
+  if (groupNames) groupNames.style.display = 'grid';
+  const shippingCheck = document.getElementById('cust-shipping-check');
+  if (shippingCheck) shippingCheck.checked = false;
+  const advancedFields = document.getElementById('advanced-customer-fields');
+  if (advancedFields) advancedFields.style.display = 'none';
+  const btnToggleAdvanced = document.getElementById('btn-toggle-advanced-customer');
+  if (btnToggleAdvanced) btnToggleAdvanced.textContent = 'متقدم';
+
+  renderInvoiceItems();
 };
