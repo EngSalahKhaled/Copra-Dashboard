@@ -1,0 +1,15 @@
+node_modules
+.DS_Store
+*.log
+*.env
+.env*
+.vscode/
+*.sqlite
+*.sqlite3
+.next
+out
+dist
+frontend/dist
+backend/dist
+**/dist
+*.tsbuildinfo
