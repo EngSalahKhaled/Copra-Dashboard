@@ -34,7 +34,8 @@ export async function GET(request: Request) {
       .select('id, name, username, email, phone, role, permissions, is_active, created_at', { count: 'exact' });
 
     if (search) {
-      query = query.or(`name.ilike.%${search}%,email.ilike.%${search}%,username.ilike.%${search}%`);
+      const safeSearch = search.replace(/[,()%*]/g, '');
+      query = query.or(`name.ilike.%${safeSearch}%,email.ilike.%${safeSearch}%,username.ilike.%${safeSearch}%`);
     }
 
     if (role && role !== 'All') {
@@ -112,13 +113,12 @@ export async function POST(request: Request) {
     }
 
     // Check duplicate in profiles table
-    const { data: existingUser } = await supabase
-      .from('profiles')
-      .select('id')
-      .or(`email.eq.${email},username.eq.${username}`)
-      .maybeSingle();
+    const [{ data: existingByEmail }, { data: existingByUsername }] = await Promise.all([
+      supabase.from('profiles').select('id').eq('email', email).maybeSingle(),
+      supabase.from('profiles').select('id').eq('username', username).maybeSingle()
+    ]);
 
-    if (existingUser) {
+    if (existingByEmail || existingByUsername) {
       return NextResponse.json({ success: false, error: 'Email or Username already exists' }, { status: 400 });
     }
 

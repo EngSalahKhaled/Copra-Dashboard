@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { useLangStore } from '@/store/langStore';
 import { useAuthStore } from '@/store/authStore';
 import { createClient } from '@/lib/supabase/client';
+import { IS_MOCK } from '@/lib/config/app-mode';
 import { 
   Search, 
   Sun, 
@@ -24,8 +25,7 @@ export default function Header() {
   const router = useRouter();
   const { t, lang, switchLanguage } = useLangStore();
   const { user, clearAuth } = useAuthStore();
-  const supabase = createClient();
-  
+
   const [notifOpen, setNotifOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   
@@ -52,7 +52,9 @@ export default function Header() {
   };
 
   const handleLogout = async () => {
-    await supabase.auth.signOut();
+    if (!IS_MOCK) {
+      await createClient().auth.signOut();
+    }
     clearAuth();
     router.push('/login');
   };

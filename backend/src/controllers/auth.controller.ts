@@ -4,8 +4,12 @@ import jwt from 'jsonwebtoken';
 import prisma from '../config/db';
 import { AuthRequest } from '../middlewares/auth';
 
-const JWT_SECRET = process.env.JWT_SECRET || 'copra_jwt_secret_key_2026_super_secure_random';
-const JWT_REFRESH_SECRET = process.env.JWT_REFRESH_SECRET || 'copra_jwt_refresh_secret_key_2026_super_secure_random';
+const JWT_SECRET = process.env.JWT_SECRET;
+const JWT_REFRESH_SECRET = process.env.JWT_REFRESH_SECRET;
+
+if (!JWT_SECRET || !JWT_REFRESH_SECRET) {
+  throw new Error('JWT_SECRET and JWT_REFRESH_SECRET environment variables are required');
+}
 
 const generateTokens = (user: { id: string; email: string; role: string; permissions: any }) => {
   const accessToken = jwt.sign(
@@ -204,9 +208,7 @@ export const refresh = async (req: Request, res: Response) => {
       return res.status(403).json({ success: false, error: 'Session expired. Please log in again.' });
     }
 
-    const secret = process.env.JWT_REFRESH_SECRET || 'copra_jwt_refresh_secret_key_2026_super_secure_random';
-    
-    jwt.verify(refreshToken, secret, async (err: any, decoded: any) => {
+    jwt.verify(refreshToken, JWT_REFRESH_SECRET, async (err: any, decoded: any) => {
       if (err) {
         return res.status(403).json({ success: false, error: 'Invalid refresh token' });
       }

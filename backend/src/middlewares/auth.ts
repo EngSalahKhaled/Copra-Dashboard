@@ -1,6 +1,12 @@
 import { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
 
+const JWT_SECRET = process.env.JWT_SECRET;
+
+if (!JWT_SECRET) {
+  throw new Error('JWT_SECRET environment variable is required');
+}
+
 export interface AuthRequest extends Request {
   user?: {
     id: string;
@@ -15,9 +21,8 @@ export const authenticateJWT = (req: AuthRequest, res: Response, next: NextFunct
 
   if (authHeader && authHeader.startsWith('Bearer ')) {
     const token = authHeader.split(' ')[1];
-    const secret = process.env.JWT_SECRET || 'copra_jwt_secret_key_2026_super_secure_random';
 
-    jwt.verify(token, secret, (err: any, decoded: any) => {
+    jwt.verify(token, JWT_SECRET, (err: any, decoded: any) => {
       if (err) {
         return res.status(403).json({ success: false, error: 'Forbidden: Invalid or expired access token' });
       }
